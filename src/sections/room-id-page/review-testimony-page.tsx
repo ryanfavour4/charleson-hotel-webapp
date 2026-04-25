@@ -53,6 +53,7 @@ export default function ReviewAndTestimony({ data }: { data: IGetRoomTypeByIdRes
 
   useEffect(() => {
     refetch();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomType]);
 
   console.log(roomType);

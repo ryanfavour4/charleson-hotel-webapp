@@ -5,7 +5,7 @@ const ChatPage = () => {
   const windowHeight = window.innerHeight;
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const marginTop = windowHeight / 1.2; // Adjust this value as needed
+  const marginTop = Math.floor(windowHeight / 1.2); // Adjust this value as needed
 
   const scrollToBottom = (smooth = true) => {
     const el = containerRef.current;
@@ -35,7 +35,11 @@ const ChatPage = () => {
         >
           {Array.from({ length: 5 }).map((_, i) => (
             <p key={i} className="rounded bg-white p-3 shadow">
-              Message {i + 1}
+              Message {i + 1}{" "}
+              {containerRef.current
+                ? `(Container height: ${Math.floor(containerRef.current.clientHeight / 1.2)}px)`
+                : ""}
+              {Math.floor(windowHeight / 1.2)}px
             </p>
           ))}
 
