@@ -3,9 +3,9 @@ import { useRef } from "react";
 
 const ChatPage = () => {
   const windowHeight = window.innerHeight;
-  const marginTop = windowHeight / 1.2; // Adjust this value as needed
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const marginTop = windowHeight / 1.2; // Adjust this value as needed
 
   const scrollToBottom = (smooth = true) => {
     const el = containerRef.current;
@@ -33,9 +33,9 @@ const ChatPage = () => {
           ref={containerRef}
           className="h-dvh space-y-4 overflow-y-scroll border-4 border-red-500 pb-0"
         >
-          {Array.from({ length: 30 }).map((_, i) => (
+          {Array.from({ length: 5 }).map((_, i) => (
             <p key={i} className="rounded bg-white p-3 shadow">
-              Message {i + 1} {windowHeight}
+              Message {i + 1}
             </p>
           ))}
 
