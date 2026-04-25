@@ -35,9 +35,7 @@ const BookingConfirmation = lazy(() => import("@/pages/booking-confirmation/inde
 const ActiveBookings = lazy(
   () => import("@/pages/dashboard/reservations/details/request-service/index"),
 );
-const Messenger = lazy(() => import("@/sections/active-reservations/messenger"));
-const TestPage = lazy(() => import("@/pages/test-page"));
-const TestPageGpt = lazy(() => import("@/pages/test-page/index-gpt"));
+const MobileChat = lazy(() => import("@/pages/dashboard/reservations/mobile-chat"));
 
 import { LoadingPopUp } from "@/layout/loading";
 const NotFound = lazy(() => import("@/layout/not-found"));
@@ -94,9 +92,7 @@ export default function Router() {
       </Route>
 
       <Route path="*" element={lazyLoad(NotFound)} />
-      <Route path="test-page" element={lazyLoad(TestPage)} />
-      <Route path="test-page-gpt" element={lazyLoad(TestPageGpt)} />
-      <Route path="reservations/details/:id/concierge" element={lazyLoad(Messenger)} />
+      <Route path="reservations/details/:id/concierge" element={lazyLoad(MobileChat)} />
     </Routes>
   );
 }

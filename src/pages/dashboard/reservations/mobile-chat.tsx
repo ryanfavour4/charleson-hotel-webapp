@@ -2,6 +2,7 @@ import PortalRoot from "@/layout/portal-root";
 import { useRef, useState } from "react";
 import hotelImage from "/image/charleson-building.jpg";
 import { Icon } from "@iconify/react";
+import { Link } from "react-router";
 
 const ChatPage = () => {
   const windowHeight = window.innerHeight;
@@ -50,8 +51,15 @@ const ChatPage = () => {
       <main className="h-svh overflow-y-auto bg-light">
         {/* Long content to force scroll */}
         <div ref={containerRef} className="h-dvh space-y-4 overflow-y-scroll px-2">
+          {/* back header label */}
+          <figure className="py-4">
+            <Link to={`/`} className="flex items-center text-sm text-primary hover:underline">
+              <Icon icon={"material-symbols-light:chevron-left-rounded"} className="size-7" />{" "}
+              <small>Go Back</small>
+            </Link>
+          </figure>
           {/* HEADER */}
-          <div className="flex flex-none flex-col items-center justify-center gap-1 border-b border-b-grey py-4 pt-6">
+          <div className="flex flex-none flex-col items-center justify-center gap-1 border-b border-b-grey py-4">
             <img src={hotelImage} alt="hotel" className="size-16 rounded-full" />
             <h2 className="text-xl font-semibold text-text/75">Ryan Favour</h2>
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">

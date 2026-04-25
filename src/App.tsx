@@ -8,10 +8,10 @@ import "@/styles/libraries.css";
 import "@/styles/calender.css";
 import Router from "./routes/routes";
 import { Toaster } from "react-hot-toast";
-import { BrowserRouter } from "react-router";
+import { BrowserRouter, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "./context/theme";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import SupportChatBall from "./components/support-chat-ball";
 import ScrollToTop from "./components/scroll-to-top";
 import { FoodListContextProvider } from "./components/foolist-context/foodlist-context";
@@ -47,6 +47,9 @@ function App() {
 export default App;
 
 function Root() {
+  const location = useLocation();
+  const [disabledPages, setDisabledPages] = useState<string[]>([]);
+
   useLayoutEffect(() => {
     if (window?.Tawk_API) {
       window.Tawk_API.onLoad = function () {
@@ -55,9 +58,22 @@ function Root() {
     }
   }, []);
 
+  useEffect(() => {
+    if (
+      location.pathname.startsWith("/reservations/details/") &&
+      location.pathname.endsWith("/concierge")
+    ) {
+      setDisabledPages([
+        ...disabledPages,
+        `/reservations/details/${location.pathname.split("/")[3]}/concierge`,
+      ]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+
   return (
     <>
-      <SupportChatBall disabledPages={["/test-page"]} />
+      <SupportChatBall disabledPages={disabledPages} />
       <Toaster />
     </>
   );
