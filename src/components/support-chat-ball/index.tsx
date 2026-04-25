@@ -4,7 +4,7 @@ import { useLongPress } from "use-long-press";
 import Logo from "@/components/logo/index";
 import { Icon } from "@iconify/react";
 
-export default function SupportChatBall() {
+export default function SupportChatBall({ disabledPages }: { disabledPages?: string[] }) {
   const { auth } = useAuthStore();
   const [showGreeting, setShowGreeting] = useState(true);
   const [position, setPosition] = useState<"right-10" | "left-10">("right-10");
@@ -16,7 +16,7 @@ export default function SupportChatBall() {
   return (
     <>
       <button
-        className={`fixed bottom-10 z-20 rounded-full bg-primary hover:animate-shake md:bottom-10 ${position}`}
+        className={`fixed bottom-10 z-20 rounded-full bg-primary hover:animate-shake md:bottom-10 ${position} ${disabledPages?.includes(window.location.pathname) ? "hidden" : "block"}`}
         title="Press and Hold to Change Position"
         {...handlers()}
         onDoubleClick={() => setPosition(position === "left-10" ? "right-10" : "left-10")}

@@ -57,7 +57,7 @@ function Root() {
 
   return (
     <>
-      <SupportChatBall />
+      <SupportChatBall disabledPages={["/test-page"]} />
       <Toaster />
     </>
   );
