@@ -1,35 +1,63 @@
+import PortalRoot from "@/layout/portal-root";
+import { useRef } from "react";
+
 const ChatPage = () => {
+  const windowHeight = window.innerHeight;
+  const marginTop = windowHeight / 1.2; // Adjust this value as needed
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const scrollToBottom = (smooth = true) => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: smooth ? "smooth" : "auto",
+    });
+  };
+
+  const handleFocus = () => {
+    setTimeout(() => scrollToBottom(true), 200); // wait for keyboard
+  };
+
+  const handleInput = () => {
+    scrollToBottom(false); // instant while typing
+  };
+
   return (
-    <div className="flex h-dvh flex-col bg-gray-50">
-      {/* Header */}
-      <header className="border-b border-gray-200 bg-white p-4">
-        <h1 className="text-lg font-semibold">Chat</h1>
-      </header>
+    <PortalRoot>
+      <div className="h-svh overflow-y-auto bg-gray-100">
+        {/* Long content to force scroll */}
+        <div
+          ref={containerRef}
+          className="h-dvh space-y-4 overflow-y-scroll border-4 border-red-500 pb-0"
+        >
+          {Array.from({ length: 30 }).map((_, i) => (
+            <p key={i} className="rounded bg-white p-3 shadow">
+              Message {i + 1} {windowHeight}
+            </p>
+          ))}
 
-      {/* Scrollable Message Area */}
-      <main className="flex-1 space-y-4 overflow-y-auto p-4">
-        <div className="ml-auto max-w-[80%] self-end rounded-lg bg-blue-500 p-3 text-white">
-          Hello! This is a message.
+          {/* Sticky element INSIDE scroll container */}
+          <div style={{ marginTop }} className={`sticky bottom-0 min-h-28 bg-primary p-4`}>
+            I will stick to the bottom when you scroll
+            <textarea
+              name="message"
+              rows={1}
+              placeholder="Type a message..."
+              className="w-full resize-none rounded-lg border p-3 text-base outline-none"
+              autoComplete="off"
+              ref={textareaRef}
+              onFocus={handleFocus}
+              onInput={handleInput}
+              autoCapitalize="none"
+              spellCheck={false}
+            />
+          </div>
         </div>
-        <div className="max-w-[80%] rounded-lg bg-gray-200 p-3">
-          Hey there! The input stays at the bottom.
-        </div>
-      </main>
-
-      {/* Fixed Input Area */}
-      <footer className="border-t border-gray-200 bg-white p-4">
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            placeholder="Message..."
-            className="flex-1 rounded-full border p-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          />
-          <button className="rounded-full bg-blue-600 px-4 py-2 font-medium text-white">
-            Send
-          </button>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </PortalRoot>
   );
 };
 

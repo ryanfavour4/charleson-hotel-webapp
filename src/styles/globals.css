@@ -61,7 +61,6 @@ html.dark {
 html {
   overflow-x: hidden;
   overflow-y: auto;
-  min-height: 100vh;
   scroll-behavior: smooth;
   background: linear-gradient(rgba(var(--light-200)), rgba(var(--light-300)));
   background-size: 100% 100%;
@@ -72,10 +71,12 @@ html {
 
 html[class] body {
   display: block;
+  height: 100dvh;
+  position: relative;
 }
 
 #root {
-  min-height: 100vh;
+  height: 0dvh;
   overflow: hidden;
 }
 
