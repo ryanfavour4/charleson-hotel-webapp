@@ -48,7 +48,7 @@ export default function Input({
           {/* //* INPUT */}
           <input
             type={inputType}
-            className={`text-textcolor block w-full rounded-md !border-[1.5px] bg-transparent px-3 py-2.5 text-base -outline-offset-1 outline-primary ring-primary/25 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:ring-2 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-500 disabled:opacity-50 disabled:ring-0 sm:text-sm/6 md:text-sm !min-h-[2.65rem]  ${
+            className={`text-textcolor block h-11 !min-h-[2.65rem] !w-full rounded-md !border-[1.5px] bg-transparent px-3 py-2.5 text-base -outline-offset-1 outline-primary ring-primary/25 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:ring-2 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-500 disabled:opacity-50 disabled:ring-0 sm:text-sm/6 md:text-sm ${
               state.error ? "border-red-600" : "border-text/20"
             } ${type === "password" ? "pr-12" : "pr-3"} ${className}`}
             name={name}

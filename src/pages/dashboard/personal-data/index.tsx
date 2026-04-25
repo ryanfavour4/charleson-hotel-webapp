@@ -222,6 +222,7 @@ const Profile = () => {
                 setState={setDob}
                 icon={<Icon icon="bi:calendar2-date" className="text-2xl text-grey" />}
                 placeholder="Date Of Birth"
+                className="!block min-w-[95%] appearance-auto"
               />
             </div>
             {/*  */}
