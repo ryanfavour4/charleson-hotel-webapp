@@ -105,12 +105,9 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
               <span className="text-xs text-grey">/ Per Night</span>
             </p>
 
-            <Link
-              to={`/all-rooms/${room._id}?slug=${room.slug}`}
-              className="btn-primary float-right w-fit rounded-xl text-xs font-medium"
-            >
+            <button className="btn-primary float-right w-fit rounded-xl text-xs font-medium">
               View Details
-            </Link>
+            </button>
           </div>
         </div>
       </div>

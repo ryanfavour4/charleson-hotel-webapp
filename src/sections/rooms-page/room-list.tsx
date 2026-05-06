@@ -114,18 +114,24 @@ export default function RoomList() {
     setBookingFilters({ checkInDate, checkOutDate, guests });
   }
 
+  useEffect(() => {
+    if (checkInDate && checkOutDate) setBookingFilters({ checkInDate, checkOutDate, guests });
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkInDate, checkOutDate]);
+
   // =====================================================
   // 8️⃣ RESTORE BOOKING FILTERS ON PAGE LOAD
   // Runs once when component mounts
   // =====================================================
-
   useEffect(() => {
     if (bookingFilters) {
       setCheckInDate(bookingFilters.checkInDate ? new Date(bookingFilters.checkInDate) : null);
       setCheckOutDate(bookingFilters.checkOutDate ? new Date(bookingFilters.checkOutDate) : null);
       setGuests(bookingFilters.guests as string);
     }
-  }, [bookingFilters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section className="wrapper px-4 pt-10 md:px-1 lg:px-1">
