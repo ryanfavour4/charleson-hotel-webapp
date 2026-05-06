@@ -7,6 +7,7 @@ export const postCreateBooking = async ({ params }: { params: CreateBookingPaylo
   });
   return response.data;
 };
+
 export const getAllUserBookings = async (
   userId: string | undefined,
   page: number = 1,
@@ -17,10 +18,12 @@ export const getAllUserBookings = async (
   );
   return response;
 };
+
 export const getBookingById = async (bookingId: string | undefined) => {
   const response = await axiosInstance.get(`/bookings/${bookingId}`);
   return response;
 };
+
 export const putBookingStatus = async ({ bookingId, status }: UpdateBookingStatusPayload) => {
   const response = await axiosInstance.put(`/bookings/update/${bookingId}/status`, { status });
   return response;

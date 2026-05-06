@@ -9,6 +9,7 @@ import { Link } from "react-router";
 import Footer from "@/layout/footer";
 import { useForm } from "@formspree/react";
 import toast from "react-hot-toast";
+import { useSubmitContactForm } from "@/api/hooks/useContact";
 
 type Contact = {
   Icon: string;
@@ -50,6 +51,7 @@ export default function ContactUs() {
   const { auth } = useAuthStore();
   const queryParams = new URLSearchParams(window.location.search);
   const type = queryParams.get("type");
+  const { mutate } = useSubmitContactForm();
 
   const [firstName, setFirstName] = useState({ value: "" });
   const [lastName, setLastName] = useState({ value: "" });
@@ -82,6 +84,13 @@ export default function ContactUs() {
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    mutate({
+      name: firstName.value + " " + lastName.value,
+      message: specialRequest.value,
+      subject: title.value,
+      phone: phone.value,
+      email: email.value,
+    });
     await handleSubmit(e)
       .then(() => {
         toast.success("Email sent successfully!");
@@ -207,11 +216,9 @@ export default function ContactUs() {
             />
           </div>
 
-          <button
-            disabled={state.submitting}
-            className="mt-7 w-full rounded-xl bg-primary px-6 py-4 text-sm font-semibold text-white transition hover:bg-primary/90 md:text-base"
-          >
-            Send message
+          <button className="btn-primary mt-6 flex items-center gap-2" disabled={state.submitting}>
+            <p>{state.submitting ? "Submitting..." : "Send Message"}</p>
+            {state.submitting && <Icon icon={"line-md:loading-loop"} className="animate-spin" />}
           </button>
         </form>
       </div>
