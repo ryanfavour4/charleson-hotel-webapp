@@ -25,7 +25,6 @@ export const useGetAllReviews = ({
 
   if (query.isSuccess) {
     // do something probably
-    console.log(query.data);
   }
 
   if (query.isError) {
