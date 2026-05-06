@@ -1,6 +1,6 @@
 import Footer from "@/layout/footer";
 import Navbar from "@/layout/top-nav-bar";
-import SuiteWithCityView from "/image/charleson-building.jpg";
+import suiteWithCityView from "/image/charleson-building.jpg";
 import BookNowSection from "@/sections/home-page/book-now-section";
 
 const About = () => {
@@ -8,7 +8,7 @@ const About = () => {
     <div>
       <div
         className="relative h-[500px] w-full overflow-hidden bg-cover bg-center bg-no-repeat pb-12 pt-2.5"
-        style={{ backgroundImage: `url(${SuiteWithCityView})` }}
+        style={{ backgroundImage: `url(${suiteWithCityView})` }}
       >
         {/* Dark overlay — only affects background */}
         <div className="absolute inset-0 z-0 bg-black/40" />
@@ -52,9 +52,7 @@ const About = () => {
           drive away.
         </p>
       </div>
-
       <BookNowSection />
-
       <Footer />
     </div>
   );

@@ -1,6 +1,6 @@
 import Navbar from "@/layout/top-nav-bar";
 import { Icon } from "@iconify/react";
-import SuiteWithCityView from "/image/chillingroom1.jpg";
+import suiteWithCityView from "/image/chillingroom1.jpg";
 import LoungeAndBar from "/image/loungeImg.png";
 import Restaurant from "/image/restaurantImg.png";
 import Fitness from "/image/fitnessImg.png";
@@ -71,29 +71,26 @@ const services: ServiceRendered[] = [
 export default function ServicesPage() {
   return (
     <section>
-      {/* NavBar */}
-      <nav className="sticky top-0 z-20 w-full bg-white shadow-md">
-        <div className="container mx-auto">
-          <Navbar />
-        </div>
-      </nav>
       <div
-        className="relative min-h-min w-full items-center justify-center overflow-visible bg-cover bg-center bg-no-repeat pb-12 pt-2.5"
-        style={{ backgroundImage: `url(${SuiteWithCityView})` }}
+        className="relative w-full overflow-hidden bg-cover bg-center bg-no-repeat pb-12 pt-2.5"
+        style={{ backgroundImage: `url(${suiteWithCityView})` }}
       >
-        {/* Background Video */}
+        {/* Dark overlay — only affects background */}
+        <div className="absolute inset-0 z-0 bg-black/40" />
 
-        {/* Optional dark overlay for text contrast */}
-        <div className="absolute inset-0 bg-black/40"></div>
+        {/* Navbar — ABOVE overlay */}
+        <nav className="relative z-20">
+          <Navbar />
+        </nav>
 
-        {/* Header text and checkout */}
-        <div className="container relative z-10 flex flex-col items-center justify-center">
-          {/* header text */}
+        {/* Header content */}
+        <div className="relative z-10 flex h-3/4 flex-col items-center justify-center">
           <h1 className="mx-auto max-w-3xl text-balance py-10 text-center text-3xl font-medium text-light md:py-20 md:text-6xl">
             Exquisite Services, Designed for Your Comfort
           </h1>
         </div>
       </div>
+
       <div className="container mx-auto px-4 py-10 md:px-1 lg:px-1">
         {" "}
         <h1 className="pb-8 text-3xl font-bold text-dark">Services </h1>
