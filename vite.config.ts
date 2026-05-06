@@ -11,11 +11,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "robots.txt", "apple-touch-icon.png"],
       manifest: {
-        name: "Apex 2.0",
-        short_name: "Apex-2.0",
+        name: "Charleson Luxury Hotel",
+        short_name: "Charleson Luxury Hotel",
         description:
-          "Apex 2.0 is a next-gen AI powered trading and investment platform built to empower smart investors. Experience automated trading, secure transactions, and seamless portfolio management in real-time.",
-        theme_color: "#2D52EC",
+          "Charleson Luxury Hotel, Nigeria — where comfort meets elegance. Enjoy world-class suites, spa, fine dining, and unforgettable hospitality.",
+        theme_color: "#CDA75C",
         background_color: "#ffffff",
         display: "standalone",
         scope: "/",
