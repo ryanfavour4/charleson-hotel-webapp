@@ -32,7 +32,6 @@ const services: ServiceRendered[] = [
     reviews: "120 Reviews",
     guest: "1000",
   },
-
   {
     slug: "Restaurant",
     name: "Restaurant",
