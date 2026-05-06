@@ -1,5 +1,5 @@
 import Navbar from "@/layout/top-nav-bar";
-import SuiteWithCityView from "/image/chillingroom1.jpg";
+import suiteWithCityView from "/image/chillingroom1.jpg";
 import { useAuthStore } from "@/store/auth";
 import Input from "@/components/input";
 import React, { useState, useEffect } from "react";
@@ -111,7 +111,7 @@ export default function ContactUs() {
       {/* hero */}
       <div
         className="relative h-[500px] w-full overflow-hidden bg-cover bg-center bg-no-repeat pb-12 pt-2.5"
-        style={{ backgroundImage: `url(${SuiteWithCityView})` }}
+        style={{ backgroundImage: `url(${suiteWithCityView})` }}
       >
         {/* Dark overlay — only affects background */}
         <div className="absolute inset-0 z-0 bg-black/40" />
