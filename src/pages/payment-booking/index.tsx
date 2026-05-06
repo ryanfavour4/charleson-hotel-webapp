@@ -34,13 +34,6 @@ export default function PaymentAndBooking() {
     return steps.find((step) => step.id === activeStep)?.component || null;
   }, [activeStep, steps]);
 
-  // const handleNext = () => {
-  //     setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  // };
-  // const handleBack = () => {
-  //     setActiveStep((prevActiveStep) => prevActiveStep - 1);
-  // }
-
   return (
     <div className="">
       <>

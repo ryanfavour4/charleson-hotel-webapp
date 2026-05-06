@@ -9,6 +9,7 @@ import { useLogin } from "@/api/hooks/useAuth";
 import { LoadingPopUp } from "@/layout/loading";
 import { useAuthStore } from "@/store/auth";
 import { signInWithGoogleService } from "@/api/services/auth.service";
+import { getRedirectPath } from "@/utils/redirects";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -29,7 +30,8 @@ const Login = () => {
       },
       {
         onSuccess: () => {
-          navigate("/");
+          const redirectTo = getRedirectPath();
+          navigate(redirectTo, { replace: true });
         },
         onError: () => {
           if (auth?.user?.emailVerified) {
@@ -98,7 +100,7 @@ const Login = () => {
 
             <div className="flex items-center gap-4 text-nowrap">
               <hr className="w-full" />
-              <p className="text-nowrap w-full"> Or Sign In With</p>
+              <p className="w-full text-nowrap"> Or Sign In With</p>
               <hr className="w-full" />
             </div>
 

@@ -1,5 +1,4 @@
-
-import { type JSX} from "react";
+import { type JSX } from "react";
 import { Icon } from "@iconify/react";
 
 type props = {
@@ -7,9 +6,11 @@ type props = {
   title: string;
   description: string;
   buttonText?: string;
+  button2Text?: string;
   icon?: JSX.Element;
   variant?: "default" | "success" | "error" | "warning" | "info";
   buttonFunction?: () => void;
+  button2Function?: () => void;
   closeModal: () => void;
 };
 
@@ -17,10 +18,12 @@ export default function AlertBanner({
   title,
   description,
   icon,
-  buttonFunction,
+  buttonText,
+  button2Text,
   closeModal,
   // variant,
-  buttonText,
+  buttonFunction,
+  button2Function,
 }: props) {
   // const [variantLabelStyle, setVariantLabelStyle] = useState<string>("");
   // const [variantButtonStyle, setVariantButtonStyle] = useState<string>("");
@@ -56,15 +59,27 @@ export default function AlertBanner({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-        <div className="relative flex w-full max-w-sm mx-4 lg:mx-auto flex-col items-center gap-6 rounded-2xl bg-white p-6 shadow-lg">
-          <Icon icon={"ic:sharp-close"} fontSize={20} className="absolute right-5 cursor-pointer" onClick={closeModal} />
+        <div className="relative mx-4 flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl bg-white p-6 shadow-lg lg:mx-auto">
+          <Icon
+            icon={"ic:sharp-close"}
+            fontSize={20}
+            className="absolute right-5 cursor-pointer"
+            onClick={closeModal}
+          />
           <div className="flex items-center justify-center">{icon}</div>
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 className="text-center text-xl font-bold">{title}</h2>
           <p className="text-center text-gray-600">{description}</p>
-          <button className="btn btn-primary" onClick={buttonFunction}>
-            {" "}
-            {buttonText}
-          </button>
+
+          <div className="flex w-full flex-col gap-1.5">
+            <button className="btn btn-primary" onClick={buttonFunction}>
+              {buttonText}
+            </button>
+            {button2Text && (
+              <button className="btn btn-white" onClick={button2Function}>
+                {button2Text}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </>

@@ -1,6 +1,7 @@
 import axiosInstance from "@/config/axios";
 import { TPostLoginServicePayload, TPostRegisterServicePayload } from "./types";
 import { UploadFormData } from "../hooks/types";
+import { getRedirectPath } from "@/utils/redirects";
 
 export const postLoginService = async (credentials: TPostLoginServicePayload) => {
   const response = await axiosInstance.post("/auth/login", credentials);
@@ -14,9 +15,14 @@ export const postRegisterService = async (credentials: TPostRegisterServicePaylo
 
 export const signInWithGoogleService = async ({ referredBy }: { referredBy?: string }) => {
   const baseURL = import.meta.env.VITE_API_BASEURL;
+  const redirect = encodeURIComponent(getRedirectPath());
 
   if (referredBy) {
     window.location.href = `${baseURL}/auth/google?referredBy=${referredBy}`;
+  }
+  if (redirect) {
+    window.location.href = `${baseURL}/auth/google?redirect=${redirect}`;
+    console.log("REDIRECTED TO", `${baseURL}/auth/google?redirect=${redirect}`);
   } else {
     window.location.href = `${baseURL}/auth/google`;
   }
@@ -66,9 +72,8 @@ export const postChangePasswordService = async (credentials: {
   newPassword: string;
 }) => {
   const response = await axiosInstance.post("/auth/change-password", credentials);
-  return response
-}
-
+  return response;
+};
 
 export const getUserService = async () => {
   const response = await axiosInstance.get(`/auth/me`);
@@ -83,38 +88,38 @@ export const postLogoutService = async () => {
 export const postUploadFiles = async (payload: UploadFormData) => {
   const formData = new FormData();
   formData.append("type", payload.type);
-  formData.append("files", payload.files)
+  formData.append("files", payload.files);
   const response = await axiosInstance.post("/upload/files", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
   });
 
-  return response
+  return response;
 };
 
 export const putEditProfileService = async (credentials: {
-  fullName?: string,
-  country?: string,
-  phone?: string,
-  avatarUploadId?: string,
-  avatar?: string
-  dateOfBirth?: string
-  gender?: string
-  address?: string
-  postalCode?: string
+  fullName?: string;
+  country?: string;
+  phone?: string;
+  avatarUploadId?: string;
+  avatar?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  address?: string;
+  postalCode?: string;
 }) => {
-  const response = await axiosInstance.put("/auth/edit-profile", credentials)
-  return response
-}
+  const response = await axiosInstance.put("/auth/edit-profile", credentials);
+  return response;
+};
 export const postKycService = async (credentials: {
-  fullName: string,
-  nationality: string,
-  documentNumber: string,
-  documentType: string,
-  documentPhoto: string | null,
-  selfiePhoto: string | null
+  fullName: string;
+  nationality: string;
+  documentNumber: string;
+  documentType: string;
+  documentPhoto: string | null;
+  selfiePhoto: string | null;
 }) => {
-  const response = await axiosInstance.post("/auth/kyc", credentials)
-  return response
-}
+  const response = await axiosInstance.post("/auth/kyc", credentials);
+  return response;
+};

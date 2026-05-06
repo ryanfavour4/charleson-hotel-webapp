@@ -16,6 +16,8 @@ import { GridGalleryViewer, GridGalleryViewerSkeleton } from "@/components/grid-
 import { calculateNights } from "@/utils/calculate-night-stay";
 import { useAuthStore } from "@/store/auth";
 import { IGetRoomTypeByIdResponse } from "@/api/hooks/types";
+import AlertBanner from "@/components/alert-banner/page";
+import { getCurrentFullPath, saveRedirectPath } from "@/utils/redirects";
 
 const sections = [
   { label: "Overview", id: "overview" },
@@ -31,16 +33,17 @@ export type LSBookingFilterType = {
 };
 
 export default function RoomsId() {
-  const { auth } = useAuthStore();
-  const { id } = useParams();
   const queryParams = new URLSearchParams(window.location.search);
   const slug = queryParams.get("slug");
+  const { auth } = useAuthStore();
+  const { id } = useParams();
   const { data, isLoading } = useGetRoomsTypesById(id as string);
-
   const { bookingFilters, setMealPrice } = useBookingStore();
-  const room = data?.data;
   const navigate = useNavigate();
+  const room = data?.data;
 
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertTitle, setAlertTitle] = useState("");
   const [checkInDate, setCheckInDate] = useState<Date | null>(null);
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null);
   const [guests, setGuests] = useState("0");
@@ -73,216 +76,235 @@ export default function RoomsId() {
     }
   }, [data, room]);
 
-  return (
-    <section className="overflow-hidden">
-      {/* NavBar */}
-      <nav className="sticky top-0 z-20 w-full bg-white shadow-md">
-        <div className="container mx-auto">
-          <Navbar />
-        </div>
-      </nav>
+  const handleReserveClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!auth?.token) {
+      e.preventDefault();
 
-      <div className="container mx-auto px-4 pt-3 md:px-1 lg:px-1">
-        {/* Header text */}
-        <div>
-          <div className="flex justify-between gap-10 pt-9 md:gap-0">
-            <h1 className="text-2xl font-bold text-dark md:text-3xl">{room?.name}</h1>
-            <div className="flex gap-6">
-              <button>
-                <Icon
-                  icon="solar:heart-angle-broken"
-                  width="27"
-                  height="27"
-                  className="text-dark"
-                />
-              </button>
-              <button
-                onClick={async () => {
-                  if (navigator.share) {
-                    navigator.share({
-                      title: "Check this out",
-                      text: "Look at this room I found!",
-                      url: window.location.href,
-                    });
-                  } else {
-                    await navigator.clipboard.writeText(window.location.href);
-                    alert("Link copied to clipboard!");
-                  }
-                }}
-              >
-                <Icon
-                  icon="material-symbols-light:share-outline"
-                  width="27"
-                  height="27"
-                  className="text-dark"
-                />
-              </button>
+      // ✅ SAVE WHERE USER WAS TRYING TO GO
+      saveRedirectPath(getCurrentFullPath());
+
+      toast.error("Please log in to make a reservation");
+      setAlertTitle("Uh Oh! You're not logged in. Continue your booking");
+      setAlertMessage(
+        "Choose how you’d like to proceed: Sign in for a faster, fully tracked experience, or continue without an account by requesting a manual reservation.",
+      );
+
+      return;
+    }
+
+    if (!checkInDate || !checkOutDate) {
+      e.preventDefault();
+      toast.error("Please select check-in and check-out dates");
+      navigate("/all-rooms");
+      return;
+    }
+
+    if (room) {
+      localStorage.setItem("price", room.basePrice?.toString() || "0");
+      setMealPrice({
+        allInclusivePrice: room.allInclusivePrice || 0,
+        breakfastPrice: room.breakfastPrice || 0,
+        dinnerPrice: room.dinnerPrice || 0,
+      });
+    }
+  };
+
+  const closeAlert = () => {
+    setAlertMessage("");
+    setAlertTitle("");
+  };
+
+  return (
+    <>
+      <section className="overflow-hidden">
+        {/* NavBar */}
+        <nav className="sticky top-0 z-20 w-full bg-white shadow-md">
+          <div className="container mx-auto">
+            <Navbar />
+          </div>
+        </nav>
+
+        <div className="container mx-auto px-4 pt-3 md:px-1 lg:px-1">
+          {/* Header text */}
+          <div>
+            <div className="flex justify-between gap-10 pt-9 md:gap-0">
+              <h1 className="text-2xl font-bold text-dark md:text-3xl">{room?.name}</h1>
+              <div className="flex gap-6">
+                <button>
+                  <Icon
+                    icon="solar:heart-angle-broken"
+                    width="27"
+                    height="27"
+                    className="text-dark"
+                  />
+                </button>
+                <button
+                  onClick={async () => {
+                    if (navigator.share) {
+                      navigator.share({
+                        title: "Check this out",
+                        text: "Look at this room I found!",
+                        url: window.location.href,
+                      });
+                    } else {
+                      await navigator.clipboard.writeText(window.location.href);
+                      alert("Link copied to clipboard!");
+                    }
+                  }}
+                >
+                  <Icon
+                    icon="material-symbols-light:share-outline"
+                    width="27"
+                    height="27"
+                    className="text-dark"
+                  />
+                </button>
+              </div>
             </div>
+
+            <p className="font-bold text-dark">{room?.hotelId?.city}</p>
           </div>
 
-          <p className="font-bold text-dark">{room?.hotelId?.city}</p>
-        </div>
+          {/* Buttons */}
+          <div className="mb-6 flex gap-8 overflow-x-auto whitespace-nowrap border-b border-text/25">
+            {sections.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  document.getElementById(item.id)?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                }}
+                className="border-b-2 border-transparent pb-3 pt-8 font-bold text-text/50 transition-all duration-300 hover:border-primary hover:text-primary"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          {/* Image gallery */}
 
-        {/* Buttons */}
-        <div className="mb-6 flex gap-8 overflow-x-auto whitespace-nowrap border-b border-text/25">
-          {sections.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => {
-                document.getElementById(item.id)?.scrollIntoView({
-                  behavior: "smooth",
-                });
-              }}
-              className="border-b-2 border-transparent pb-3 pt-8 font-bold text-text/50 transition-all duration-300 hover:border-primary hover:text-primary"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        {/* Image gallery */}
+          {isLoading ? <GridGalleryViewerSkeleton /> : <GridGalleryViewer images={roomImages} />}
 
-        {isLoading ? <GridGalleryViewerSkeleton /> : <GridGalleryViewer images={roomImages} />}
+          {/* Description & details */}
+          <div className="pt-10">
+            <div className="flex flex-col items-start justify-between gap-10 lg:flex-row">
+              {/* Description */}
+              <div className="max-w-2xl space-y-4">
+                <h1 className="text-2xl font-bold text-dark md:text-3xl">Description</h1>
 
-        {/* Description & details */}
-        <div className="pt-10">
-          <div className="flex flex-col items-start justify-between gap-10 lg:flex-row">
-            {/* Description */}
-            <div className="max-w-2xl space-y-4">
-              <h1 className="text-2xl font-bold text-dark md:text-3xl">Description</h1>
-
-              <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                <span>{room?.maxGuests} guest</span> •
-                {room?.tags.map((tag: string) => (
-                  <span key={tag}>{tag} • </span>
-                ))}
-              </div>
-
-              <p className="leading-relaxed text-gray-700">{room?.description}</p>
-              {/* amenities */}
-              <div id="amenities" className="mt-10">
-                <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
-
-                <div className="grid grid-cols-2 gap-x-16 gap-y-5 sm:grid-cols-2">
-                  {room?.amenities.map((amenity: string, index: number) => (
-                    <div key={index} className="flex items-center gap-4 py-1">
-                      <Icon
-                        icon={getIconByWord(amenity)}
-                        width={26}
-                        height={26}
-                        className="text-primary"
-                      />
-                      <span className="text-base font-medium text-gray-700">{amenity}</span>
-                    </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+                  <span>{room?.maxGuests} guest</span> •
+                  {room?.tags.map((tag: string) => (
+                    <span key={tag}>{tag} • </span>
                   ))}
                 </div>
-              </div>
-            </div>
 
-            {/* Booking Card */}
-            <div className="w-full lg:max-w-sm">
-              <div className="flex w-full flex-col space-y-4 rounded-2xl border border-gray-200 p-6 shadow-md">
-                {/* Check In - Out */}
-                <div className="flex justify-between border-b pb-4">
-                  {/* Check In */}
-                  <div className="flex items-center gap-2">
-                    <Icon
-                      icon="solar:calendar-linear"
-                      width={20}
-                      height={20}
-                      className="text-primary"
-                    />
-                    <div className="flex flex-col">
-                      <span className="font-semibold">Check in</span>
-                      <span className="text-xs text-gray-500">
-                        {/* {formatDate(checkInDate).commaDateFormat} */}
-                        {checkInDate && formatDate(checkInDate).commaDateFormat}
-                      </span>
-                    </div>
-                  </div>
+                <p className="leading-relaxed text-gray-700">{room?.description}</p>
+                {/* amenities */}
+                <div id="amenities" className="mt-10">
+                  <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
 
-                  {/* Check Out */}
-                  <div className="flex items-center gap-2">
-                    <Icon
-                      icon="solar:calendar-linear"
-                      width={20}
-                      height={20}
-                      className="text-primary"
-                    />
-                    <div className="flex flex-col">
-                      <span className="font-semibold">Check out</span>
-                      <span className="text-xs text-gray-500">
-                        {/* {formatDate(checkOutDate).commaDateFormat} */}
-                        {checkOutDate && formatDate(checkOutDate).commaDateFormat}
-                      </span>
-                    </div>
+                  <div className="grid grid-cols-2 gap-x-16 gap-y-5 sm:grid-cols-2">
+                    {room?.amenities.map((amenity: string, index: number) => (
+                      <div key={index} className="flex items-center gap-4 py-1">
+                        <Icon
+                          icon={getIconByWord(amenity)}
+                          width={26}
+                          height={26}
+                          className="text-primary"
+                        />
+                        <span className="text-base font-medium text-gray-700">{amenity}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-                {/* Guests */}
-                <div className="border-b pb-3">
-                  <h2 className="font-semibold text-gray-700"> Guests</h2>
-                  <p className="text-sm text-gray-600">{guests} </p>
-                </div>
-                {/* Details */}
-                <div className="space-y-1 border-b pb-3">
-                  <h2 className="font-semibold text-gray-700">Details</h2>
-                  <p className="text-sm text-gray-600">Capacity: {room?.maxGuests} persons</p>
-                  <p className="text-sm font-semibold text-gray-600">
-                    Guests are liable for damages to hotel property.
-                  </p>
+              </div>
 
-                  <p className="text-sm font-semibold text-gray-600">
-                    Additional charges apply for extra guests.
-                  </p>
-                </div>
-                {/* Total */}
-                <div className="flex justify-between text-lg font-semibold">
-                  <span>Total Price:</span>
-                  <span className="text-primary">
-                    ₦{" "}
-                    {(room?.basePrice && nights
-                      ? room.basePrice * nights
-                      : (room?.basePrice ?? 0)
-                    ).toLocaleString()}
-                  </span>
-                </div>
-                {/* Button */}
-                {room && (
-                  <Link
-                    to={`/payment/${slug}/?type=booking&id=${room._id}`}
-                    onClick={(e) => {
-                      if (!auth?.token) {
-                        e.preventDefault();
-                        toast.error("Please log in to make a reservation");
-                        navigate("/login");
-                        return;
-                      }
-                      if (!checkInDate || !checkOutDate) {
-                        e.preventDefault();
-                        toast.error("Please select check-in and check-out dates");
-                        navigate("/all-rooms");
-                        return;
-                      }
+              {/* Booking Card */}
+              <div className="w-full lg:max-w-sm">
+                <div className="flex w-full flex-col space-y-4 rounded-2xl border border-gray-200 p-6 shadow-md">
+                  {/* Check In - Out */}
+                  <div className="flex justify-between border-b pb-4">
+                    {/* Check In */}
+                    <div className="flex items-center gap-2">
+                      <Icon
+                        icon="solar:calendar-linear"
+                        width={20}
+                        height={20}
+                        className="text-primary"
+                      />
+                      <div className="flex flex-col">
+                        <span className="font-semibold">Check in</span>
+                        <span className="text-xs text-gray-500">
+                          {/* {formatDate(checkInDate).commaDateFormat} */}
+                          {checkInDate && formatDate(checkInDate).commaDateFormat}
+                        </span>
+                      </div>
+                    </div>
 
-                      localStorage.setItem("price", room?.basePrice?.toString() || "0");
-                      setMealPrice({
-                        allInclusivePrice: room?.allInclusivePrice || 0,
-                        breakfastPrice: room?.breakfastPrice || 0,
-                        dinnerPrice: room?.dinnerPrice || 0,
-                      });
-                    }}
-                  >
-                    <button className="mt-2 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90">
-                      Reserve
-                    </button>
-                  </Link>
-                )}
+                    {/* Check Out */}
+                    <div className="flex items-center gap-2">
+                      <Icon
+                        icon="solar:calendar-linear"
+                        width={20}
+                        height={20}
+                        className="text-primary"
+                      />
+                      <div className="flex flex-col">
+                        <span className="font-semibold">Check out</span>
+                        <span className="text-xs text-gray-500">
+                          {/* {formatDate(checkOutDate).commaDateFormat} */}
+                          {checkOutDate && formatDate(checkOutDate).commaDateFormat}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Guests */}
+                  <div className="border-b pb-3">
+                    <h2 className="font-semibold text-gray-700"> Guests</h2>
+                    <p className="text-sm text-gray-600">{guests} </p>
+                  </div>
+                  {/* Details */}
+                  <div className="space-y-1 border-b pb-3">
+                    <h2 className="font-semibold text-gray-700">Details</h2>
+                    <p className="text-sm text-gray-600">Capacity: {room?.maxGuests} persons</p>
+                    <p className="text-sm font-semibold text-gray-600">
+                      Guests are liable for damages to hotel property.
+                    </p>
+
+                    <p className="text-sm font-semibold text-gray-600">
+                      Additional charges apply for extra guests.
+                    </p>
+                  </div>
+                  {/* Total */}
+                  <div className="flex justify-between text-lg font-semibold">
+                    <span>Total Price:</span>
+                    <span className="text-primary">
+                      ₦{" "}
+                      {(room?.basePrice && nights
+                        ? room.basePrice * nights
+                        : (room?.basePrice ?? 0)
+                      ).toLocaleString()}
+                    </span>
+                  </div>
+                  {/* Button */}
+                  {room && (
+                    <Link
+                      to={`/payment/${slug}/?type=booking&id=${room._id}`}
+                      onClick={handleReserveClick}
+                    >
+                      <button className="mt-2 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90">
+                        Reserve
+                      </button>
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
+            {/* MODAL */}
           </div>
-          {/* MODAL */}
-        </div>
-        {/* Calender */}
-        {/* <div className="pt-10">
+          {/* Calender */}
+          {/* <div className="pt-10">
           <h1 className="text-2xl font-bold text-dark md:text-3xl">Calender</h1>
           <div className="pt-5">
             <div id="calender" className="">
@@ -290,17 +312,42 @@ export default function RoomsId() {
             </div>
           </div>
         </div> */}
-        {/* review and testimony */}
-        <section id="reviews">
-          <ReviewAndTestimony data={data as IGetRoomTypeByIdResponse} />
-        </section>
-        <section id="policies">
-          <Policies />
-        </section>
+          {/* review and testimony */}
+          <section id="reviews">
+            <ReviewAndTestimony data={data as IGetRoomTypeByIdResponse} />
+          </section>
+          <section id="policies">
+            <Policies />
+          </section>
 
-        <SimilarRooms />
-        <Footer />
-      </div>
-    </section>
+          <SimilarRooms />
+          <Footer />
+        </div>
+      </section>
+
+      {alertTitle && (
+        <AlertBanner
+          closeModal={closeAlert}
+          description={alertMessage}
+          title={alertTitle}
+          icon={
+            <Icon
+              icon="mdi:user-badge-alert-outline"
+              width={40}
+              height={40}
+              className="text-red-600"
+            />
+          }
+          buttonText="Sign in & Continue"
+          buttonFunction={() => {
+            navigate(`/login?redirect=${encodeURIComponent(getCurrentFullPath())}`);
+          }}
+          button2Text="Request Manual Booking"
+          button2Function={() => {
+            navigate(`/contact?type=manual-booking&roomId=${room?._id}`);
+          }}
+        />
+      )}
+    </>
   );
 }

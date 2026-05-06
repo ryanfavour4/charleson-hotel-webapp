@@ -48,9 +48,12 @@ const contactCard = [
 
 export default function ContactUs() {
   const { auth } = useAuthStore();
+  const queryParams = new URLSearchParams(window.location.search);
+  const type = queryParams.get("type");
 
   const [firstName, setFirstName] = useState({ value: "" });
   const [lastName, setLastName] = useState({ value: "" });
+  const [title, setTitle] = useState({ value: "" });
   const [email, setEmail] = useState({ value: auth?.user?.email || "" });
   const [phone, setPhone] = useState({ value: auth?.user?.phone || "" });
 
@@ -63,11 +66,19 @@ export default function ContactUs() {
     if (auth?.user) {
       setFirstName({ value: "" });
       setLastName({ value: "" });
+      setTitle({ value: "" });
       setEmail({ value: auth.user.email || "" });
       setPhone({ value: auth.user.phone || "" });
       setSpecialRequest({ value: "" });
     }
   }, [auth?.user]);
+
+  useEffect(() => {
+    if (type === "manual-booking") {
+      setTitle({ value: "Manual Booking Request" });
+      setSpecialRequest({ value: "I need assistance with a manual booking." });
+    }
+  }, [type]);
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -170,7 +181,20 @@ export default function ContactUs() {
             </div>
           </div>
 
-          {/* specail request */}
+          {/* Title */}
+          <div className="flex flex-col gap-1 pt-7">
+            <label className="font-semibold text-dark/70">Title</label>
+            <Input
+              type="text"
+              name="title"
+              state={title}
+              setState={setTitle}
+              icon={<Icon icon="material-symbols:titlecase-rounded" fontSize={22} />}
+              placeholder="Subject or Title"
+            />
+          </div>
+
+          {/* Special request */}
           <div className="flex flex-col gap-1 pt-7 text-left">
             <label className="font-semibold text-dark/70">How can we help you?</label>
 

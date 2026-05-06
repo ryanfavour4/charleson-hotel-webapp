@@ -98,12 +98,20 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
           {room.totalRooms < 2 && (
             <h1 className="text-xs text-error">Only 1 Room Available at this price</h1>
           )}
+          <div className="j mt-[10%] flex items-center justify-between">
+            {/* Price */}
+            <p className="text-base font-medium text-primary">
+              ₦{room.basePrice.toLocaleString()}{" "}
+              <span className="text-xs text-grey">/ Per Night</span>
+            </p>
 
-          {/* Price */}
-          <p className="mt-[10%] text-base font-medium text-primary">
-            ₦{room.basePrice.toLocaleString()}{" "}
-            <span className="text-xs text-grey">/ Per Night</span>
-          </p>
+            <Link
+              to={`/all-rooms/${room._id}?slug=${room.slug}`}
+              className="btn-primary float-right w-fit rounded-xl text-xs font-medium"
+            >
+              View Details
+            </Link>
+          </div>
         </div>
       </div>
     </Link>

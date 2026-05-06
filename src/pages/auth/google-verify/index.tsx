@@ -10,6 +10,7 @@ import DashedLineAnimation from "@/components/ui/dashed-line-animation";
 import cautionError from "/svg/fail-caution.svg";
 import successCheck from "/svg/success-check.svg";
 import { useAuthStore } from "@/store/auth";
+import { getRedirectPath } from "@/utils/redirects";
 
 const GoogleAuth = () => {
   const navigate = useNavigate();
@@ -22,7 +23,9 @@ const GoogleAuth = () => {
   useLayoutEffect(() => {
     if (isSuccess) {
       toast.success("Signed in successfully!");
-      const timer = setTimeout(() => navigate("/"), 2000);
+      const redirectTo = getRedirectPath();
+
+      const timer = setTimeout(() => navigate(redirectTo, { replace: true }), 2000);
       return () => clearTimeout(timer);
     }
 

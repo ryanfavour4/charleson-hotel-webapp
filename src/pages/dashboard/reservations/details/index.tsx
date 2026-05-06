@@ -73,7 +73,6 @@ const ReservationDetailsPage = () => {
     bookings?.roomTypeId?.breakfastPrice,
     bookings?.roomTypeId?.dinnerPrice,
     bookings?.totalNights,
-    guestCount,
   ]);
 
   // 3. Final Total
@@ -260,9 +259,9 @@ const ReservationDetailsPage = () => {
         </div>
       </div>
       {/* MOBILE SECTION WITH DIFFERNT LAYOUT  */}
-      <div className="flex w-full flex-col md:flex-row items-start justify-normal md:justify-between rounded-2xl rounded-tl-lg bg-light p-4 md:items-center lg:hidden">
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-normal md:gap-5">
-          <img src={PoolPic} alt="pool pic" className="size-24 md:size-28 rounded-lg" />
+      <div className="flex w-full flex-col items-start justify-normal rounded-2xl rounded-tl-lg bg-light p-4 md:flex-row md:items-center md:justify-between lg:hidden">
+        <div className="flex w-full items-center justify-between md:w-auto md:justify-normal md:gap-5">
+          <img src={PoolPic} alt="pool pic" className="size-24 rounded-lg md:size-28" />
           <div className="flex flex-col gap-1">
             <h4 className="pb-1 text-lg font-semibold">{bookings?.roomTypeId?.name || "N/A"}</h4>
             <p className="text-sm">
@@ -462,7 +461,7 @@ const ReservationDetailsPage = () => {
             <button
               onClick={() => handleDownload(bookings)}
               disabled={isDownloading}
-              className="btn-primary flex w-auto items-center justify-center gap-1 rounded-xl bg-[#916001] px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary flex w-auto items-center justify-center gap-1 rounded-xl bg-[# ] px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span>
                 <Icon icon={isDownloading ? "eos-icons:loading" : "lucide:download"} />

@@ -47,6 +47,7 @@ export default function BookingConfirmation() {
   }, []);
 
   if (isCancelled) return <CancelledBooking />;
+
   return (
     <>
       <NavBar />
@@ -139,7 +140,6 @@ export default function BookingConfirmation() {
               </div>
             </div>
           </div>
-
           <Footer />
         </div>
       )}
