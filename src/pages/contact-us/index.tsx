@@ -27,8 +27,8 @@ const contactCard = [
     Icon: "icon-park-solid:message",
     title: "Chat to support",
     desc: "We're happy to help you.",
-    navigation: "Email Us:charlesoncustomercare@gmail.com",
-    link: "mailto:charlesoncustomercare@gmail.com",
+    navigation: "Email Us:charlesonluxuryhotels@gmail.com",
+    link: "mailto:charlesonluxuryhotels@gmail.com",
   },
   {
     Icon: "mynaui:map-pin-solid",
@@ -41,8 +41,8 @@ const contactCard = [
     Icon: "entypo:old-phone",
     title: "Call us",
     desc: "speak to our friendly team.",
-    navigation: "Call Us: +234-123-456-789",
-    link: "tel:+234123456789",
+    navigation: "Call Us: +234-906-001-6000 ",
+    link: "tel:+2349060016000",
   },
 ];
 
