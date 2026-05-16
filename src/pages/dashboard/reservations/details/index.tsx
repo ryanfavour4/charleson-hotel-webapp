@@ -1,7 +1,6 @@
 import { Icon } from "@iconify/react";
 import { Link, useParams } from "react-router";
 import { useEffect, useMemo, useState } from "react";
-import PoolPic from "../../../../../public/image/poolpic.png";
 import { formatDate } from "@/utils/format-date";
 import { LoadingPopUp } from "@/layout/loading";
 import { Invoice } from "@/components/invoice";
@@ -16,7 +15,6 @@ import ConciergeOptions from "../../../../sections/active-reservations/concierge
 import AlertBanner from "@/components/alert-banner/page";
 import { useInitializePayment } from "@/api/hooks/usePayment";
 import { getStatusBadgeClass } from "@/components/status-indicator";
-// import { useVerifyPayment } from "@/api/hooks/usePayment";
 
 const ReservationDetailsPage = () => {
   const { id } = useParams();
@@ -173,9 +171,9 @@ const ReservationDetailsPage = () => {
       <div className="ml-4 hidden w-full items-center justify-between rounded-2xl rounded-tl-lg bg-light p-4 lg:flex">
         <div className="flex flex-row items-start justify-normal gap-2">
           <img
-            src={bookings?.roomTypeId?.images[1]?.url}
+            src={bookings?.roomTypeId?.images[0]?.url}
             alt="pool pic"
-            className="size-24 rounded-lg"
+            className="size-24 rounded-lg object-cover"
           />
           <div className="flex flex-col gap-1">
             <h4 className="pb-1 text-lg font-semibold">{bookings?.roomTypeId?.name}</h4>
@@ -258,10 +256,15 @@ const ReservationDetailsPage = () => {
           </div>
         </div>
       </div>
+
       {/* MOBILE SECTION WITH DIFFERNT LAYOUT  */}
       <div className="flex w-full flex-col items-start justify-normal rounded-2xl rounded-tl-lg bg-light p-4 md:flex-row md:items-center md:justify-between lg:hidden">
         <div className="flex w-full items-center justify-between md:w-auto md:justify-normal md:gap-5">
-          <img src={PoolPic} alt="pool pic" className="size-24 rounded-lg md:size-28" />
+          <img
+            src={bookings?.roomTypeId?.images[0]?.url}
+            alt="pool pic"
+            className="size-24 rounded-lg object-cover md:size-28"
+          />
           <div className="flex flex-col gap-1">
             <h4 className="pb-1 text-lg font-semibold">{bookings?.roomTypeId?.name || "N/A"}</h4>
             <p className="text-sm">
@@ -360,7 +363,7 @@ const ReservationDetailsPage = () => {
                 </div>
               ))}
             </div>
-            <p className="text-wrap text-neutral-400">{bookings?.roomTypeId.description}</p>
+            <p className="text-wrap text-neutral-400">{bookings?.roomTypeId?.description}</p>
           </div>
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3094.9755131948696!2d6.975745873651546!3d4.969889895006313!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1069d1031d425d4d%3A0xed4e4519f0ef963c!2sCharleson%20Luxury%20Hotel!5e1!3m2!1sen!2sng!4v1765180779579!5m2!1sen!2sng"
@@ -461,7 +464,7 @@ const ReservationDetailsPage = () => {
             <button
               onClick={() => handleDownload(bookings)}
               disabled={isDownloading}
-              className="btn-primary flex w-auto items-center justify-center gap-1 rounded-xl bg-[# ] px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary bg-[# ] flex w-auto items-center justify-center gap-1 rounded-xl px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span>
                 <Icon icon={isDownloading ? "eos-icons:loading" : "lucide:download"} />

@@ -87,7 +87,6 @@ export const ActiveReservations = ({
   );
 };
 
-
 const ReservationItem = ({ book }: { book: GetBookingsResponseBooking }) => {
   const rawImageId = book.roomTypeId?.images?.[0];
   const { data: imageData } = useGetPhotoById(rawImageId);
@@ -100,7 +99,7 @@ const ReservationItem = ({ book }: { book: GetBookingsResponseBooking }) => {
         <div className="flex w-full flex-col items-start justify-between gap-3 md:flex-row md:items-center md:gap-0">
           <div className="flex items-center gap-1">
             <Icon icon={"hugeicons:hotel-01"} fontSize={20} />
-            <p className="font-semibold text-dark/80">{book?.roomTypeId.name}</p>
+            <p className="font-semibold text-dark/80">{book?.roomTypeId?.name || "Void Room"}</p>
           </div>
           <div className="flex items-center gap-2">
             <p
