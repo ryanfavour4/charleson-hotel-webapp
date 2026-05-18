@@ -451,16 +451,6 @@ export interface Guest {
   phone?: string;
 }
 
-//  !! ======================= PAYMENT TYPES ==========================
-
-export interface InitializePaymentResponse {
-  success: boolean;
-  data: {
-    paymentId: string;
-    transactionId: string;
-    link: string;
-  };
-}
 export interface UploadFileResponse {
   message: string;
   data: {
@@ -507,3 +497,41 @@ export interface Review {
   updatedAt: string;
   __v: number;
 }
+
+// !! ======================= PAYMENT TYPES ==========================
+export interface InitializePaymentResponse {
+  success: boolean;
+  data: {
+    paymentId: string;
+    transactionId: string;
+    link: string;
+  };
+}
+
+export interface GetMyPaymentsResponse {
+  success: boolean;
+  data: GetMyPaymentsResponseData[];
+  pagination: Pagination;
+}
+
+export interface GetMyPaymentsResponseData {
+  _id: string;
+  hotelId: HotelId;
+  userId: string;
+  paymentFor: string;
+  roomBookingId: GetBookingsResponseBooking;
+  amount: number;
+  currency: string;
+  method: string;
+  status: PaymentStatusEnums;
+  reference: string;
+  metadata: {
+    notes: string;
+  };
+  paidAt: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export type PaymentStatusEnums = "pending" | "successful" | "failed" | "cancelled" | "refunded";

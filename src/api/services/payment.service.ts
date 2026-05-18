@@ -24,7 +24,13 @@ export const postinitializeyPayment = async ({
   return response;
 };
 
-export const getMyPayments = async ({ page = 1, limit = 10 }: { page: number; limit: number }) => {
+export const getMyPaymentsService = async ({
+  page = 1,
+  limit = 10,
+}: {
+  page?: number;
+  limit?: number;
+}) => {
   const response = await axiosInstance.get(`/payments?page=${page}&limit=${limit}`);
-  return response.data.data;
+  return response;
 };

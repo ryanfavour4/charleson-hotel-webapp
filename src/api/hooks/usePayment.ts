@@ -1,10 +1,10 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  getMyPayments,
+  getMyPaymentsService,
   getVerifyPayment,
   postinitializeyPayment,
 } from "../services/payment.service";
-import { InitializePaymentResponse, T_ApiResponse } from "./types";
+import { GetMyPaymentsResponse, InitializePaymentResponse, T_ApiResponse } from "./types";
 import toast from "react-hot-toast";
 
 export const useVerifyPayment = () => {
@@ -37,17 +37,11 @@ export const useInitializePayment = () => {
   });
 };
 
-export const useFetchPayment = () => {
-  return useMutation({
-    mutationFn: getMyPayments,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onSuccess: (res: T_ApiResponse<any>) => {
-      toast.success(`${res.data.message}!`);
-    },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || "Something went wrong";
-      toast.error(errorMessage);
-    },
+export const useGetMyPayments = (page: number = 1, limit: number = 3) => {
+  const query = useQuery<T_ApiResponse<GetMyPaymentsResponse>>({
+    queryKey: ["getMyPaymentsService", page, limit],
+    queryFn: () => getMyPaymentsService({ page, limit }),
   });
+  console.log(query.data?.data);
+  return { ...query, data: query.data?.data };
 };
