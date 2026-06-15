@@ -125,7 +125,8 @@ export default function PaymentHistory() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [currentPage, setCurrentPage] = useState(1);
-
+  console.log(setPage);
+  console.log(setStatus);
   const statCards = [
     {
       label: "Total Spent",
