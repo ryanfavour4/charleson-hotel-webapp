@@ -59,7 +59,7 @@ export default function ExploreHotelFeature() {
         <h1 className="text-2xl font-bold text-dark md:text-3xl">Explore Charleson&apos;s Hotel</h1>
         <p className="max-w-2xl text-sm leading-relaxed text-text md:text-base">
           Discover our most popular rooms, carefully selected to give you the perfect blend of
-          comfort, luxury and relaxation. Each one is designed to make your stay unforgettable
+          comfort, luxury and relaxation. Each one is designed to make your stay unforgettable.
         </p>
       </div>
       {/* Features grid */}
