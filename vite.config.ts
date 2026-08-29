@@ -9,7 +9,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      selfDestroying: true,
       includeAssets: ["favicon.svg", "robots.txt", "apple-touch-icon.png"],
+      workbox: {
+        navigateFallbackDenylist: [
+          /^\/image\//,
+          /^\/assets\//,
+          /^\/icons\//,
+          /^\/videos\//,
+          /^\/public\//,
+          /\.(?:png|jpg|jpeg|webp|svg|ico)$/,
+        ],
+      },
       manifest: {
         name: "Charleson Luxury Hotel",
         short_name: "Charleson Luxury Hotel",
