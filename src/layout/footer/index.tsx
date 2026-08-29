@@ -23,18 +23,21 @@ export default function Footer() {
 
           {/* media links */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5 md:justify-start">
-            <Link to={"/"}>
+            <a href={"https://www.facebook.com/CharlesonLuxury/"}>
               <Icon icon="mage:facebook" className="h-6 w-6 text-primary" />
-            </Link>
-            <Link to={"/"}>
-              <Icon icon="basil:telegram-solid" className="h-6 w-6 text-primary" />
-            </Link>
-            <Link to={"/"}>
+            </a>
+            <a href={"https://www.youtube.com/@CharlesonLuxury"}>
+              <Icon icon="basil:youtube-solid" className="h-6 w-6 text-primary" />
+            </a>
+            <a href={"https://www.linkedin.com/company/charlesonluxury"}>
+              <Icon icon="basil:linkedin-solid" className="h-6 w-6 text-primary" />
+            </a>
+            <a href={"https://x.com/charlesonluxury"}>
               <Icon icon="garden:twitter-fill-12" className="h-5 w-5 text-primary" />
-            </Link>
-            <Link to={"/"}>
+            </a>
+            <a href={"https://www.instagram.com/charlesonluxury"}>
               <Icon icon="ri:instagram-fill" className="h-6 w-6 text-primary" />
-            </Link>
+            </a>
           </div>
         </div>
 
@@ -83,7 +86,7 @@ export default function Footer() {
             <h2 className="pb-4 text-xl font-semibold text-white">Contact Us</h2>
             <ul className="flex flex-col gap-3 text-base text-gray-300">
               <li className="flex items-center justify-center gap-2 md:justify-start">
-                <a href="tel:+234123456789">+234-123-456-789</a>
+                <a href="tel:+2349099999957">+234-909-999-9957</a>
               </li>
               <Link to={"https://maps.app.goo.gl/3riztJUS3nBkc1oR7"}>
                 <li className="flex items-start justify-center gap-2 md:justify-start">

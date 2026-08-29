@@ -58,7 +58,7 @@ export default function Home() {
           alt="Charleson Luxury Hotel"
         />
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full border-4 border-red-500 object-cover"
           autoPlay
           loop
           muted

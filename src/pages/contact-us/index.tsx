@@ -28,12 +28,12 @@ const contactCard = [
     Icon: "icon-park-solid:message",
     title: "Chat to support",
     desc: "We're happy to help you.",
-    navigation: "Email Us:charlesonluxuryhotels@gmail.com",
-    link: "mailto:charlesonluxuryhotels@gmail.com",
+    navigation: "Email Us: reservations@charlsonluxuryhotels.com",
+    link: "mailto:reservations@charlsonluxuryhotels.com",
   },
   {
     Icon: "mynaui:map-pin-solid",
-    title: "visit us",
+    title: "Visit us",
     desc: "Visit our office location.",
     navigation: "3-7 Charleson Drive, Igwuruta-Ali Off Airport Road, 511101 Port Harcourt, Nigeria",
     link: "https://maps.app.goo.gl/3riztJUS3nBkc1oR7",
@@ -41,9 +41,9 @@ const contactCard = [
   {
     Icon: "entypo:old-phone",
     title: "Call us",
-    desc: "speak to our friendly team.",
-    navigation: "Call Us: +234-906-001-6000 ",
-    link: "tel:+2349060016000",
+    desc: "Speak to our friendly team.",
+    navigation: "Call Us: +234-909-999-9957 ",
+    link: "tel:+2349099999957",
   },
 ];
 
