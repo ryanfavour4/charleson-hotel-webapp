@@ -20,6 +20,8 @@ export default defineConfig({
           /^\/public\//,
           /\.(?:png|jpg|jpeg|webp|svg|ico)$/,
         ],
+        // Optional: Include images in SW precaching if you want offline support for them
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}"],
       },
       manifest: {
         name: "Charleson Luxury Hotel",
