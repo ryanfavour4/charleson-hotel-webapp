@@ -9,7 +9,7 @@ import { formatDate } from "@/utils/format-date";
 import flutterwaveLogo from "/image/Flutterwave.png";
 import paypallogo from "/image/paypal.png";
 import { useInitializePayment } from "@/api/hooks/usePayment";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import { useBookingStore } from "@/store/booking";
 import toast from "react-hot-toast";
 import AlertBanner from "@/components/alert-banner/page";
@@ -19,8 +19,8 @@ import { useNavigate } from "react-router";
 export default function StepTwo() {
   const navigate = useNavigate();
   const { mutate, isPending } = useInitializePayment();
-  const { bookingResponse} = useBookingStore();
-  
+  const { bookingResponse } = useBookingStore();
+
   const { mutate: changeBookingStatus, isPending: isChangingStatus } = useEditBookingStatus();
   const [paymentOption, setPaymentOption] = useState<"now" | "hold" | null>(null);
 
@@ -132,7 +132,7 @@ export default function StepTwo() {
             </label>
             {/* border */}
             <div className="border-b pb-4"></div>
-            <label id="pay-on-hold" className="flex cursor-pointer items-center gap-3 ">
+            <label id="pay-on-hold" className="flex cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
                 checked={paymentOption === "hold"}
@@ -211,9 +211,10 @@ export default function StepTwo() {
             {/* Details */}
             <div className="space-y-1 border-b pb-3">
               <h2 className="font-semibold text-gray-700">Details</h2>
-             
+
               <p className="text-sm text-gray-600">
-                For {bookings?.numberOfGuests || 1} persons (per night): {bookings?.pricePerNight.toLocaleString()}
+                For {bookings?.numberOfGuests || 1} persons (per night):{" "}
+                {bookings?.pricePerNight.toLocaleString()}
               </p>
               <p className="text-sm text-gray-600">Meal Plan: {MealPlan}</p>
             </div>

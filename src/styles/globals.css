@@ -1,6 +1,7 @@
 :root {
   --light: 255, 255, 255; /* #FFFFFF  */
   --primary: 205, 167, 92; /* #CDA75C */
+  --secondary: 113, 61, 59; /* #713d3b */
   --accent: 82, 82, 82; /* #525252 */
   --text: 27, 28, 22; /* #1B1C16 */
   --grey: 156, 164, 171; /* #9CA4AB  */
@@ -37,6 +38,7 @@
 html.light {
   --light: 255, 255, 255; /* #FFFFFF  */
   --primary: 205, 167, 92; /* #CDA75C */
+  --secondary: 113, 61, 59; /* #713d3b */
   --accent: 82, 82, 82; /* #525252 */
   --text: 27, 28, 22; /* #1B1C16 */
   --grey: 156, 164, 171; /* #9CA4AB  */
@@ -49,6 +51,7 @@ html.light {
 html.dark {
   --light: 255, 255, 255; /* #FFFFFF  */
   --primary: 205, 167, 92; /* #CDA75C */
+  --secondary: 113, 61, 59; /* #713d3b */
   --accent: 82, 82, 82; /* #525252 */
   --text: 27, 28, 22; /* #1B1C16 */
   --grey: 156, 164, 171; /* #9CA4AB  */

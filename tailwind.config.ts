@@ -101,6 +101,7 @@ export default {
       },
       colors: {
         primary: "rgba(var(--primary))",
+        secondary: "rgba(var(--secondary))",
         accent: "rgba(var(--accent))",
         text: "rgba(var(--text))",
         grey: {

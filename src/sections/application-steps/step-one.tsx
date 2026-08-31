@@ -8,7 +8,7 @@ import Input from "@/components/input";
 import { useCreateBooking } from "@/api/hooks/useBooking";
 import { formatDate } from "@/utils/format-date";
 import { Link, useSearchParams } from "react-router";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import { useBookingStore } from "@/store/booking";
 import { useNavigate } from "react-router";
 import { useGetRoomsTypesById } from "@/api/hooks/useRoom";
@@ -140,19 +140,17 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
   const checkOut = toDate(checkOutDate);
   const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : null;
 
-const selectedMealPrice: number = mealPlan.allInclusive
-  ? Number(mealPrice?.allInclusivePrice) || 0
-  : mealPlan.breakfast && mealPlan.dinner
-    ? (Number(mealPrice?.breakfastPrice) || 0) +
-      (Number(mealPrice?.dinnerPrice) || 0)
-    : mealPlan.breakfast
-      ? Number(mealPrice?.breakfastPrice) || 0
-      : mealPlan.dinner
-        ? Number(mealPrice?.dinnerPrice) || 0
-        : 0;
+  const selectedMealPrice: number = mealPlan.allInclusive
+    ? Number(mealPrice?.allInclusivePrice) || 0
+    : mealPlan.breakfast && mealPlan.dinner
+      ? (Number(mealPrice?.breakfastPrice) || 0) + (Number(mealPrice?.dinnerPrice) || 0)
+      : mealPlan.breakfast
+        ? Number(mealPrice?.breakfastPrice) || 0
+        : mealPlan.dinner
+          ? Number(mealPrice?.dinnerPrice) || 0
+          : 0;
 
-  const totalAmount =
-  (Number(price) || 0) * (Number(nights) || 0) 
+  const totalAmount = (Number(price) || 0) * (Number(nights) || 0);
   // =============================
   // 📌 VALIDATE GUEST INFORMATION
   // =============================
@@ -245,7 +243,9 @@ const selectedMealPrice: number = mealPlan.allInclusive
     const formattedCheckInDate =
       checkInDate instanceof Date ? checkInDate.toISOString().split("T")[0] : (checkInDate ?? "");
     const formattedCheckOutDate =
-      checkOutDate instanceof Date ? checkOutDate.toISOString().split("T")[0] : (checkOutDate ?? "");
+      checkOutDate instanceof Date
+        ? checkOutDate.toISOString().split("T")[0]
+        : (checkOutDate ?? "");
 
     //  Prepare booking payload
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -489,9 +489,7 @@ const selectedMealPrice: number = mealPlan.allInclusive
               {/* Total */}
               <div className="flex justify-between text-lg font-semibold">
                 <span>Total Price:</span>
-                <span className="text-primary">
-                  ₦ {totalAmount.toLocaleString()}
-                </span>
+                <span className="text-primary">₦ {totalAmount.toLocaleString()}</span>
               </div>
 
               {/* Button */}

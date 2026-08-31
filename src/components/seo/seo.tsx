@@ -70,7 +70,7 @@ export default function SEO({
 
       <meta name="description" content={description} />
 
-      {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+      {keywords.length > 0 && <meta name="keywords" content={keywords?.join(", ")} />}
 
       <meta name="author" content={author} />
 

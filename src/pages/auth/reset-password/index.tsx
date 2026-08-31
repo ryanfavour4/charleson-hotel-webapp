@@ -6,16 +6,16 @@ import OtpInput from "react-otp-input";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import { IInputState } from "@/components/input/useInput";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import { PasswordValidationRules, validatePassword } from "@/utils/validate-password";
 
-  export const rulesList = [
-    { label: "At least 8 characters long", key: "length" },
-    { label: "A lowercase letter", key: "lowercase" },
-    { label: "An uppercase letter", key: "uppercase" },
-    { label: "A number (0-9)", key: "number" },
-    { label: "A special character (!@#$%^&*)", key: "special" },
-  ];
+export const rulesList = [
+  { label: "At least 8 characters long", key: "length" },
+  { label: "A lowercase letter", key: "lowercase" },
+  { label: "An uppercase letter", key: "uppercase" },
+  { label: "A number (0-9)", key: "number" },
+  { label: "A special character (!@#$%^&*)", key: "special" },
+];
 const ResetPassword = () => {
   const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
@@ -106,8 +106,6 @@ const ResetPassword = () => {
       },
     );
   };
-
-
 
   return (
     <div className="m-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-6">

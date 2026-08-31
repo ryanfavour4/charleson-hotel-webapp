@@ -1,6 +1,6 @@
 import { useResendVerification } from "@/api/hooks/useAuth";
 import Logo from "@/components/logo";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";

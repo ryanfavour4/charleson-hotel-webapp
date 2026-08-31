@@ -7,7 +7,7 @@ import { Icon } from "@iconify/react";
 import { useEffect, useState } from "react";
 import PhoneInput from "react-phone-input-2";
 import { useEditProfile, usePostUploadImages } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import ProfilePictureRandom from "@/components/ui/profile-picture-random";
 
 const Profile = () => {

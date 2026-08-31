@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import bgImage from "../../../../public/image/charleson-hotel-exterior.webp";
 import { Link, useNavigate } from "react-router";
 import { useRegister } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import CountrySelect from "@/components/country-select";
 import { PasswordValidationRules, validatePassword } from "@/utils/validate-password";
 import { signInWithGoogleService } from "@/api/services/auth.service";
@@ -196,12 +196,11 @@ const Register = () => {
               {isPending && <Icon icon={"line-md:loading-loop"} className="animate-spin" />}
             </button>
 
-             <div className="flex items-center gap-4 text-nowrap">
+            <div className="flex items-center gap-4 text-nowrap">
               <hr className="w-full" />
-              <p className="text-nowrap w-full"> Or Sign In With</p>
+              <p className="w-full text-nowrap"> Or Sign In With</p>
               <hr className="w-full" />
             </div>
-
 
             <button
               type="button"

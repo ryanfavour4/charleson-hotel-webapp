@@ -87,9 +87,7 @@ export default function ExploreHotelFeature() {
               {/* Overlay Content */}
               <div className="absolute inset-0 flex flex-col justify-between bg-black/45 px-2.5 py-4 pb-2.5 md:px-6 md:py-8 md:pb-4">
                 <div>
-                  <p className="mt-2 max-w-xs text-sm leading-relaxed sm:mt-3 sm:text-sm md:text-sm">
-                    {feature.desc}
-                  </p>
+                  <p className="mt-2 max-w-xs text-base leading-relaxed sm:mt-3">{feature.desc}</p>
                 </div>
 
                 <div className="flex items-center gap-5">

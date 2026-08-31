@@ -11,9 +11,9 @@ export default function Footer() {
           {/* logo + text */}
           <Link to={"/"} className="flex flex-col items-center gap-4 md:flex-row md:items-center">
             <Logo variant="icon" className="w-17" />
-            <span className="flex flex-col text-2xl font-bold text-primary md:ml-2">
+            <h3 className="flex flex-col text-2xl font-bold text-primary md:ml-2">
               <span> Charleson</span> <span> Luxury Hotel</span>
-            </span>
+            </h3>
           </Link>
 
           <p className="mt-4 max-w-xs text-gray-300">

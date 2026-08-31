@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import { useAuthStore } from "@/store/auth";
 import { useGetUser } from "@/api/hooks/useAuth";
 

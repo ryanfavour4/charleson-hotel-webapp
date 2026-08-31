@@ -1,6 +1,6 @@
 import { useLogout } from "@/api/hooks/useAuth";
 import avatar from "/image/Avatar.jpg";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import { useAuthStore } from "@/store/auth";
 import { Icon } from "@iconify/react";
 import toast from "react-hot-toast";

@@ -13,7 +13,7 @@ import { useLogout } from "@/api/hooks/useAuth";
 
 export default function Navbar() {
   const { data } = useGetAllRoomsTypes();
-   const { mutate, isPending } = useLogout();
+  const { mutate, isPending } = useLogout();
   const menuData: T_menu[] = [
     {
       name: "About",
@@ -35,6 +35,10 @@ export default function Navbar() {
     {
       name: "Services",
       path: "/services",
+    },
+    {
+      name: "Events",
+      path: "/events",
     },
     {
       name: "Contact",
@@ -177,10 +181,10 @@ export default function Navbar() {
                   )}
                 </li>
               ))}
-              <li className="flex justify-end items-end mt-auto text-error font-bold">
+              <li className="mt-auto flex items-end justify-end font-bold text-error">
                 <a
                   className={`hover:bg-secondary/50 flex w-full items-center justify-between border-2 border-transparent px-3 py-2 hover:border-l-primary hover:font-semibold`}
-                  onClick={()=> mutate()}
+                  onClick={() => mutate()}
                 >
                   <p>Logout</p>
                 </a>

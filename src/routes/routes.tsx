@@ -31,6 +31,8 @@ const ServicesId = lazy(() => import("@/sections/service-page/service-id"));
 const PaymentsAndBooking = lazy(() => import("@/pages/payment-booking"));
 const ContactUs = lazy(() => import("@/pages/contact-us/index"));
 const About = lazy(() => import("@/pages/about/index"));
+const EventDetail = lazy(() => import("@/pages/event-detail"));
+const Events = lazy(() => import("@/pages/events"));
 const BookingConfirmation = lazy(() => import("@/pages/booking-confirmation/index"));
 const ActiveBookings = lazy(
   () => import("@/pages/dashboard/reservations/details/request-service/index"),
@@ -65,6 +67,8 @@ export default function Router() {
       <Route path="/term-of-use" element={lazyLoad(TermOfUse)} />
       <Route path="/contact" element={lazyLoad(ContactUs)} />
       <Route path="/about" element={lazyLoad(About)} />
+      <Route path="/events/:id" element={lazyLoad(EventDetail)} />
+      <Route path="/events" element={lazyLoad(Events)} />
 
       {/* PROTECTED ROUTES */}
       <Route element={<ProtectedRoute />}>

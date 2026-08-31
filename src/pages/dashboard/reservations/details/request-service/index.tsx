@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useState } from "react";
 import { useAuthStore } from "@/store/auth";
 import AlertBanner from "@/components/alert-banner/page";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 import toast from "react-hot-toast";
 import { formatDate } from "@/utils/format-date";
 import { BookingByIdResponseBookings } from "@/api/hooks/types";

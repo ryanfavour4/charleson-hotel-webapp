@@ -5,7 +5,7 @@ import { menuItems } from ".";
 import { useAuthStore } from "@/store/auth";
 import toast from "react-hot-toast";
 import { useLogout } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/layout/loading";
+import { LoadingPopUp } from "@/sections/event/loading";
 type props = {
   closeMenu: () => void;
 };
@@ -17,7 +17,7 @@ const MobileSideMenu = ({ closeMenu }: props) => {
 
   return (
     <div className="flex min-h-screen flex-col rounded-none bg-white px-4 pt-6 shadow lg:hidden">
-       {isPending && <LoadingPopUp />}
+      {isPending && <LoadingPopUp />}
       {/* Profile Section */}
       <div className="flex items-center justify-normal gap-3 pb-3">
         <img src={auth?.user?.avatar || avatar} className="size-16 rounded-full object-cover" />
