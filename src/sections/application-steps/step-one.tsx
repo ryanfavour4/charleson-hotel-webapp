@@ -8,7 +8,7 @@ import Input from "@/components/input";
 import { useCreateBooking } from "@/api/hooks/useBooking";
 import { formatDate } from "@/utils/format-date";
 import { Link, useSearchParams } from "react-router";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { useBookingStore } from "@/store/booking";
 import { useNavigate } from "react-router";
 import { useGetRoomsTypesById } from "@/api/hooks/useRoom";

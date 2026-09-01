@@ -1,7 +1,7 @@
 import { useForgotPassword } from "@/api/hooks/useAuth";
 import Input from "@/components/input";
 import { IInputState } from "@/components/input/useInput";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";

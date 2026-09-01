@@ -5,7 +5,7 @@ import { menuItems } from ".";
 import { useAuthStore } from "@/store/auth";
 import toast from "react-hot-toast";
 import { useLogout } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 type props = {
   closeMenu: () => void;
 };

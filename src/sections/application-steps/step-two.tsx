@@ -9,7 +9,7 @@ import { formatDate } from "@/utils/format-date";
 import flutterwaveLogo from "/image/Flutterwave.png";
 import paypallogo from "/image/paypal.png";
 import { useInitializePayment } from "@/api/hooks/usePayment";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { useBookingStore } from "@/store/booking";
 import toast from "react-hot-toast";
 import AlertBanner from "@/components/alert-banner/page";

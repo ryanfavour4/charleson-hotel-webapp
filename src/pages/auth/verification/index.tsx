@@ -1,5 +1,5 @@
 import { useVerifyEmail } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { useEffect } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";

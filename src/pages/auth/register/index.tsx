@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import bgImage from "../../../../public/image/charleson-hotel-exterior.webp";
 import { Link, useNavigate } from "react-router";
 import { useRegister } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import CountrySelect from "@/components/country-select";
 import { PasswordValidationRules, validatePassword } from "@/utils/validate-password";
 import { signInWithGoogleService } from "@/api/services/auth.service";

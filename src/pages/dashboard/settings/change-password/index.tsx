@@ -1,6 +1,6 @@
 import { useChangePassword } from "@/api/hooks/useAuth";
 import Input from "@/components/input";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { rulesList } from "@/pages/auth/reset-password";
 import { PasswordValidationRules, validatePassword } from "@/utils/validate-password";
 import { Icon } from "@iconify/react";

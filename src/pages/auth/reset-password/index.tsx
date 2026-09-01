@@ -6,7 +6,7 @@ import OtpInput from "react-otp-input";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
 import { IInputState } from "@/components/input/useInput";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { PasswordValidationRules, validatePassword } from "@/utils/validate-password";
 
 export const rulesList = [

@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import bgImage from "@/../public/image/charleson-hotel-exterior.webp";
 import { Link, useNavigate } from "react-router";
 import { useLogin } from "@/api/hooks/useAuth";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { useAuthStore } from "@/store/auth";
 import { signInWithGoogleService } from "@/api/services/auth.service";
 import { getRedirectPath } from "@/utils/redirects";

@@ -6,7 +6,7 @@ import { formatDate } from "@/utils/format-date";
 import { useState } from "react";
 import { useGetAllUserBookings } from "@/api/hooks/useBooking";
 import { useAuthStore } from "@/store/auth";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { useGetPhotoById } from "@/api/hooks/useUpload";
 import { ReservationsPageSkeleton } from "./skeleton-loader";
 import { GetBookingsResponseBooking } from "@/api/hooks/types";

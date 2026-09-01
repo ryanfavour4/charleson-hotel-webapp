@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import { Link, useParams } from "react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatDate } from "@/utils/format-date";
-import { LoadingPopUp } from "@/sections/event/loading";
+import { LoadingPopUp } from "@/layout/loading";
 import { Invoice } from "@/components/invoice";
 import toast from "react-hot-toast";
 import { generateInvoiceHTML } from "@/utils/generate-invoice-html";
