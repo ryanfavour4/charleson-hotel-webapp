@@ -1,6 +1,6 @@
 # File Tree: charleson-hotel-webapp
 
-**Generated:** 4/25/2026, 11:50:14 PM
+**Generated:** 9/23/2026, 8:55:09 PM
 **Root Path:** `c:\Users\ryanf\Downloads\code\charleson-hotel-webapp`
 
 ```
@@ -53,21 +53,29 @@
 │   │   ├── 🖼️ burgar.jpg
 │   │   ├── 🖼️ charleson-building.jpg
 │   │   ├── 🖼️ charleson-hotel-exterior.webp
+│   │   ├── 🖼️ charleson-hotel-old-logo.jpeg
 │   │   ├── 🖼️ charlesonbar.jpg
 │   │   ├── 🖼️ chillingroom1.jpg
 │   │   ├── 🖼️ chillingroom2.jpg
 │   │   ├── 🖼️ chillingroom3.jpg
 │   │   ├── 🖼️ chillingroom5.jpg
+│   │   ├── 🖼️ deluxe-rooms.jpg
+│   │   ├── 🖼️ diplomatic-suites.jpg
+│   │   ├── 🖼️ executive-suite.jpg
 │   │   ├── 🖼️ fitnessImg.png
 │   │   ├── 🖼️ gympic.jpg
 │   │   ├── 🖼️ hotel-swimming-areas.jpg
+│   │   ├── 🖼️ hotel-view.jpg
+│   │   ├── 🖼️ hotels-pool.jpg
+│   │   ├── 🖼️ imperial-room.jpg
 │   │   ├── 🖼️ indomie.jpg
 │   │   ├── 🖼️ loungeImg.png
 │   │   ├── 🖼️ no-face.webp
-│   │   ├── 🖼️ ourservicesimg.jpg
+│   │   ├── 🖼️ outroom-view.jpg
 │   │   ├── 🖼️ paypal.png
 │   │   ├── 🖼️ pizza.jpg
 │   │   ├── 🖼️ poolpic.png
+│   │   ├── 🖼️ presidential-suite.jpg
 │   │   ├── 🖼️ restaurantImg.png
 │   │   ├── 🖼️ rice.jpg
 │   │   ├── 🖼️ room-cat.png
@@ -84,10 +92,12 @@
 │   │   ├── 🖼️ salad.jpg
 │   │   ├── 🖼️ spaImg.png
 │   │   ├── 🖼️ spagetti.jpg
+│   │   ├── 🖼️ super-deluxe-room.jpg
 │   │   ├── 🖼️ testimony-pic-1.png
 │   │   ├── 🖼️ testimony-pic-2.png
 │   │   ├── 🖼️ testimony-pic-3.png
 │   │   ├── 🖼️ testimonypic.png
+│   │   ├── 🖼️ twin-bedroom.jpg
 │   │   └── 🖼️ wallet.png
 │   ├── 📁 svg
 │   │   ├── 🖼️ fail-caution.svg
@@ -116,6 +126,7 @@
 │   │   │   ├── 📄 types.ts
 │   │   │   ├── 📄 useAuth.ts
 │   │   │   ├── 📄 useBooking.ts
+│   │   │   ├── 📄 useContact.ts
 │   │   │   ├── 📄 useNotification.ts
 │   │   │   ├── 📄 usePayment.ts
 │   │   │   ├── 📄 useReviews.ts
@@ -125,6 +136,7 @@
 │   │   └── 📁 services
 │   │       ├── 📄 auth.service.ts
 │   │       ├── 📄 booking.service.ts
+│   │       ├── 📄 contact.service.ts
 │   │       ├── 📄 notification.service.ts
 │   │       ├── 📄 payment.service.ts
 │   │       ├── 📄 reviews.service.ts
@@ -180,6 +192,9 @@
 │   │   │   ├── 📄 index.tsx
 │   │   │   ├── 📄 select-guest-dropdown.tsx
 │   │   │   └── 📄 useSelect.ts
+│   │   ├── 📁 seo
+│   │   │   ├── 📄 seo.ts
+│   │   │   └── 📄 seo.tsx
 │   │   ├── 📁 status-indicator
 │   │   │   └── 📄 index.tsx
 │   │   ├── 📁 support-chat-ball
@@ -189,6 +204,7 @@
 │   │   └── 📁 ui
 │   │       ├── 📄 dashed-line-animation.tsx
 │   │       ├── 📄 dot-loader.tsx
+│   │       ├── 📄 line-divider.tsx
 │   │       ├── 📄 loading-circle-spinner.tsx
 │   │       ├── 📄 profile-picture-random.tsx
 │   │       └── 📄 tooltip.tsx
@@ -197,6 +213,8 @@
 │   ├── 📁 context
 │   │   └── 📁 theme
 │   │       └── 📄 index.tsx
+│   ├── 📁 data
+│   │   └── 📄 events.ts
 │   ├── 📁 hooks
 │   │   ├── 📄 use-pwa-install-prompt.ts
 │   │   └── 📄 use-storage.ts
@@ -215,6 +233,8 @@
 │   │       ├── 📄 index.tsx
 │   │       ├── 📄 menu-data.ts
 │   │       └── 📄 nav-item.tsx
+│   ├── 📁 lottie
+│   │   └── ⚙️ travel-icons.json
 │   ├── 📁 pages
 │   │   ├── 📁 about
 │   │   │   └── 📄 index.tsx
@@ -245,7 +265,8 @@
 │   │   │   │   ├── 📄 index.tsx
 │   │   │   │   └── 📄 report-lost-item.tsx
 │   │   │   ├── 📁 payment-methods
-│   │   │   │   └── 📄 index.tsx
+│   │   │   │   ├── 📄 index.tsx
+│   │   │   │   └── 📄 payment-history.tsx
 │   │   │   ├── 📁 personal-data
 │   │   │   │   └── 📄 index.tsx
 │   │   │   ├── 📁 reservations
@@ -281,6 +302,10 @@
 │   │   │   │   ├── 📄 empty-state.tsx
 │   │   │   │   └── 📄 index.tsx
 │   │   │   └── 📄 index.tsx
+│   │   ├── 📁 event-detail
+│   │   │   └── 📄 index.tsx
+│   │   ├── 📁 events
+│   │   │   └── 📄 index.tsx
 │   │   ├── 📁 home
 │   │   │   └── 📄 index.tsx
 │   │   ├── 📁 payment-booking
@@ -303,6 +328,13 @@
 │   │   ├── 📁 application-steps
 │   │   │   ├── 📄 step-one.tsx
 │   │   │   └── 📄 step-two.tsx
+│   │   ├── 📁 event
+│   │   │   ├── 📄 event-card.tsx
+│   │   │   ├── 📄 event-contact.tsx
+│   │   │   ├── 📄 event-details-hero.tsx
+│   │   │   ├── 📄 event-gallery.tsx
+│   │   │   ├── 📄 event-info.tsx
+│   │   │   └── 📄 event-story-writeup.tsx
 │   │   ├── 📁 home-page
 │   │   │   ├── 📄 about-charleson-hotel.tsx
 │   │   │   ├── 📄 book-now-section.tsx
@@ -334,6 +366,7 @@
 │   │   ├── 🎨 libraries.css
 │   │   └── 🎨 tailwind.css
 │   ├── 📁 types
+│   │   ├── 📄 event.ts
 │   │   └── 📄 swiper.d.ts
 │   ├── 📁 utils
 │   │   ├── 📄 calculate-night-stay.ts
@@ -348,6 +381,7 @@
 │   │   ├── 📄 get-icon-by-word.ts
 │   │   ├── 📄 get-time.ts
 │   │   ├── 📄 group-transaction-by-date.ts
+│   │   ├── 📄 redirects.ts
 │   │   ├── 📄 resolve-path.ts
 │   │   └── 📄 validate-password.ts
 │   ├── 📄 App.tsx
