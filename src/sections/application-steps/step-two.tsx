@@ -113,7 +113,7 @@ export default function StepTwo() {
         />
       )}
 
-      <div className="container mx-auto px-4 md:px-1 lg:px-1">
+      <div className="wrapper mx-auto px-4 md:px-1 lg:px-1">
         <div className="flex flex-col items-start justify-between gap-8 md:gap-24 lg:flex-row">
           {/* Description */}
           <div className="w-full space-y-3">

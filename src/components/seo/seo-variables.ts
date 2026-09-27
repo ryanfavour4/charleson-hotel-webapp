@@ -60,4 +60,11 @@ export const seo = {
 
     ogImage: `${SITE}/images/og/weddings.jpg`,
   },
+
+  auth: {
+    title: "Auth Register - Login | Charleson Luxury Hotel",
+    description: "Welcome to Charleson Luxury Hotel Register or Login Your Account",
+    canonical: `${SITE}/auth/register`,
+    ogImage: `${SITE}/image/chillingroom3.jpg`,
+  },
 };

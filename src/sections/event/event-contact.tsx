@@ -24,7 +24,7 @@ export default function EventContact() {
           Our dedicated events team will craft a bespoke experience just for you.
         </p>
 
-        <a href={`mailto:info@charlsonluxuryhotels.com`}>
+        <a href={`mailto:reservations@charlsonluxuryhotels.com`}>
           <button className="flex w-fit items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary/90 sm:px-8 sm:py-3.5 sm:text-base">
             <Icon icon="famicons:mail-open-outline" width={20} height={20} />
             <span>Contact Us</span>

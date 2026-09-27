@@ -16,11 +16,11 @@
 .ReactFlagsSelect-module_flagsSelect__2pfa2
   .ReactFlagsSelect-module_selectOption__3pcgW.ReactFlagsSelect-module_selectOptionWithlabel__2GpmM
   .ReactFlagsSelect-module_label__27pw9 {
-  font-size: 14px;
+  font-size: 0.9rem /* 14px */;
 }
 
 .ReactFlagsSelect-module_flagsSelect__2pfa2 .ReactFlagsSelect-module_selectValue__152eS {
-  font-size: 14px;
+  font-size: 0.9rem /* 14px */;
 }
 
 .ReactFlagsSelect-module_flagsSelect__2pfa2 .ReactFlagsSelect-module_filterBox__3m8EU {
@@ -42,7 +42,7 @@ button.ReactFlagsSelect-module_selectBtn__19wW7 {
 span.ReactFlagsSelect-module_selectValue__152eS,
 span.ReactFlagsSelect-module_label__27pw9,
 div.ReactFlagsSelect-module_filterBox__3m8EU {
-  font-size: 0.99rem /* 14px */;
+  font-size: 0.9rem /* 14px */;
   line-height: 1.25rem /* 20px */;
   color: rgba(var(--text));
 }

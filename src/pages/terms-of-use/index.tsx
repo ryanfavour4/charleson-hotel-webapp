@@ -187,7 +187,8 @@ export default function TermsOfUse() {
                             <strong className="question noTranslate">Port Harcourt</strong>
                             <strong className="statement-end-if-in-editor" />
                             <strong className="block-component" />
-                            <strong className="question noTranslate">500272</strong>
+                            {/* <strong className="question noTranslate">500272</strong> */}
+                            {/* <strong className="question noTranslate">500272</strong> */}
                             <strong className="statement-end-if-in-editor" />
                           </span>
                         </span>
@@ -214,8 +215,9 @@ export default function TermsOfUse() {
                     </span>
                   </span>
                   <strong className="statement-end-if-in-editor">.</strong>
-                  <strong className="block-component" /> Our VAT number is
-                  <strong className="question noTranslate">000-000-0000. </strong>
+                  <strong className="block-component" /> Our RC number is
+                  <strong className="question noTranslate"> 1217028. </strong>
+                  {/* CAC: 245683 */}
                   <strong className="statement-end-if-in-editor" />
                 </div>
               </div>
@@ -6151,10 +6153,10 @@ export default function TermsOfUse() {
               </div>
             </div>
             <style
-              // dangerouslySetInnerHTML={{
-              //   __html:
-              //     "\n            ul {\n              list-style-type: square;\n            }\n\n            ul > li > ul {\n              list-style-type: circle;\n            }\n\n            ul > li > ul > li > ul {\n            }\n\n            ol li {\n              font-family: Arial;\n            }\n          ",
-              // }}
+            // dangerouslySetInnerHTML={{
+            //   __html:
+            //     "\n            ul {\n              list-style-type: square;\n            }\n\n            ul > li > ul {\n              list-style-type: circle;\n            }\n\n            ul > li > ul > li > ul {\n            }\n\n            ol li {\n              font-family: Arial;\n            }\n          ",
+            // }}
             />
           </article>
         </div>

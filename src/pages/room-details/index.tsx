@@ -18,6 +18,8 @@ import { useAuthStore } from "@/store/auth";
 import { IGetRoomTypeByIdResponse } from "@/api/hooks/types";
 import AlertBanner from "@/components/alert-banner/page";
 import { getCurrentFullPath, saveRedirectPath } from "@/utils/redirects";
+import SEO from "@/components/seo/seo";
+import { seo } from "@/components/seo/seo-variables";
 
 const sections = [
   { label: "Overview", id: "overview" },
@@ -116,6 +118,15 @@ export default function RoomsId() {
 
   return (
     <>
+      <SEO
+        {...seo.auth}
+        title={room?.name + " - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel"}
+        description={
+          room?.description +
+          " Book comfortable and elegant rooms at Charleson Luxury Hotel with premium hospitality in Port Harcourt."
+        }
+      />
+
       <section className="overflow-hidden">
         {/* NavBar */}
         <nav className="sticky top-0 z-20 w-full bg-white shadow-md">
@@ -142,8 +153,10 @@ export default function RoomsId() {
                   onClick={async () => {
                     if (navigator.share) {
                       navigator.share({
-                        title: "Check this out",
-                        text: "Look at this room I found!",
+                        title:
+                          room?.name +
+                          " - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel",
+                        text: `Look at this room I found! | ${room?.description}`,
                         url: window.location.href,
                       });
                     } else {

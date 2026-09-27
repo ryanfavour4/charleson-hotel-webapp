@@ -10,6 +10,8 @@ import { LoadingPopUp } from "@/layout/loading";
 import CountrySelect from "@/components/country-select";
 import { PasswordValidationRules, validatePassword } from "@/utils/validate-password";
 import { signInWithGoogleService } from "@/api/services/auth.service";
+import SEO from "@/components/seo/seo";
+import { seo } from "@/components/seo/seo-variables";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -83,6 +85,8 @@ const Register = () => {
 
   return (
     <>
+      <SEO {...seo.auth} />
+
       {isPending && <LoadingPopUp />}
 
       <div className="flex h-screen grid-cols-12 flex-col md:grid">
@@ -189,7 +193,7 @@ const Register = () => {
           </div> */}
 
             <button
-              className="btn-primary mt-6 flex items-center gap-2"
+              className="btn-primary mt-6 flex w-full items-center gap-2 rounded-md"
               disabled={isPending || !email.value || !password.value}
             >
               <p>{isPending ? "Creating Account..." : "Create an account"}</p>
@@ -213,7 +217,9 @@ const Register = () => {
 
             <p className="pt-3 text-center text-sm md:text-left">
               By signing up you agree to our{" "}
-              <span className="text-primary">Terms and Conditions of Use</span>
+              <Link to={"/term-of-use"} className="text-primary">
+                Terms and Conditions of Use
+              </Link>
             </p>
             <p className="">
               Already have an account?{" "}

@@ -4,13 +4,13 @@
 
 @layer components {
   .btn {
-    @apply flex w-full justify-center rounded-md px-3 py-2.5 text-sm/6 font-semibold text-text shadow-sm ring-primary/25 transition-all hover:ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/50 active:scale-x-95 active:ring-2;
+    @apply flex w-full justify-center rounded-xl px-3 py-3 text-sm/6 font-semibold text-text shadow-sm ring-primary/25 transition-all hover:ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/50 active:scale-x-95 active:ring-2;
   }
   .btn-white {
-    @apply inset-2 flex w-full justify-center rounded-md border border-primary bg-light px-3 py-[0.56rem] text-sm/6 font-semibold text-primary shadow-sm ring-primary/25 transition-all hover:bg-light/80 hover:ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light active:scale-x-95 active:ring-2;
+    @apply inset-2 flex w-full justify-center rounded-xl border border-primary bg-light px-3 py-[0.56rem] text-sm/6 font-semibold text-primary shadow-sm ring-primary/25 transition-all hover:bg-light/80 hover:ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light active:scale-x-95 active:ring-2;
   }
   .btn-primary {
-    @apply flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary/90 hover:ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-x-95 active:ring-2 sm:px-8 sm:py-3.5 sm:text-base md:w-fit;
+    @apply flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary/90 hover:ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-x-95 active:ring-2 sm:px-8 sm:py-3 md:w-fit;
   }
   .input-field {
     @apply block w-full rounded-md border-2 bg-light px-3 py-2.5 text-base text-text -outline-offset-1 outline-primary ring-primary/25 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:ring-2 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:ring-0 sm:text-sm/6 md:text-sm;

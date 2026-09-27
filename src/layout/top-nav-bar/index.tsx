@@ -130,12 +130,12 @@ export default function Navbar() {
               <span className="">
                 {auth?.user?.avatar ? (
                   <img
-                    className="aspect-square w-11 rounded-full object-cover ring-2 ring-primary"
+                    className="aspect-square w-12 rounded-full object-cover ring-2 ring-primary"
                     src={auth?.user?.avatar}
                     alt=""
                   />
                 ) : (
-                  <ProfilePictureRandom />
+                  <ProfilePictureRandom className="w-12" />
                 )}
               </span>
             </Link>
@@ -170,7 +170,7 @@ export default function Navbar() {
                       {menu.subMenu.map((subMenu, index) => (
                         <li key={index}>
                           <Link
-                            className={`hover:bg-secondary/50 flex w-full items-center justify-between border-2 border-transparent px-3 py-2 hover:border-l-primary hover:font-semibold`}
+                            className={`flex w-full items-center justify-between border-2 border-transparent px-3 py-2 hover:border-l-primary hover:bg-secondary/50 hover:font-semibold`}
                             to={subMenu.path ? subMenu.path : menu.subPath + subMenu.path}
                           >
                             <p>{subMenu.name}</p>
@@ -183,7 +183,7 @@ export default function Navbar() {
               ))}
               <li className="mt-auto flex items-end justify-end font-bold text-error">
                 <a
-                  className={`hover:bg-secondary/50 flex w-full items-center justify-between border-2 border-transparent px-3 py-2 hover:border-l-primary hover:font-semibold`}
+                  className={`flex w-full items-center justify-between border-2 border-transparent px-3 py-2 hover:border-l-primary hover:bg-secondary/50 hover:font-semibold`}
                   onClick={() => mutate()}
                 >
                   <p>Logout</p>

@@ -71,7 +71,7 @@ export default function AlertBanner({
           <p className="text-center text-gray-600">{description}</p>
 
           <div className="flex w-full flex-col gap-1.5">
-            <button className="btn btn-primary" onClick={buttonFunction}>
+            <button className="btn-primary w-full rounded-xl" onClick={buttonFunction}>
               {buttonText}
             </button>
             {button2Text && (

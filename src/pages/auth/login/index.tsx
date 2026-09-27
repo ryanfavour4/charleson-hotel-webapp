@@ -91,7 +91,7 @@ const Login = () => {
             </div>
 
             <button
-              className="btn-primary mt-6 flex items-center gap-2"
+              className="btn-primary mt-6 flex w-full items-center gap-2 rounded-md"
               disabled={isPending || !email.value || !password.value}
             >
               <p>{isPending ? "Signing in..." : "Login"}</p>

@@ -55,7 +55,7 @@ export function GridGalleryViewer({ images }: Props) {
                   <div className="group h-full max-h-[13.2rem] overflow-hidden rounded-xl transition duration-200 group-hover:scale-105">
                     <video
                       src={img}
-                      className="h-full max-h-[13.2rem] w-full rounded-lg object-cover transition duration-200 group-hover:scale-105"
+                      className="aspect-square h-full max-h-[13.2rem] w-full rounded-lg object-cover transition duration-200 group-hover:scale-105 md:aspect-auto"
                       onClick={() => setOpen(true)}
                     />
                   </div>
@@ -63,7 +63,7 @@ export function GridGalleryViewer({ images }: Props) {
                   <div className="group h-full max-h-[13.2rem] overflow-hidden rounded-xl transition duration-200 group-hover:scale-105">
                     <img
                       src={img}
-                      className="h-full max-h-[13.2rem] w-full rounded-lg object-cover transition duration-200 group-hover:scale-105"
+                      className="aspect-square h-full max-h-[13.2rem] w-full rounded-lg object-cover transition duration-200 group-hover:scale-105 md:aspect-auto"
                       onClick={() => setOpen(true)}
                     />
                   </div>
@@ -73,7 +73,7 @@ export function GridGalleryViewer({ images }: Props) {
                 {idx === 1 && extraCount > 0 && (
                   <button
                     onClick={() => setOpen(true)}
-                    className="absolute inset-0 flex max-h-[13.2rem] items-center justify-center rounded-lg bg-black/60 text-lg font-semibold text-white"
+                    className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/60 text-lg font-semibold text-white md:max-h-[13.2rem]"
                   >
                     +{extraCount} more
                   </button>

@@ -17,7 +17,7 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
     <Link
       key={room._id}
       to={`/all-rooms/${room._id}?slug=${room.slug}`}
-      className="block w-full min-w-80 rounded-lg transition duration-500 hover:shadow-md md:min-w-52"
+      className="block w-full min-w-80 rounded-lg transition duration-500 hover:shadow-md md:min-w-[19rem]"
     >
       <div className="flex h-[550px] flex-col overflow-hidden rounded-lg border border-text/10">
         {/* Image Section */}

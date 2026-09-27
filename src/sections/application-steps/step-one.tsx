@@ -248,7 +248,6 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
         : (checkOutDate ?? "");
 
     //  Prepare booking payload
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const bookingParams: CreateBookingPayload = {
       userId: auth?.user?._id,
       roomTypeId: roomTypeId,
@@ -287,8 +286,8 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
       <div className="pt-10 md:px-12">
         {isPending && <LoadingPopUp />}
 
-        <div className="container mx-auto px-4 md:px-1 lg:px-1">
-          <div className="flex flex-col items-start justify-between gap-x-24 gap-y-16 lg:flex-row">
+        <div className="wrapper mx-auto px-4 md:px-1 lg:px-1">
+          <div className="flex flex-col items-start justify-between gap-x-24 gap-y-12 lg:flex-row">
             {/* Description */}
             <div className="w-full space-y-3">
               <h1 className="text-xl font-bold text-dark md:text-2xl">Booking details</h1>

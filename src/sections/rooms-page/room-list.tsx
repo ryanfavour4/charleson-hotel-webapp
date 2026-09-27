@@ -29,7 +29,6 @@ export default function RoomList() {
   const { bookingFilters, setBookingFilters } = useBookingStore();
 
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
-  const [isCheckOutOpen, setIsCheckOutOpen] = useState(false);
 
   const [checkInDate, setCheckInDate] = useState<Date | null>(null);
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null);
@@ -134,7 +133,7 @@ export default function RoomList() {
   }, []);
 
   return (
-    <section className="wrapper px-4 pt-10 md:px-1 lg:px-1">
+    <section className="wrapper max-w-screen-xl px-4 pt-10 md:px-1 lg:px-1">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
         {/* ---------------- FILTER SIDEBAR ---------------- */}
         <FilterSideBar
@@ -154,30 +153,29 @@ export default function RoomList() {
             <div className="w-full max-w-2xl rounded-2xl border border-gray-300 bg-white p-1.5 px-1.5 shadow-sm md:p-2 md:px-4">
               <div className="flex flex-col items-center gap-3 gap-y-1.5 md:flex-row md:justify-between">
                 {/* Date Range */}
-                <div className="gap-1/5 flex w-full flex-row items-center justify-between md:flex-1 md:gap-3">
+                <div className="gap-1/5 relative flex w-full flex-row items-center justify-between md:flex-1 md:gap-3">
                   {/* Check In */}
-                  <div className="relative w-full">
+                  <div className="w-full">
                     <DateSelect
                       className="border-0 px-2"
                       onClick={() => {
                         setIsCheckInOpen(!isCheckInOpen);
-                        setIsCheckOutOpen(false);
                       }}
                       title="Check in"
                       value={checkInDate}
                     />
 
                     {isCheckInOpen && (
-                      <div className="absolute left-0 z-[9999] mt-2 max-w-sm overflow-hidden rounded-xl shadow-xl md:max-w-none">
+                      <div className="absolute left-0 z-[9999] mt-2 max-w-sm overflow-hidden rounded-xl border border-primary/25 shadow-xl md:max-w-none">
                         <CustomCalendar
                           minDate={new Date()}
-                          selectRange={false}
+                          startValue={checkInDate}
                           onChange={(e) => {
-                            setCheckInDate(Array.isArray(e) ? e[0] : e);
+                            setCheckInDate(e[0]);
+                            setCheckOutDate(e[1]);
                             // close check-in calendar
                             setIsCheckInOpen(false);
                             // open check-out calendar automatically
-                            setIsCheckOutOpen(true);
                           }}
                         />
                       </div>
@@ -188,30 +186,15 @@ export default function RoomList() {
                   <div className="hidden h-10 border-l border-gray-300 md:block" />
 
                   {/* Check Out */}
-                  <div className="relative w-full">
+                  <div className="w-full">
                     <DateSelect
                       className="border-0 px-2"
                       onClick={() => {
-                        setIsCheckOutOpen(!isCheckOutOpen);
-                        setIsCheckInOpen(false);
+                        setIsCheckInOpen(!isCheckInOpen);
                       }}
                       title="Check out"
                       value={checkOutDate}
                     />
-
-                    {isCheckOutOpen && (
-                      <div className="absolute right-0 z-[9999] mt-2 max-w-sm overflow-hidden rounded-xl shadow-xl md:max-w-none">
-                        <CustomCalendar
-                          minDate={checkInDate ?? new Date()}
-                          selectRange={false}
-                          onChange={(e) => {
-                            setCheckOutDate(Array.isArray(e) ? e[1] : e);
-                            // close calendar after selection
-                            setIsCheckOutOpen(false);
-                          }}
-                        />
-                      </div>
-                    )}
                   </div>
                 </div>
 
