@@ -1,5 +1,5 @@
 import { JSX, lazy, Suspense } from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 import ProtectedRoute from "./protected";
 
 const Home = lazy(() => import("@/pages/home"));
@@ -53,6 +53,7 @@ export default function Router() {
     <Routes>
       <Route path="/" element={lazyLoad(Home)} />
       <Route path="/all-rooms" element={lazyLoad(RoomPage)} />
+      <Route path="/luxury-rooms" element={<Navigate to="/all-rooms" replace />} />
       <Route path="/services" element={lazyLoad(ServicesPage)} />
       <Route path="/sign-up" element={lazyLoad(Register)} />
       <Route path="/login" element={lazyLoad(Login)} />
