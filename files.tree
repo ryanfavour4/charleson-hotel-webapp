@@ -1,6 +1,6 @@
 # File Tree: charleson-hotel-webapp
 
-**Generated:** 9/23/2026, 8:55:09 PM
+**Generated:** 9/28/2026, 1:28:28 AM
 **Root Path:** `c:\Users\ryanf\Downloads\code\charleson-hotel-webapp`
 
 ```
@@ -186,6 +186,8 @@
 │   │   │   └── 📄 index.tsx
 │   │   ├── 📁 profile-popover
 │   │   │   └── 📄 index.tsx
+│   │   ├── 📁 ratings
+│   │   │   └── 📄 index.tsx
 │   │   ├── 📁 scroll-to-top
 │   │   │   └── 📄 index.tsx
 │   │   ├── 📁 select
@@ -193,7 +195,7 @@
 │   │   │   ├── 📄 select-guest-dropdown.tsx
 │   │   │   └── 📄 useSelect.ts
 │   │   ├── 📁 seo
-│   │   │   ├── 📄 seo.ts
+│   │   │   ├── 📄 seo-variables.ts
 │   │   │   └── 📄 seo.tsx
 │   │   ├── 📁 status-indicator
 │   │   │   └── 📄 index.tsx
@@ -393,7 +395,7 @@
 ├── ⚙️ .prettierrc.yaml
 ├── 📝 README.md
 ├── 📄 eslint.config.js
-├── 📝 file-tree.md
+├── 📄 files.tree
 ├── 🌐 index.html
 ├── ⚙️ netlify.toml
 ├── ⚙️ package.json
