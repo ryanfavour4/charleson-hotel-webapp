@@ -209,7 +209,7 @@ const Register = () => {
             <button
               type="button"
               onClick={() => signInWithGoogleService({ referredBy: referredBy.value })}
-              className="btn flex items-center justify-center gap-3 border border-primary"
+              className="btn flex w-full items-center justify-center gap-3 border border-primary"
             >
               <Icon icon="logos:google-icon" className="text-lg" />
               <span>Continue with Google</span>
