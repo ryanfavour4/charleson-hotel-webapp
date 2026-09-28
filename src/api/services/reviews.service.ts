@@ -13,3 +13,13 @@ export const getAllReviewsService = async (params: TReviewParams) => {
   const response = await axiosInstance.get(`/reviews${generateQueryParams(params)}`);
   return response;
 };
+
+export const postCreateReviewService = async (payload: {
+  roomTypeId?: string;
+  serviceId?: string;
+  rating: number;
+  comment: string;
+}) => {
+  const response = await axiosInstance.post("/reviews/create", payload);
+  return response.data;
+};

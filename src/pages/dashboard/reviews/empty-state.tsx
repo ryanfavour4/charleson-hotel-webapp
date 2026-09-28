@@ -1,10 +1,11 @@
 import { Icon } from "@iconify/react";
 import TripImage from "../../../../public/image/ReviewImage.png";
-type props={
-    openModal:()=>void
-}
-const EmptyState = ({openModal}:props) => {
 
+type props = {
+  openModal: () => void;
+};
+
+const EmptyState = ({ openModal }: props) => {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 text-center">
       <img src={TripImage} alt="Trip Image" className="w-48" />

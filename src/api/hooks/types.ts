@@ -489,7 +489,7 @@ export interface GetAllReviewsResponse {
 export interface Review {
   _id: string;
   userId: GetBookingsResponseUser;
-  roomTypeId: string;
+  roomTypeId: RoomType;
   rating: number;
   comment: string;
   isDeleted: boolean;

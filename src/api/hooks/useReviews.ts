@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { getAllReviewsService } from "../services/reviews.service";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getAllReviewsService, postCreateReviewService } from "../services/reviews.service";
 import { GetAllReviewsResponse, T_ApiResponse } from "./types";
 import toast from "react-hot-toast";
 
@@ -34,4 +34,22 @@ export const useGetAllReviews = ({
   }
 
   return { ...query, data: query.data?.data };
+};
+
+export const useCreateReview = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: postCreateReviewService,
+    onSuccess: (res: T_ApiResponse<{ message: string }>) => {
+      const message = res?.data?.message || "Message sent successfully";
+      queryClient.invalidateQueries({ queryKey: ["getAllReviewsService"] });
+      toast.success(message);
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (error: any) => {
+      const errorMessage = error?.response?.data?.message || "Something went wrong";
+      toast.error(errorMessage);
+    },
+  });
 };
