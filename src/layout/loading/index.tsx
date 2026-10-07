@@ -1,6 +1,6 @@
 import ReactDOM from "react-dom";
 // import LoadingCircleSpinner from "@/components/ui/loading-circle-spinner";
-import LoadingSvg from "@/../public/svg/loading.svg";
+import LoadingSvg from "/svg/loading.svg?url";
 
 export const LoadingPopUp = () => {
   return ReactDOM.createPortal(
