@@ -283,13 +283,13 @@ function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {FAQS.map((faq, index) => {
         const isOpen = openIndex === index;
         return (
           <div
             key={index}
-            className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:border-gray-300"
+            className="overflow-hidden rounded-xl border border-grey/25 bg-light shadow-sm transition-all hover:border-grey/15"
           >
             <button
               onClick={() => setOpenIndex(isOpen ? null : index)}

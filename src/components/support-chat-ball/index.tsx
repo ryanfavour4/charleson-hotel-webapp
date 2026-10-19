@@ -32,7 +32,7 @@ export default function SupportChatBall({ disabledPages }: { disabledPages?: str
         onDoubleClick={() => setPosition(position === "left-6" ? "right-6" : "left-6")}
         onClick={() => window.Tawk_API?.maximize()}
       >
-        <div className="relative flex size-13 items-center justify-center rounded-full bg-light shadow-lg">
+        <div className="relative flex size-10 items-center justify-center rounded-full bg-light shadow-lg">
           {/* Greeting bubble */}
           {showGreeting && (
             <div
