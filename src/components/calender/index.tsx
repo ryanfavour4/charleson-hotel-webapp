@@ -82,6 +82,8 @@ export default function CustomCalendar({
           value={value as LooseValue}
           className="calendar w-full"
           minDate={effectiveMinDate}
+          prev2Label={null}
+          next2Label={null}
           prevLabel={
             <Icon
               icon="material-symbols-light:chevron-left-rounded"

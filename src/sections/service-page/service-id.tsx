@@ -26,6 +26,132 @@ import "swiper/css/scrollbar";
 import "swiper/css/effect-cube";
 import Policies from "../room-id-page/policies-page";
 
+interface ServiceProfile {
+  title: string;
+  description: string;
+  price: string;
+  guests: string;
+  hasFoodMenu: boolean;
+  amenities: { label: string; icon: string }[];
+  images: string[];
+}
+
+const SERVICE_PROFILES: Record<string, ServiceProfile> = {
+  "board room": {
+    title: "Executive Board Room",
+    description:
+      "A sophisticated, technologically equipped corporate space tailored for high-stakes executive meetings, presentations, and strategic sessions. Features high-speed fiber internet, multi-media projection, ergonomic seating, and discreet concierge hospitality.",
+    price: "₦50,000 / hr",
+    guests: "Up to 24 guests",
+    hasFoodMenu: false,
+    amenities: [
+      { label: "High-Speed Wi-Fi", icon: "mdi:wifi" },
+      { label: "HD Presentation Display", icon: "mdi:projector-screen" },
+      { label: "Ergonomic Conference Seating", icon: "mdi:seat-individual-suite" },
+      { label: "Audio-Visual Conferencing", icon: "mdi:video-vintage" },
+      { label: "Dedicated Concierge", icon: "mdi:room-service" },
+      { label: "Executive Refreshments", icon: "mdi:coffee" },
+    ],
+    images: [BoardRoom, ChillingRoom1, ChillingRoom4, FitnessCenter, ChillingRoom2],
+  },
+  "lounge & bar": {
+    title: "Charleson Lounge & Bar",
+    description:
+      "Welcome to the Charleson Lounge & Bar, a relaxed and stylish space perfect for unwinding. Featuring an exquisite bar with premium spirits, handcrafted cocktails, comfortable plush seating, and curated music, it is ideal for casual hangouts and evening social moments.",
+    price: "₦15,000 / person",
+    guests: "2 - 6 guests per table",
+    hasFoodMenu: true,
+    amenities: [
+      { label: "Comfortable Seating Area", icon: "mdi:love-seat" },
+      { label: "Reservation & VIP Section", icon: "mingcute:vip-2-fill" },
+      { label: "Music & Entertainment", icon: "fa7-solid:music" },
+      { label: "Full Bar & Drinks Menu", icon: "maki:bar" },
+      { label: "Valet Parking Space", icon: "material-symbols:parking-sign" },
+      { label: "Cigar Lounge", icon: "temaki:vending-cigarettes" },
+    ],
+    images: [ChillingRoom4, ChillingRoom1, ChillingRoom2, BoardRoom, FitnessCenter],
+  },
+  restaurant: {
+    title: "Eunice Restaurant & Fine Dining",
+    description:
+      "Experience elevated gastronomy at Eunice Restaurant. From rich local Nigerian delicacies to contemporary international dishes, our master chefs prepare every plate with the freshest seasonal ingredients in an intimate and luxurious setting.",
+    price: "₦25,000 / person",
+    guests: "1 - 8 guests per reservation",
+    hasFoodMenu: true,
+    amenities: [
+      { label: "A La Carte Dining", icon: "mdi:silverware-fork-knife" },
+      { label: "Private Dining Rooms", icon: "mingcute:vip-2-fill" },
+      { label: "Sommelier Wine Pairing", icon: "mdi:glass-wine" },
+      { label: "Outdoor Terrace", icon: "mdi:balcony" },
+      { label: "Valet Parking Space", icon: "material-symbols:parking-sign" },
+      { label: "Buffet & Banquet Service", icon: "mdi:food-variant" },
+    ],
+    images: [ChillingRoom1, ChillingRoom4, ChillingRoom2, BoardRoom, FitnessCenter],
+  },
+  "fitness center": {
+    title: "State-of-the-art Fitness Center",
+    description:
+      "Keep up with your wellness goals in our fully air-conditioned fitness club. Equipped with top-tier cardio machines, free weights, resistance equipment, and certified personal trainers on demand.",
+    price: "₦10,000 / session",
+    guests: "Individual & Group access",
+    hasFoodMenu: false,
+    amenities: [
+      { label: "Modern Cardio Machines", icon: "mdi:run-fast" },
+      { label: "Free Weights & Racks", icon: "mdi:dumbbell" },
+      { label: "Personal Trainer Support", icon: "mdi:account-tie" },
+      { label: "Locker Rooms & Showers", icon: "mdi:shower" },
+      { label: "Chilled Towel & Water Station", icon: "mdi:water" },
+      { label: "Sound System", icon: "fa7-solid:music" },
+    ],
+    images: [FitnessCenter, ChillingRoom1, ChillingRoom2, ChillingRoom4, BoardRoom],
+  },
+  "spa & wellness": {
+    title: "Serenity Spa & Wellness Sanctuary",
+    description:
+      "Rebalance mind, body, and spirit in our tranquil spa sanctuary. Offering bespoke Swedish and deep-tissue massages, organic facials, steam therapy, and holistic body treatments performed by licensed therapists.",
+    price: "₦35,000 / session",
+    guests: "1 - 2 guests per suite",
+    hasFoodMenu: false,
+    amenities: [
+      { label: "Private Treatment Suites", icon: "mdi:spa" },
+      { label: "Aromatherapy Sessions", icon: "mdi:flower-tulip" },
+      { label: "Steam Room & Sauna", icon: "mdi:hot-tub" },
+      { label: "Organic Skincare Products", icon: "mdi:bottle-tonic-outline" },
+      { label: "Herbal Teas & Infusions", icon: "mdi:tea" },
+      { label: "Deep Tissue & Swedish Massage", icon: "mdi:hand-back-right" },
+    ],
+    images: [ChillingRoom2, ChillingRoom1, ChillingRoom4, FitnessCenter, BoardRoom],
+  },
+  "swimming pool": {
+    title: "Infinity Swimming Pool & Cabanas",
+    description:
+      "Immerse yourself in our crystal-clear infinity pool. Surrounded by lush greenery and comfortable sun loungers, guests can take a refreshing morning swim or enjoy chilled poolside cocktails at sundown.",
+    price: "₦10,000 / day access",
+    guests: "Day passes & registered guests",
+    hasFoodMenu: false,
+    amenities: [
+      { label: "Heated Swimming Pool", icon: "mdi:pool" },
+      { label: "Private Sun Cabanas", icon: "mdi:umbrella-beach" },
+      { label: "Poolside Beverage Bar", icon: "maki:bar" },
+      { label: "Lifeguard On Duty", icon: "mdi:lifebuoy" },
+      { label: "Fresh Pool Towels", icon: "mdi:towel" },
+      { label: "Evening Ambient Lighting", icon: "mdi:lightbulb-night" },
+    ],
+    images: [ChillingRoom2, ChillingRoom1, ChillingRoom4, FitnessCenter, BoardRoom],
+  },
+};
+
+function getServiceProfile(slug?: string): ServiceProfile {
+  if (!slug) return SERVICE_PROFILES["lounge & bar"];
+  const decoded = decodeURIComponent(slug).toLowerCase().trim();
+  if (decoded.includes("board")) return SERVICE_PROFILES["board room"];
+  if (decoded.includes("restaurant") || decoded.includes("eunice")) return SERVICE_PROFILES["restaurant"];
+  if (decoded.includes("fitness") || decoded.includes("gym")) return SERVICE_PROFILES["fitness center"];
+  if (decoded.includes("spa") || decoded.includes("wellness")) return SERVICE_PROFILES["spa & wellness"];
+  if (decoded.includes("pool") || decoded.includes("swimming")) return SERVICE_PROFILES["swimming pool"];
+  return SERVICE_PROFILES["lounge & bar"];
+}
+
 export default function ServicesId() {
   const { cartItems, getTotalCartAmount } = useContext(FoodListContext)!;
   const [showSlider, setShowSlider] = useState(false);
@@ -51,42 +177,26 @@ export default function ServicesId() {
     }
   }, [auth?.user]);
 
-  // const discardChanges = () => {
-  //   if (auth?.user) {
-  //     setFullName({ value: auth.user.fullName || "" });
-  //     setEmail({ value: auth.user.email || "" });
-  //     setPhone({ value: auth.user.phone || "" });
-  //     setCountry({ value: auth.user.country || "" });
-  //     setAddress({ value: auth.user.address || "" });
-  //     setZipCode({ value: auth.user.postalCode || "" });
-  //     setDob({ value: auth.user.dateOfBirth || "" });
-  //     setGender({ value: auth.user.gender || "" });
-  //     setAvatarPreview(auth.user.avatar || avatar);
-  //   }
-  // };
-
   const [modalClosed, setModalClosed] = useState(true);
   const { slug } = useParams();
+  const currentService = getServiceProfile(slug);
+  const decodedTitle = decodeURIComponent(slug || currentService.title);
 
-  const amenities = [
-    { label: "Comfortable Seating Area", icon: "mdi:love-seat" },
-    { label: "Reservation & VIP Section", icon: "mingcute:vip-2-fill" },
-    { label: "Music & Entertainment", icon: "fa7-solid:music" },
-    { label: "Full Bar & Drinks Menu", icon: "maki:bar" },
-    { label: "Parking Space", icon: "material-symbols:parking-sign" },
-    { label: "Cigarette Lounge", icon: "temaki:vending-cigarettes" },
-  ];
+  const amenities = currentService.amenities;
+  const images = currentService.images;
 
-  const images = [
-    ChillingRoom1,
-    ChillingRoom2,
-    BoardRoom,
-    ChillingRoom4,
-    FitnessCenter,
-    ChillingRoom1,
-    ChillingRoom2,
-    BoardRoom,
-  ];
+  const checkInFormatted = new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const nextDay = new Date();
+  nextDay.setDate(nextDay.getDate() + 1);
+  const checkOutFormatted = nextDay.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
   const VISIBLE_IMAGES = 5;
   const visibleImages = images.slice(0, VISIBLE_IMAGES);
@@ -112,7 +222,7 @@ export default function ServicesId() {
         {/* Header text */}
         <div>
           <div className="flex justify-between gap-10 pt-9 md:gap-0">
-            <h1 className="text-2xl font-bold text-dark md:text-3xl">{slug}</h1>
+            <h1 className="text-2xl font-bold text-dark md:text-3xl">{decodedTitle}</h1>
             <div className="flex gap-6">
               <button>
                 <Icon
@@ -180,7 +290,7 @@ export default function ServicesId() {
               >
                 <img
                   src={img}
-                  alt="Deluxe Suite"
+                  alt={currentService.title}
                   className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                     isLast ? "blur-sm" : ""
                   }`}
@@ -248,18 +358,16 @@ export default function ServicesId() {
               <h1 className="text-2xl font-bold text-dark md:text-3xl">Description</h1>
 
               <p className="leading-relaxed text-gray-700">
-                Welcome to the Chalerson Lounge & Bar, a relaxed and stylish space perfect for
-                unwinding. Featuring a modern bar with premium drinks, comfortable seating, and a
-                warm ambiance, it&apos;s ideal for casual hangouts, evening drinks, or social
-                moments with friends. Attentive service and a vibrant atmosphere make every visit
-                enjoyable.
+                {currentService.description}
               </p>
 
               {/* foodList */}
-              <div className="w-full py-8">
-                <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Food Menu</h1>
-                <FoodList />
-              </div>
+              {currentService.hasFoodMenu && (
+                <div className="w-full py-8">
+                  <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Food Menu</h1>
+                  <FoodList />
+                </div>
+              )}
               {/* amenities */}
               <div className="mt-10">
                 <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
@@ -290,7 +398,7 @@ export default function ServicesId() {
                     />
                     <div className="flex flex-col">
                       <span className="font-semibold">Check in</span>
-                      <span className="text-xs text-gray-500">07 Aug 2023</span>
+                      <span className="text-xs text-gray-500">{checkInFormatted}</span>
                     </div>
                   </div>
 
@@ -304,50 +412,49 @@ export default function ServicesId() {
                     />
                     <div className="flex flex-col">
                       <span className="font-semibold">Check out</span>
-                      <span className="text-xs text-gray-500">07 Aug 2023</span>
+                      <span className="text-xs text-gray-500">{checkOutFormatted}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Guests */}
                 <div className="border-b pb-3">
-                  <h2 className="font-semibold text-gray-700">Guests</h2>
-                  <p className="text-sm text-gray-600">2 adults</p>
+                  <h2 className="font-semibold text-gray-700">Capacity / Guests</h2>
+                  <p className="text-sm text-gray-600">{currentService.guests}</p>
                 </div>
 
                 {/* Details */}
-                <h2 className="font-semibold text-gray-700">Your Order</h2>
-                {foodList.map((food) => {
-                  if (cartItems[food.id] > 0) {
-                    const quantity = cartItems[food.id];
-                    return (
-                      <div key={food.id}>
-                        <p className="text-sm font-bold text-gray-600"> {food.name}</p>
-                        <p className="text-sm text-gray-600">
-                          <span className="text-sm font-semibold text-primary"> ${food.price}</span>{" "}
-                          × {quantity}
-                        </p>
-                      </div>
-                    );
-                  }
+                {currentService.hasFoodMenu ? (
+                  <>
+                    <h2 className="font-semibold text-gray-700">Your Order</h2>
+                    {foodList.map((food) => {
+                      if (cartItems[food.id] > 0) {
+                        const quantity = cartItems[food.id];
+                        return (
+                          <div key={food.id}>
+                            <p className="text-sm font-bold text-gray-600"> {food.name}</p>
+                            <p className="text-sm text-gray-600">
+                              <span className="text-sm font-semibold text-primary"> ${food.price}</span>{" "}
+                              × {quantity}
+                            </p>
+                          </div>
+                        );
+                      }
 
-                  return null;
-                })}
+                      return null;
+                    })}
 
-                {/* <div className="space-y-1 border-b pb-3">
-                  <h2 className="font-semibold text-gray-700">Details</h2>
-                  <p className="text-sm text-gray-600">Capacity: 2 persons</p>
-                  <p className="text-sm text-gray-600">For 3 persons (per night): $100</p>
-                  <p className="text-sm text-gray-600">
-                    For each additional person (per night): $50
-                  </p>
-                </div>  */}
-
-                {/* Total */}
-                <div className="flex justify-between text-lg font-semibold">
-                  <span>Total Price:</span>
-                  <span className="text-primary">${totalAmount}</span>
-                </div>
+                    <div className="flex justify-between text-lg font-semibold">
+                      <span>Total Price:</span>
+                      <span className="text-primary">${totalAmount}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-lg font-semibold">
+                    <span>Rate:</span>
+                    <span className="text-primary">{currentService.price}</span>
+                  </div>
+                )}
 
                 {/* Modal Button */}
                 <button
@@ -357,13 +464,6 @@ export default function ServicesId() {
                   Reserve
                 </button>
               </div>
-
-              {/* <button
-               
-                className="mt-2 w-full rounded-xl bg-primary px-6 py-4 font-semibold text-white transition hover:bg-primary/90"
-              >
-                Reserve
-              </button> */}
             </div>
             {/* MODAL */}
             <Modal
@@ -385,11 +485,11 @@ export default function ServicesId() {
                 <div className="mt-3 flex flex-col">
                   {/* Header */}
                   <div className="space-y-1">
-                    <h1 className="text-lg font-bold text-dark md:text-2xl">Book {slug} Service</h1>
+                    <h1 className="text-lg font-bold text-dark md:text-2xl">Book {currentService.title}</h1>
                     <p className="text-sm font-medium text-gray-600 md:text-base">
                       Enjoy your experience in comfort. Reserve your space now.
                     </p>
-                    <h2 className="text-xl font-semibold text-primary">$1,200</h2>
+                    <h2 className="text-xl font-semibold text-primary">{currentService.price}</h2>
                   </div>
 
                   {/* Form */}
@@ -544,7 +644,7 @@ const reviews = [
     date: "27 February 2025",
     guest:
       "The room was cozy with beautiful decor. Wi-Fi was fast and the bed was very comfortable. Would definitely visit again!",
-    rating: 5.8,
+    rating: 4.9,
   },
 ];
 
@@ -555,7 +655,7 @@ export function ReviewAndTestimony() {
       <div className="mb-8 flex flex-row items-center gap-2 text-right">
         {/* rating */}
         <span className="flex items-center rounded-b-lg rounded-r-lg bg-blue-100 p-2 font-semibold leading-tight text-info">
-          5.3
+          4.9
         </span>
         <span className="text-sm font-semibold text-info">Excellent</span>
         <span className="text-sm text-grey">100 reviews</span>

@@ -4,14 +4,19 @@ import { IGetAllRoomsTypesResData } from "@/api/hooks/types";
 import { getIconByWord } from "@/utils/get-icon-by-word";
 
 export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) {
-  const avgRating = Number(room.rating.average);
+  const avgRating = !isNaN(Number(room.rating.average)) ? Number(room.rating.average) : 0;
+  const totalReviews = Number(room.rating.totalReviews) || 0;
 
   const performance =
-    avgRating < 2
-      ? { text: "Poor", color: "text-red-500", bg: "bg-red-100" }
-      : avgRating < 4
-        ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-        : { text: "Excellent", color: "text-sky-400", bg: "bg-sky-100" };
+    totalReviews === 0
+      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
+      : avgRating >= 4
+        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
+        : avgRating >= 3
+          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
+          : avgRating >= 2
+            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
+            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
 
   return (
     <Link
@@ -40,16 +45,18 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
 
             <div className="flex items-center gap-1.5">
               <div className="flex flex-col gap-px text-right">
-                <span className={`text-sm font-semibold text-info ${performance.color}`}>
+                <span className={`text-sm font-semibold ${performance.color}`}>
                   {performance.text}
                 </span>
-                <span className="text-xs text-grey">{room.rating.totalReviews} Reviews</span>
+                <span className="text-xs text-grey">
+                  {totalReviews} {totalReviews === 1 ? "Review" : "Reviews"}
+                </span>
               </div>
 
               <div
-                className={`flex items-center rounded-b-lg rounded-r-lg bg-blue-100 p-2 font-semibold leading-tight text-info ${performance.bg} ${performance.color}`}
+                className={`flex items-center rounded-b-lg rounded-r-lg p-2 font-semibold leading-tight ${performance.bg} ${performance.color}`}
               >
-                {avgRating.toFixed(1)}
+                {totalReviews > 0 ? avgRating.toFixed(1) : "0.0"}
               </div>
             </div>
           </div>
@@ -87,7 +94,7 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
             )}
 
             <div className="flex items-center">
-              <span>{room.bedType}</span>
+              <span>{room.bedType?.replace(/Kings\b/i, "King")}</span>
               <span className="mx-2">●</span>
             </div>
 

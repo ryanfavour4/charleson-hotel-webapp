@@ -41,7 +41,7 @@ const services: ServiceRendered[] = [
     slug: "lounge-&-bar",
     name: "Lounge & Bar",
     image: ChillingRoom4,
-    desc: "Unwind with signature cocktails, soothing music, and a stylish space designed forunforgettable evening moments.",
+    desc: "Unwind with signature cocktails, soothing music, and a stylish space designed for unforgettable evening moments.",
   },
   {
     slug: "fitness-center",

@@ -45,14 +45,19 @@ export default function FeaturedRooms() {
 }
 
 export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) {
-  const avgRating = Number(room.rating.average);
+  const avgRating = !isNaN(Number(room.rating.average)) ? Number(room.rating.average) : 0;
+  const totalReviews = Number(room.rating.totalReviews) || 0;
 
   const performance =
-    avgRating < 2
-      ? { text: "Poor", color: "text-red-500", bg: "bg-red-100" }
-      : avgRating < 4
-        ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-        : { text: "Excellent", color: "text-sky-400", bg: "bg-sky-100" };
+    totalReviews === 0
+      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
+      : avgRating >= 4
+        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
+        : avgRating >= 3
+          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
+          : avgRating >= 2
+            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
+            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
 
   return (
     <>
@@ -66,7 +71,7 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
             {/* Image */}
             <img
               src={room.images && room.images[0] && room?.images[0].url}
-              alt="Room Image"
+              alt={room.name || "Room Image"}
               className="h-56 w-full rounded-t-xl object-cover md:h-72"
             />
 
@@ -82,7 +87,7 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
               <div
                 className={`flex items-center rounded-b-lg rounded-l-lg p-1.5 font-semibold leading-tight ${performance.bg} ${performance.color}`}
               >
-                {avgRating.toFixed(1)}
+                {totalReviews > 0 ? avgRating.toFixed(1) : "0.0"}
               </div>
 
               <div className="flex items-center gap-2 leading-tight">
@@ -90,7 +95,9 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
                   {performance.text}
                 </span>
 
-                <span className="text-sm text-grey">{room.rating.totalReviews} Reviews</span>
+                <span className="text-sm text-grey">
+                  {totalReviews} {totalReviews === 1 ? "Review" : "Reviews"}
+                </span>
               </div>
             </div>
 
@@ -104,13 +111,17 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
               {/* guest */}
               <div className="flex items-center gap-2 rounded-full border-2 p-2 sm:p-2.5">
                 <Icon icon="fluent:person-32-regular" width="18" height="18" />
-                <span className="text-xs md:text-sm">{room.maxGuests} + 1 Guests</span>
+                <span className="text-xs md:text-sm">
+                  {room.maxGuests} {room.maxGuests === 1 ? "Guest" : "Guests"}
+                </span>
               </div>
 
               {/* bed */}
               <div className="flex items-center gap-2 rounded-full border-2 p-2 sm:p-2.5">
                 <Icon icon="material-symbols-light:bed-outline-rounded" width="20" height="20" />
-                <span className="text-xs md:text-sm">{room.bedType}</span>
+                <span className="text-xs md:text-sm">
+                  {room.bedType?.replace(/Kings\b/i, "King")}
+                </span>
               </div>
             </div>
 
@@ -118,7 +129,11 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
             <div className="flex items-center justify-end">
               <p className="flex flex-row items-center gap-2.5 text-xs text-grey sm:text-sm">
                 <span>per night</span>
-                <span className="mr-1 text-grey line-through">${room.discountPercent}</span>
+                {room.discountPercent ? (
+                  <span className="mr-1 text-grey line-through">
+                    ₦{room.discountPercent.toLocaleString()}
+                  </span>
+                ) : null}
                 <span className="text-base font-semibold text-primary sm:text-lg">
                   ₦{room.basePrice.toLocaleString()}
                 </span>

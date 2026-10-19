@@ -120,10 +120,15 @@ export default function RoomsId() {
     <>
       <SEO
         {...seo.auth}
-        title={room?.name + " - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel"}
+        title={
+          room?.name
+            ? `${room.name} - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel`
+            : "Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel"
+        }
         description={
-          room?.description +
-          " Book comfortable and elegant rooms at Charleson Luxury Hotel with premium hospitality in Port Harcourt."
+          room?.description
+            ? `${room.description} Book comfortable and elegant rooms at Charleson Luxury Hotel with premium hospitality in Port Harcourt.`
+            : "Book comfortable and elegant rooms at Charleson Luxury Hotel with premium hospitality in Port Harcourt."
         }
       />
 
@@ -139,7 +144,11 @@ export default function RoomsId() {
           {/* Header text */}
           <div>
             <div className="flex justify-between gap-10 pt-9 md:gap-0">
-              <h1 className="text-2xl font-bold text-dark md:text-3xl">{room?.name}</h1>
+              {isLoading ? (
+                <div className="h-9 w-64 animate-pulse rounded bg-gray-200" />
+              ) : (
+                <h1 className="text-2xl font-bold text-dark md:text-3xl">{room?.name}</h1>
+              )}
               <div className="flex gap-6">
                 <button>
                   <Icon
@@ -175,7 +184,11 @@ export default function RoomsId() {
               </div>
             </div>
 
-            <p className="font-bold text-dark">{room?.hotelId?.city}</p>
+            {isLoading ? (
+              <div className="mt-2 h-4 w-32 animate-pulse rounded bg-gray-200" />
+            ) : (
+              <p className="font-bold text-dark">{room?.hotelId?.city || "Port Harcourt"}</p>
+            )}
           </div>
 
           {/* Buttons */}
@@ -206,13 +219,27 @@ export default function RoomsId() {
                 <h1 className="text-2xl font-bold text-dark md:text-3xl">Description</h1>
 
                 <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                  <span>{room?.maxGuests} guest</span> •
-                  {room?.tags.map((tag: string) => (
-                    <span key={tag}>{tag} • </span>
+                  <span>
+                    {room?.maxGuests} {room?.maxGuests === 1 ? "guest" : "guests"}
+                  </span>
+                  {room?.tags && room.tags.length > 0 && " • "}
+                  {room?.tags?.map((tag: string, idx: number) => (
+                    <span key={tag}>
+                      {tag}
+                      {idx < room.tags.length - 1 ? " • " : ""}
+                    </span>
                   ))}
                 </div>
 
-                <p className="leading-relaxed text-gray-700">{room?.description}</p>
+                {isLoading ? (
+                  <div className="space-y-2 animate-pulse">
+                    <div className="h-4 w-full rounded bg-gray-200" />
+                    <div className="h-4 w-5/6 rounded bg-gray-200" />
+                    <div className="h-4 w-3/4 rounded bg-gray-200" />
+                  </div>
+                ) : (
+                  <p className="leading-relaxed text-gray-700">{room?.description}</p>
+                )}
                 {/* amenities */}
                 <div id="amenities" className="mt-10">
                   <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
@@ -280,7 +307,9 @@ export default function RoomsId() {
                   {/* Details */}
                   <div className="space-y-1 border-b pb-3">
                     <h2 className="font-semibold text-gray-700">Details</h2>
-                    <p className="text-sm text-gray-600">Capacity: {room?.maxGuests} persons</p>
+                    <p className="text-sm text-gray-600">
+                      Capacity: {room?.maxGuests} {room?.maxGuests === 1 ? "person" : "persons"}
+                    </p>
                     <p className="text-sm font-semibold text-gray-600">
                       Guests are liable for damages to hotel property.
                     </p>

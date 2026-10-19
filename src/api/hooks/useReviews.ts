@@ -19,7 +19,7 @@ export const useGetAllReviews = ({
   userId,
 }: TUseGetAllReviewsArgs) => {
   const query = useQuery<T_ApiResponse<GetAllReviewsResponse>>({
-    queryKey: ["getAllReviewsService", userId, page, limit],
+    queryKey: ["getAllReviewsService", userId, roomTypeId, serviceId, page, limit],
     queryFn: () => getAllReviewsService({ userId, page, limit, roomTypeId, serviceId }),
   });
 

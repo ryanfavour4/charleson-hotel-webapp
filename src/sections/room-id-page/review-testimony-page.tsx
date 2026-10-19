@@ -14,15 +14,37 @@ export default function ReviewAndTestimony({ data }: { data: IGetRoomTypeByIdRes
     page: 1,
     limit: 10,
   });
-  const avgRating = Number(roomType?.rating?.average);
-  const totalReviews = roomType?.rating?.totalReviews || 0;
+
+  const reviewList = reviews?.reviews || [];
+  const backendCount = Number(roomType?.rating?.totalReviews) || 0;
+  const totalReviews =
+    reviewList.length > 0
+      ? (reviews?.pagination?.totalDbRecord ?? reviewList.length)
+      : backendCount;
+
+  const backendAvg = Number(roomType?.rating?.average);
+  const calculatedAvg =
+    reviewList.length > 0
+      ? reviewList.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / reviewList.length
+      : 0;
+
+  const avgRating =
+    !isNaN(backendAvg) && backendAvg > 0
+      ? backendAvg
+      : !isNaN(calculatedAvg) && calculatedAvg > 0
+        ? calculatedAvg
+        : 0;
 
   const performance =
-    avgRating < 2
-      ? { text: "Poor", color: "text-red-500", bg: "bg-red-100" }
-      : avgRating < 4
-        ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-        : { text: "Excellent", color: "text-sky-400", bg: "bg-sky-100" };
+    totalReviews === 0
+      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
+      : avgRating >= 4
+        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
+        : avgRating >= 3
+          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
+          : avgRating >= 2
+            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
+            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
 
   const calculateRatingSummary = () => {
     if (!reviews || reviews.reviews.length === 0) {
@@ -43,18 +65,21 @@ export default function ReviewAndTestimony({ data }: { data: IGetRoomTypeByIdRes
       }
     });
 
+    const divisor = totalReviews > 0 ? totalReviews : reviews.reviews.length;
     return [5, 4, 3, 2, 1].map((star) => ({
       stars: star,
-      percent: totalReviews > 0 ? Math.round((ratingCounts[star] / totalReviews) * 100) : 0,
+      percent: divisor > 0 ? Math.round((ratingCounts[star] / divisor) * 100) : 0,
     }));
   };
 
   const ratingSummary = calculateRatingSummary();
 
   useEffect(() => {
-    refetch();
+    if (roomType?._id) {
+      refetch();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomType]);
+  }, [roomType?._id]);
 
   return (
     <div className="pt-10">
@@ -62,14 +87,16 @@ export default function ReviewAndTestimony({ data }: { data: IGetRoomTypeByIdRes
       <div className="mb-8 flex flex-row items-center gap-2 text-right">
         {/* rating */}
         <span
-          className={`flex items-center rounded-b-lg rounded-r-lg bg-blue-100 p-2 font-semibold leading-tight text-info ${performance.bg} ${performance.color}`}
+          className={`flex items-center rounded-b-lg rounded-r-lg p-2 font-semibold leading-tight ${performance.bg} ${performance.color}`}
         >
-          {avgRating.toFixed(1)}
+          {totalReviews > 0 ? avgRating.toFixed(1) : "0.0"}
         </span>
-        <span className={`${performance.color} text-sm font-semibold text-info`}>
+        <span className={`${performance.color} text-sm font-semibold`}>
           {performance.text}
         </span>
-        <span className="text-sm text-grey">{totalReviews} Reviews</span>
+        <span className="text-sm text-grey">
+          {totalReviews} {totalReviews === 1 ? "Review" : "Reviews"}
+        </span>
       </div>
 
       {/* overall rating */}

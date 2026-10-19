@@ -5,13 +5,15 @@ import LoungeAndBar from "/image/loungeImg.png";
 import Restaurant from "/image/restaurantImg.png";
 import Fitness from "/image/fitnessImg.png";
 import Spa from "/image/spaImg.png";
+import BoardRoom from "/image/boardroom.png";
+import SwimmingPool from "/image/poolpic.png";
 import { Link } from "react-router";
 import Footer from "@/layout/footer";
 
 type ServiceRendered = {
   slug: string;
   name: string;
-  image: string; // OK if image comes from URL or import
+  image: string;
   desc: string;
   size?: string;
   rating?: number;
@@ -22,48 +24,70 @@ type ServiceRendered = {
 
 const services: ServiceRendered[] = [
   {
-    slug: "Lounge & Bar",
+    slug: "lounge-and-bar",
     name: "Lounge & Bar",
     image: LoungeAndBar,
-    desc: "Book a table at our Lounge & Bar for a premium experience. Cocktails, music, good vibes - all waiting for you.",
-    size: "6,123sq ft",
+    desc: "Unwind at our stylish Lounge & Bar offering signature cocktails, fine wines, smooth music, and light bites in a sophisticated atmosphere.",
+    size: "2,400 sq ft",
     rating: 4.8,
     performance: "Excellent",
-    reviews: "120 Reviews",
-    guest: "1000",
+    reviews: "128 Reviews",
+    guest: "120",
   },
   {
-    slug: "Restaurant",
-    name: "Restaurant",
+    slug: "restaurant",
+    name: "Eunice Restaurant",
     image: Restaurant,
-    desc: "Book a table at our Lounge & Bar for a premium experience. Cocktails, music, good vibes - all waiting for you.",
-    size: "6,123sq ft",
-    rating: 4.8,
+    desc: "Indulge in culinary excellence with our gourmet local Nigerian delicacies and continental dishes, prepared fresh by world-class chefs.",
+    size: "3,800 sq ft",
+    rating: 4.9,
     performance: "Excellent",
-    reviews: "120 Reviews",
-    guest: "1000",
+    reviews: "184 Reviews",
+    guest: "200",
   },
   {
-    slug: "Fitness Center",
+    slug: "fitness-center",
     name: "Fitness Center",
     image: Fitness,
-    desc: "Book a table at our Lounge & Bar for a premium experience. Cocktails, music, good vibes - all waiting for you.",
-    size: "6,123sq ft",
-    rating: 4.8,
+    desc: "Maintain your workout routine with state-of-the-art cardiovascular and strength-training equipment, free weights, and expert personal trainers.",
+    size: "1,850 sq ft",
+    rating: 4.7,
     performance: "Excellent",
-    reviews: "120 Reviews",
-    guest: "1000",
+    reviews: "95 Reviews",
+    guest: "50",
   },
   {
-    slug: "Board Room",
+    slug: "spa-and-wellness",
     name: "Spa & Wellness",
     image: Spa,
-    desc: "Book a table at our Lounge & Bar for a premium experience. Cocktails, music, good vibes all waiting for you.",
-    size: "6,123sq ft",
+    desc: "Rejuvenate mind, body, and soul with therapeutic massages, soothing hydrotherapy, organic skincare, and holistic wellness treatments.",
+    size: "2,200 sq ft",
+    rating: 4.9,
+    performance: "Excellent",
+    reviews: "142 Reviews",
+    guest: "30",
+  },
+  {
+    slug: "board-room",
+    name: "Executive Board Room",
+    image: BoardRoom,
+    desc: "Host high-profile corporate meetings and executive strategy sessions equipped with modern AV presentation tools, high-speed WiFi, and catering.",
+    size: "1,200 sq ft",
     rating: 4.8,
     performance: "Excellent",
-    reviews: "120 Reviews",
-    guest: "1000",
+    reviews: "76 Reviews",
+    guest: "25",
+  },
+  {
+    slug: "swimming-pool",
+    name: "Infinity Swimming Pool",
+    image: SwimmingPool,
+    desc: "Take a refreshing dip or sunbathe poolside with crystal-clear waters, luxury loungers, cabanas, and poolside cocktail service.",
+    size: "4,500 sq ft",
+    rating: 4.9,
+    performance: "Excellent",
+    reviews: "210 Reviews",
+    guest: "150",
   },
 ];
 
@@ -93,7 +117,7 @@ export default function ServicesPage() {
       <div className="container mx-auto px-4 py-10 md:px-1 lg:px-1">
         {" "}
         <h1 className="pb-8 text-3xl font-bold text-dark">Services </h1>
-        <div className="scrollbar-hide flex gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible">
+        <div className="scrollbar-hide flex gap-4 overflow-x-auto pb-4 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-6 lg:overflow-visible">
           {services.map((service) => (
             <Link
               key={service.slug}
@@ -149,7 +173,9 @@ export default function ServicesPage() {
 
                     <div className="flex items-center gap-2 rounded-full border px-3 py-2">
                       <Icon icon="fluent:person-32-regular" width="16" height="16" />
-                      <span className="text-sm font-semibold">{service.guest} Guest</span>
+                      <span className="text-sm font-semibold">
+                        {service.guest} {Number(service.guest) === 1 ? "Guest" : "Guests"}
+                      </span>
                     </div>
                   </div>
 

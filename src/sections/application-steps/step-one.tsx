@@ -12,6 +12,7 @@ import { LoadingPopUp } from "@/layout/loading";
 import { useBookingStore } from "@/store/booking";
 import { useNavigate } from "react-router";
 import { useGetRoomsTypesById } from "@/api/hooks/useRoom";
+import { useGetAllReviews } from "@/api/hooks/useReviews";
 import toast from "react-hot-toast";
 import { calculateNights } from "@/utils/calculate-night-stay";
 import { CreateBookingPayload } from "@/api/services/types";
@@ -39,14 +40,43 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
   const id = queryParams.get("id");
   const { data } = useGetRoomsTypesById(id as string);
   const room = data?.data;
+  const { data: reviewsData } = useGetAllReviews({
+    roomTypeId: id as string,
+    page: 1,
+    limit: 10,
+  });
   const navigate = useNavigate();
-  const avgRating = Number(room?.rating.average);
+
+  const reviewList = reviewsData?.reviews || [];
+  const backendCount = Number(room?.rating?.totalReviews) || 0;
+  const totalReviews =
+    reviewList.length > 0
+      ? (reviewsData?.pagination?.totalDbRecord ?? reviewList.length)
+      : backendCount;
+
+  const backendAvg = Number(room?.rating?.average);
+  const calculatedAvg =
+    reviewList.length > 0
+      ? reviewList.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / reviewList.length
+      : 0;
+
+  const avgRating =
+    !isNaN(backendAvg) && backendAvg > 0
+      ? backendAvg
+      : !isNaN(calculatedAvg) && calculatedAvg > 0
+        ? calculatedAvg
+        : 0;
+
   const performance =
-    avgRating < 2
-      ? { text: "Poor", color: "text-red-500", bg: "bg-red-100" }
-      : avgRating < 4
-        ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-        : { text: "Excellent", color: "text-sky-400", bg: "bg-sky-100" };
+    totalReviews === 0
+      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
+      : avgRating >= 4
+        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
+        : avgRating >= 3
+          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
+          : avgRating >= 2
+            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
+            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
 
   // =============================
   // 📌 GET DATA FROM URL
@@ -80,7 +110,7 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
   const { auth } = useAuthStore();
 
   // Function to update booking response in store
-  const { setBookingResponse, mealPrice } = useBookingStore();
+  const { setBookingResponse, mealPrice, setBookingFilters } = useBookingStore();
 
   // =============================
   // 📌 LOCAL STORAGE DATA
@@ -98,8 +128,26 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
     value: GuestNum !== undefined && GuestNum !== null ? String(GuestNum) : "",
   });
 
-  // Toggle for editing guest count
+  // Toggle for editing guest count and dates
   const [isEditingGuest, setIsEditingGuest] = useState(false);
+  const [isEditingDates, setIsEditingDates] = useState(false);
+  const [localCheckIn, setLocalCheckIn] = useState(
+    checkInDate ? new Date(checkInDate).toISOString().split("T")[0] : "",
+  );
+  const [localCheckOut, setLocalCheckOut] = useState(
+    checkOutDate ? new Date(checkOutDate).toISOString().split("T")[0] : "",
+  );
+
+  useEffect(() => {
+    if (checkInDate) {
+      const d = new Date(checkInDate);
+      if (!isNaN(d.getTime())) setLocalCheckIn(d.toISOString().split("T")[0]);
+    }
+    if (checkOutDate) {
+      const d = new Date(checkOutDate);
+      if (!isNaN(d.getTime())) setLocalCheckOut(d.toISOString().split("T")[0]);
+    }
+  }, [checkInDate, checkOutDate]);
 
   // Guests details array (for multiple guests)
   const [guests, setGuests] = useState([
@@ -140,14 +188,18 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
   const checkOut = toDate(checkOutDate);
   const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : null;
 
+  const breakfastPrice = Number(mealPrice?.breakfastPrice ?? room?.breakfastPrice ?? 0);
+  const dinnerPrice = Number(mealPrice?.dinnerPrice ?? room?.dinnerPrice ?? 0);
+  const allInclusivePrice = Number(mealPrice?.allInclusivePrice ?? room?.allInclusivePrice ?? 0);
+
   const selectedMealPrice: number = mealPlan.allInclusive
-    ? Number(mealPrice?.allInclusivePrice) || 0
+    ? allInclusivePrice
     : mealPlan.breakfast && mealPlan.dinner
-      ? (Number(mealPrice?.breakfastPrice) || 0) + (Number(mealPrice?.dinnerPrice) || 0)
+      ? breakfastPrice + dinnerPrice
       : mealPlan.breakfast
-        ? Number(mealPrice?.breakfastPrice) || 0
+        ? breakfastPrice
         : mealPlan.dinner
-          ? Number(mealPrice?.dinnerPrice) || 0
+          ? dinnerPrice
           : 0;
 
   const totalAmount = (Number(price) || 0) * (Number(nights) || 0);
@@ -298,11 +350,55 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                   <div>
                     <h1 className="font-medium">Dates</h1>
 
-                    <p className="text-sm text-gray-600">
-                      {" "}
-                      {formatDate(checkInDate ?? "").commaDateFormat}
-                    </p>
+                    {isEditingDates ? (
+                      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                        <div>
+                          <label className="text-xs text-gray-500">Check-in</label>
+                          <input
+                            type="date"
+                            value={localCheckIn}
+                            onChange={(e) => setLocalCheckIn(e.target.value)}
+                            className="block rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-primary focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs text-gray-500">Check-out</label>
+                          <input
+                            type="date"
+                            value={localCheckOut}
+                            min={localCheckIn}
+                            onChange={(e) => setLocalCheckOut(e.target.value)}
+                            className="block rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-primary focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-600">
+                        {checkIn ? formatDate(checkIn).commaDateFormat : "Select Check-in"}
+                        {checkOut ? ` – ${formatDate(checkOut).commaDateFormat}` : ""}
+                        {nights ? ` (${nights} ${nights === 1 ? "night" : "nights"})` : ""}
+                      </p>
+                    )}
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isEditingDates) {
+                        if (localCheckIn && localCheckOut) {
+                          setBookingFilters({
+                            checkInDate: new Date(localCheckIn),
+                            checkOutDate: new Date(localCheckOut),
+                            guests: guestCount.value,
+                          });
+                        }
+                      }
+                      setIsEditingDates((prev) => !prev);
+                    }}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {isEditingDates ? "Done" : "Edit"}
+                  </button>
                 </div>
 
                 <div className="flex w-full items-center justify-between pt-3">
@@ -340,6 +436,9 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                 mealPlan={mealPlan}
                 setMealPlan={setMealPlan}
                 selectedMealPrice={selectedMealPrice}
+                breakfastPrice={breakfastPrice}
+                dinnerPrice={dinnerPrice}
+                allInclusivePrice={allInclusivePrice}
               />
 
               {/* border */}
@@ -414,15 +513,17 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                   <p className="text-xs">Port Harcourt, Nigeria</p>
                   <div className="flex items-center gap-1.5">
                     <div
-                      className={`flex items-center rounded-b-lg rounded-r-lg bg-blue-100 p-1.5 text-xs font-semibold leading-tight text-info ${performance.bg} ${performance.color}`}
+                      className={`flex items-center rounded-b-lg rounded-r-lg p-1.5 text-xs font-semibold leading-tight ${performance.bg} ${performance.color}`}
                     >
-                      {avgRating.toFixed(1)}
+                      {totalReviews > 0 ? avgRating.toFixed(1) : "0.0"}
                     </div>
                     <div className="flex flex-row gap-2 text-right">
-                      <span className={`text-xs font-semibold text-info ${performance.color}`}>
+                      <span className={`text-xs font-semibold ${performance.color}`}>
                         {performance.text}
                       </span>
-                      <span className="text-xs text-grey">{room?.rating.totalReviews}</span>
+                      <span className="text-xs text-grey">
+                        {totalReviews} {totalReviews === 1 ? "Review" : "Reviews"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -549,7 +650,7 @@ export function GuestInfo({
     <div className="mt-10">
       <h1 className="text-xl font-bold text-dark md:text-2xl">Guest Info</h1>
       <h2 className="text-base text-gray-600 md:text-base">
-        Guest names must match valid id of which will be used at check-in
+        Guest names must match the valid government ID presented at check-in
       </h2>
       <div className="flex w-full items-center justify-end pt-4">
         <button className="flex items-center gap-2 text-primary" onClick={addGuest}>
@@ -702,10 +803,16 @@ export function MealPlanSelector({
   mealPlan,
   setMealPlan,
   selectedMealPrice,
+  breakfastPrice = 0,
+  dinnerPrice = 0,
+  allInclusivePrice = 0,
 }: {
   mealPlan: MealPlan;
   selectedMealPrice: number | string | undefined;
   setMealPlan: React.Dispatch<React.SetStateAction<MealPlan>>;
+  breakfastPrice?: number;
+  dinnerPrice?: number;
+  allInclusivePrice?: number;
 }) {
   // If All Inclusive is selected, force breakfast/dinner off
   useEffect(() => {
@@ -739,36 +846,55 @@ export function MealPlanSelector({
       <h2 className="text-xl font-bold text-dark md:text-2xl">Meal Plan</h2>
 
       <div className="flex flex-col gap-3">
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 transition hover:border-primary hover:bg-primary/5">
-          <input
-            type="checkbox"
-            checked={mealPlan.breakfast}
-            onChange={() => handleToggle("breakfast")}
-            disabled={mealPlan.allInclusive}
-            className="h-6 w-6 rounded border-gray-300 text-primary accent-primary outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          />
-          <span className={mealPlan.allInclusive ? "text-gray-400" : "font-medium"}>Breakfast</span>
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 transition hover:border-primary hover:bg-primary/5">
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={mealPlan.breakfast}
+              onChange={() => handleToggle("breakfast")}
+              disabled={mealPlan.allInclusive}
+              className="h-6 w-6 rounded border-gray-300 text-primary accent-primary outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            />
+            <span className={mealPlan.allInclusive ? "text-gray-400" : "font-medium"}>
+              Breakfast
+            </span>
+          </div>
+          <span className="text-sm font-semibold text-primary">
+            {breakfastPrice > 0 ? `+₦${breakfastPrice.toLocaleString()} / day` : "Complimentary"}
+          </span>
         </label>
 
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 transition hover:border-primary hover:bg-primary/5">
-          <input
-            type="checkbox"
-            checked={mealPlan.dinner}
-            onChange={() => handleToggle("dinner")}
-            disabled={mealPlan.allInclusive}
-            className="h-6 w-6 rounded border-gray-300 text-primary accent-primary outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          />
-          <span className={mealPlan.allInclusive ? "text-gray-400" : "font-medium"}>Dinner</span>
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 transition hover:border-primary hover:bg-primary/5">
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={mealPlan.dinner}
+              onChange={() => handleToggle("dinner")}
+              disabled={mealPlan.allInclusive}
+              className="h-6 w-6 rounded border-gray-300 text-primary accent-primary outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            />
+            <span className={mealPlan.allInclusive ? "text-gray-400" : "font-medium"}>Dinner</span>
+          </div>
+          <span className="text-sm font-semibold text-primary">
+            {dinnerPrice > 0 ? `+₦${dinnerPrice.toLocaleString()} / day` : "Complimentary"}
+          </span>
         </label>
 
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 transition hover:border-primary hover:bg-primary/5">
-          <input
-            type="checkbox"
-            checked={mealPlan.allInclusive}
-            onChange={() => handleToggle("allInclusive")}
-            className="h-6 w-6 rounded border-gray-300 text-primary accent-primary outline-none"
-          />
-          <span className="font-medium">All Inclusive</span>
+        <label className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 transition hover:border-primary hover:bg-primary/5">
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={mealPlan.allInclusive}
+              onChange={() => handleToggle("allInclusive")}
+              className="h-6 w-6 rounded border-gray-300 text-primary accent-primary outline-none"
+            />
+            <span className="font-medium">All Inclusive</span>
+          </div>
+          <span className="text-sm font-semibold text-primary">
+            {allInclusivePrice > 0
+              ? `+₦${allInclusivePrice.toLocaleString()} / day`
+              : "Complimentary"}
+          </span>
         </label>
       </div>
 
@@ -781,7 +907,9 @@ export function MealPlanSelector({
         {mealPlan.allInclusive || mealPlan.breakfast || mealPlan.dinner ? (
           <div>
             <h1 className="font-medium">Price</h1>
-            <p className="text-sm text-gray-600"> ₦ {selectedMealPrice?.toLocaleString()}</p>
+            <p className="text-sm text-gray-600">
+              ₦ {selectedMealPrice?.toLocaleString()} / day
+            </p>
           </div>
         ) : null}
       </div>

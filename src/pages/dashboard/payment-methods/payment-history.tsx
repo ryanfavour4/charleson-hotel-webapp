@@ -120,17 +120,29 @@ const formatNaira = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 export default function PaymentHistory() {
   const [page, setPage] = useState<number>(1);
   const { data, isSuccess } = useGetMyPayments(page);
-  const [filteredData, setFilteredData] = useState(data?.data || []);
-  const [status, setStatus] = useState({ value: "" });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [currentPage, setCurrentPage] = useState(1);
-  console.log(setPage);
-  console.log(setStatus);
+
+  const payments = data?.data || [];
+
+  const totalSpent = payments
+    .filter((p) => p.status === "successful")
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const successfulCount = payments.filter((p) => p.status === "successful").length;
+  const refundedAmount = payments
+    .filter((p) => p.status === "refunded")
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const refundedCount = payments.filter((p) => p.status === "refunded").length;
+  const pendingAmount = payments
+    .filter((p) => p.status === "pending")
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const pendingCount = payments.filter((p) => p.status === "pending").length;
+
   const statCards = [
     {
       label: "Total Spent",
-      value: "₦325,450",
+      value: formatNaira(totalSpent),
       sub: "All time",
       color: "#10b981",
       bg: "bg-emerald-50",
@@ -153,8 +165,8 @@ export default function PaymentHistory() {
     },
     {
       label: "Successful Payments",
-      value: "18",
-      sub: "Completed bookings",
+      value: `${successfulCount}`,
+      sub: `${successfulCount} completed ${successfulCount === 1 ? "booking" : "bookings"}`,
       color: "#3b82f6",
       bg: "bg-blue-50",
       iconBg: "bg-blue-100",
@@ -176,8 +188,8 @@ export default function PaymentHistory() {
     },
     {
       label: "Refunded",
-      value: "₦45,000",
-      sub: "From 2 bookings",
+      value: formatNaira(refundedAmount),
+      sub: `From ${refundedCount} ${refundedCount === 1 ? "booking" : "bookings"}`,
       color: "#f97316",
       bg: "bg-orange-50",
       iconBg: "bg-orange-100",
@@ -199,8 +211,8 @@ export default function PaymentHistory() {
     },
     {
       label: "Pending",
-      value: "₦12,500",
-      sub: "1 transaction",
+      value: formatNaira(pendingAmount),
+      sub: `${pendingCount} ${pendingCount === 1 ? "transaction" : "transactions"}`,
       color: "#a855f7",
       bg: "bg-purple-50",
       iconBg: "bg-purple-100",
@@ -222,23 +234,18 @@ export default function PaymentHistory() {
     },
   ];
 
-  useEffect(() => {
-    console.log(data?.data);
-  }, [data]);
-
-  useEffect(() => {
-    if (status.value && data) {
-      const filteredStatusData =
-        data.data?.filter((payment) => payment.status === status.value) || [];
-      setFilteredData(filteredStatusData);
-    } else {
-      setFilteredData(data?.data || []);
-    }
-  }, [data, status]);
-
-  useEffect(() => {
-    if (isSuccess && data?.data) setFilteredData(data?.data);
-  }, [data?.data, isSuccess]);
+  const filteredData = payments.filter((txn) => {
+    const matchesSearch =
+      !search ||
+      txn._id?.toLowerCase().includes(search.toLowerCase()) ||
+      txn.reference?.toLowerCase().includes(search.toLowerCase()) ||
+      txn?.hotelId?.name?.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus =
+      statusFilter === "All Status" ||
+      (statusFilter === "Paid" && txn.status === "successful") ||
+      txn.status.toLowerCase() === statusFilter.toLowerCase();
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <div className="min-h-screen bg-gray-50/60">
@@ -247,25 +254,27 @@ export default function PaymentHistory() {
         <div className="flex flex-col gap-2 border-b-2 border-b-neutral-100">
           <h1 className="text-2xl font-bold text-dark/60"> Payment History</h1>
           <p className="text-grey">
-            Securely add or remove payment methods to make it easier when you book
+            View and track your booking transactions, receipts, and payment status
           </p>
         </div>
-        <button className="font-500 flex items-center gap-2 self-start whitespace-nowrap rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 sm:self-auto">
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-            />
-          </svg>
-          Download Statement
-        </button>
+        {filteredData.length > 0 && (
+          <button className="font-500 flex items-center gap-2 self-start whitespace-nowrap rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 sm:self-auto">
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              />
+            </svg>
+            Download Statement
+          </button>
+        )}
       </div>
 
       {/* Stat Cards */}
@@ -378,241 +387,250 @@ export default function PaymentHistory() {
           </div>
         </div>
 
-        {/* Desktop Table */}
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100">
-                {["Transaction", "Booking / Hotel", "Date", "Amount", "Status", "Action"].map(
-                  (h) => (
-                    <th
-                      key={h}
-                      className="font-600 px-5 py-3.5 text-left text-[11px] uppercase tracking-widest text-gray-400"
-                    >
-                      {h}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
+        {/* Content Section */}
+        {filteredData.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+              <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                />
+              </svg>
+            </div>
+            <h3 className="mt-4 text-base font-semibold text-gray-800">No payment records found</h3>
+            <p className="mt-1 text-sm text-gray-500">
+              Transactions and receipts for your reservations will appear here once bookings are placed.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-100">
+                    {["Transaction", "Booking / Hotel", "Date", "Amount", "Status", "Action"].map(
+                      (h) => (
+                        <th
+                          key={h}
+                          className="font-600 px-5 py-3.5 text-left text-[11px] uppercase tracking-widest text-gray-400"
+                        >
+                          {h}
+                        </th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {filteredData.map((txn) => {
+                    const sc = statusConfig[txn.status];
+                    return (
+                      <tr key={txn._id} className="group transition-colors hover:bg-gray-50/60">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <TransactionIcon status={txn.status} isRefund={txn.status === "refunded"} />
+                            <div>
+                              <p className="font-500 text-sm capitalize text-text">{txn.method}</p>
+                              <p className="mono text-xs text-gray-400">{txn.reference}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4">
+                          <p className="font-500 mono text-sm text-gray-700">{txn._id}</p>
+                          <p className="text-xs text-gray-400">{txn?.hotelId?.name}</p>
+                        </td>
+                        <td className="px-5 py-4">
+                          <p className="text-sm text-gray-700">
+                            {formatDate(txn.createdAt).commaDateFormat}
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            {new Date(txn.createdAt).toLocaleTimeString("en-US", {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        </td>
+                        <td className="px-5 py-4">
+                          <p
+                            className={`font-600 mono text-sm ${txn.status === "refunded" ? "text-orange-500" : "text-gray-900"}`}
+                          >
+                            {txn.status === "refunded" ? "- " : ""}
+                            {formatNaira(txn.amount)}
+                          </p>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span
+                            className={`font-600 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${sc?.bg} ${sc?.text}`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${sc?.dot}`} />
+                            {txn.status}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                            {txn.status !== "pending" && txn.status !== "failed" ? (
+                              <>
+                                <button className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100">
+                                  <svg
+                                    className="h-4 w-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth={2}
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                    />
+                                  </svg>
+                                </button>
+                                <button className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100">
+                                  <svg
+                                    className="h-4 w-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth={2}
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                    />
+                                  </svg>
+                                </button>
+                              </>
+                            ) : (
+                              <button className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100">
+                                <svg
+                                  className="h-4 w-4"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
+                                  />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="divide-y divide-gray-100 md:hidden">
               {filteredData.map((txn) => {
                 const sc = statusConfig[txn.status];
                 return (
-                  <tr key={txn._id} className="group transition-colors hover:bg-gray-50/60">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
+                  <div key={txn._id} className="p-4 transition-colors hover:bg-gray-50/60">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
                         <TransactionIcon status={txn.status} isRefund={txn.status === "refunded"} />
-                        <div>
-                          <p className="font-500 text-sm capitalize text-text">{txn.method}</p>
+                        <div className="min-w-0">
+                          <p className="font-500 truncate text-sm text-gray-800">{txn.method}</p>
                           <p className="mono text-xs text-gray-400">{txn.reference}</p>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                            <span className="mono font-500 text-xs text-gray-500">{txn._id}</span>
+                            <span className="text-gray-300">·</span>
+                            <span className="truncate text-xs text-gray-500">{txn?.hotelId?.name}</span>
+                          </div>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="font-500 mono text-sm text-gray-700">{txn._id}</p>
-                      <p className="text-xs text-gray-400">{txn?.hotelId?.name}</p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="text-sm text-gray-700">
-                        {formatDate(txn.createdAt).commaDateFormat}
-                      </p>
-                      <p className="text-xs text-gray-400">{new Date(txn.createdAt).getTime()}</p>
-                      <p className="text-xs text-gray-400">
-                        {new Date(txn.createdAt).toLocaleTimeString("en-US", {
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <p
-                        className={`font-600 mono text-sm ${txn.status === "refunded" ? "text-orange-500" : "text-gray-900"}`}
-                      >
-                        {txn.status === "refunded" ? "- " : ""}
-                        {formatNaira(txn.amount)}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`font-600 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${sc?.bg} ${sc?.text}`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${sc?.dot}`} />
-                        {txn.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
-                        {txn.status !== "pending" && txn.status !== "failed" ? (
-                          <>
-                            <button className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100">
-                              <svg
-                                className="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                                />
-                              </svg>
-                            </button>
-                            <button className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100">
-                              <svg
-                                className="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                />
-                              </svg>
-                            </button>
-                          </>
-                        ) : (
-                          <button className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100">
-                            <svg
-                              className="h-4 w-4"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
-                              />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile Cards */}
-        <div className="divide-y divide-gray-100 md:hidden">
-          {filteredData.map((txn) => {
-            const sc = statusConfig[txn.status];
-            return (
-              <div key={txn._id} className="p-4 transition-colors hover:bg-gray-50/60">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <TransactionIcon status={txn.status} isRefund={txn.status === "refunded"} />
-                    <div className="min-w-0">
-                      <p className="font-500 truncate text-sm text-gray-800">{txn.method}</p>
-                      <p className="mono text-xs text-gray-400">{txn.reference}</p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                        <span className="mono font-500 text-xs text-gray-500">{txn._id}</span>
-                        <span className="text-gray-300">·</span>
-                        <span className="truncate text-xs text-gray-500">{txn?.hotelId?.name}</span>
+                      <div className="flex-shrink-0 text-right">
+                        <p
+                          className={`font-600 mono text-sm ${txn.status === "refunded" ? "text-orange-500" : "text-gray-900"}`}
+                        >
+                          {txn.status === "refunded" ? "- " : ""}
+                          {formatNaira(txn.amount)}
+                        </p>
+                        <span
+                          className={`font-600 mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${sc?.bg} ${sc?.text}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${sc?.dot}`} />
+                          {txn.status}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex-shrink-0 text-right">
-                    <p
-                      className={`font-600 mono text-sm ${txn.status === "refunded" ? "text-orange-500" : "text-gray-900"}`}
-                    >
-                      {txn.status === "refunded" ? "- " : ""}
-                      {formatNaira(txn.amount)}
+                    <p className="ml-12 mt-2 text-xs text-gray-400">
+                      {formatDate(txn.createdAt).commaDateFormat} ·{" "}
+                      {new Date(txn.createdAt).toLocaleTimeString("en-US", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
                     </p>
-                    <span
-                      className={`font-600 mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${sc.bg} ${sc.text}`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
-                      {txn.status}
-                    </span>
                   </div>
-                </div>
-                <p className="ml-12 mt-2 text-xs text-gray-400">
-                  {formatDate(txn.createdAt).commaDateFormat} ·{" "}
-                  {new Date(txn.createdAt).toLocaleTimeString("en-US", {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                  {formatDate(txn.createdAt).commaDateFormat} ·{" "}
-                  {new Date(txn.createdAt).toLocaleTimeString("en-US", {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
 
-        {/* Pagination */}
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 px-4 py-4 sm:flex-row sm:px-5">
-          <p className="text-xs text-gray-400">Showing 1 to 5 of 24 transactions</p>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-all hover:border-gray-300 hover:bg-gray-50"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            {[1, 2, 3].map((p) => (
-              <button
-                key={p}
-                onClick={() => setCurrentPage(p)}
-                className={`font-500 flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-all ${
-                  currentPage === p
-                    ? "border border-amber-500 bg-amber-500 text-white shadow-sm"
-                    : "border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
-                }`}
-              >
-                {p}
-              </button>
-            ))}
-            <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-sm text-gray-500">
-              ...
-            </button>
-            <button
-              onClick={() => setCurrentPage(5)}
-              className={`font-500 flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-all ${
-                currentPage === 5
-                  ? "border border-amber-500 bg-amber-500 text-white"
-                  : "border border-gray-200 text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              5
-            </button>
-            <button
-              onClick={() => setCurrentPage(Math.min(5, currentPage + 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-all hover:border-gray-300 hover:bg-gray-50"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        </div>
+            {/* Pagination */}
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 px-4 py-4 sm:flex-row sm:px-5">
+              <p className="text-xs text-gray-400">
+                Showing 1 to {filteredData.length} of {data?.pagination?.totalDbRecord || filteredData.length} transactions
+              </p>
+              {data?.pagination && data.pagination.totalPages > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-all hover:border-gray-300 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    <svg
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  {Array.from({ length: data.pagination.totalPages }, (_, i) => i + 1).map((p) => (
+                    <button
+                      key={p}
+                      onClick={() => setPage(p)}
+                      className={`font-500 flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-all ${
+                        page === p
+                          ? "border border-amber-500 bg-amber-500 text-white shadow-sm"
+                          : "border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
+                    disabled={page === data.pagination.totalPages}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-all hover:border-gray-300 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    <svg
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
