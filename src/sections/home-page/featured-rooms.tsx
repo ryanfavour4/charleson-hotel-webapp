@@ -2,6 +2,7 @@ import { Icon } from "@iconify/react";
 import { Link } from "react-router";
 import { useGetAllRoomsTypes } from "@/api/hooks/useRoomTypes";
 import { IGetAllRoomsTypesResData } from "@/api/hooks/types";
+import { getRatingPerformance } from "@/utils/rating";
 
 export default function FeaturedRooms() {
   const { data, isLoading } = useGetAllRoomsTypes();
@@ -47,17 +48,7 @@ export default function FeaturedRooms() {
 export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) {
   const avgRating = !isNaN(Number(room.rating.average)) ? Number(room.rating.average) : 0;
   const totalReviews = Number(room.rating.totalReviews) || 0;
-
-  const performance =
-    totalReviews === 0
-      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
-      : avgRating >= 4
-        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
-        : avgRating >= 3
-          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-          : avgRating >= 2
-            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
-            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
+  const performance = getRatingPerformance(avgRating, totalReviews);
 
   return (
     <>

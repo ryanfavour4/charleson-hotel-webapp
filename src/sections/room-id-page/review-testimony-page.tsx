@@ -1,6 +1,7 @@
 import { IGetRoomTypeByIdResponse, Review } from "@/api/hooks/types";
 import { useGetAllReviews } from "@/api/hooks/useReviews";
 import { formatDate } from "@/utils/format-date";
+import { getRatingPerformance } from "@/utils/rating";
 import { useEffect } from "react";
 
 export default function ReviewAndTestimony({ data }: { data: IGetRoomTypeByIdResponse }) {
@@ -35,16 +36,7 @@ export default function ReviewAndTestimony({ data }: { data: IGetRoomTypeByIdRes
         ? calculatedAvg
         : 0;
 
-  const performance =
-    totalReviews === 0
-      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
-      : avgRating >= 4
-        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
-        : avgRating >= 3
-          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-          : avgRating >= 2
-            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
-            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
+  const performance = getRatingPerformance(avgRating, totalReviews);
 
   const calculateRatingSummary = () => {
     if (!reviews || reviews.reviews.length === 0) {

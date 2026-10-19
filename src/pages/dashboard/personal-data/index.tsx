@@ -123,7 +123,7 @@ const Profile = () => {
           <div className="flex flex-col gap-1">
             <h2 className="text-textcolor text-2xl font-bold">My Profile</h2>
             <p className="font-medium text-grey">
-              Real-time information and activities of your prototype.
+              Real-time information and activities of your account.
             </p>
           </div>
         </div>

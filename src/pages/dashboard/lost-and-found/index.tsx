@@ -5,29 +5,29 @@ const Index = () => {
   const lostAndFoundItems = [
     {
       id: "1",
-      title: "Wallet",
+      title: "Leather Men's Wallet",
       image: "/image/wallet.png",
-      description: "Found near the reception desk. Contains credit cards",
-      location: "Main Lobby",
-      date: "30/11/2025",
+      description: "Black bifold wallet found near the reception desk. Contains bank cards and driver's license.",
+      location: "Main Lobby Reception",
+      date: "14/10/2026",
       status: "Unclaimed",
     },
     {
       id: "2",
-      title: "i-phone 11",
+      title: "iPhone 11 (Black)",
       image: "/image/wallet.png",
-      description: "Found near the reception desk. Contains credit cards",
-      location: "Main Lobby",
-      date: "30/11/2025",
+      description: "Black iPhone 11 in a clear protective case with low battery, found on a table.",
+      location: "Charleson Lounge & Bar",
+      date: "16/10/2026",
       status: "Pending",
     },
     {
       id: "3",
-      title: "Brown Leather Bag",
+      title: "Brown Leather Travel Bag",
       image: "/image/wallet.png",
-      description: "Found near the reception desk.",
-      location: "Main Lobby",
-      date: "30/11/2025",
+      description: "Brown leather overnight duffel bag left unattended near the sun lounger cabanas.",
+      location: "Infinity Pool Area",
+      date: "17/10/2026",
       status: "Unclaimed",
     },
   ];
@@ -54,7 +54,7 @@ const Index = () => {
       <div className="flex flex-col items-start justify-normal gap-6 md:flex-row">
         {lostAndFoundItems.map((item) => (
           <div key={item.id} className="flex h-full flex-col rounded-lg border border-neutral-300 p-3 md:min-h-[480px]">
-            <img src={item.image} alt="Propert Picture" className="w-full rounded-md" />
+            <img src={item.image} alt={item.title} className="w-full rounded-md" />
             <div className="flex items-center justify-between py-3">
               <h1 className="text-xl font-bold">{item.title}</h1>
               <p

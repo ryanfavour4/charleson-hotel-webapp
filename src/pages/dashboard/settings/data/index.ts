@@ -1,8 +1,8 @@
 export const Currencies = [
+    { code: "NGN", symbol: "₦", name: "Nigerian Naira", country: "NG" },
     { code: "USD", symbol: "$", name: "US Dollar", country: "US" },
     { code: "EUR", symbol: "€", name: "Euro", country: "EU" },
     { code: "GBP", symbol: "£", name: "British Pound", country: "UK" },
-    { code: "NGN", symbol: "₦", name: "Nigerian Naira", country: "NG" },
     { code: "CAD", symbol: "$", name: "Canadian Dollar", country: "CA" },
     { code: "AUD", symbol: "$", name: "Australian Dollar", country: "AU" },
     { code: "JPY", symbol: "¥", name: "Japanese Yen", country: "JP" },

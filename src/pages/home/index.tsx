@@ -83,11 +83,11 @@ export default function Home() {
         <div className="relative z-10 flex flex-col items-center justify-center">
           {/* Hero Text */}
           <h1 className="mx-auto text-balance py-10 text-center text-3xl font-medium leading-tight text-light md:py-20 md:text-6xl">
-            Comfort & Design to relax in
+            Comfort & Design to Relax
             <br />
             <span className="text-primary">Charleson Luxury Hotel</span>
             <br />
-            Enjoy each day with us
+            <span className="text-xl font-normal text-gray-200 md:text-3xl">Enjoy each day with us</span>
           </h1>
 
           {/* Booking Form - FIXED */}

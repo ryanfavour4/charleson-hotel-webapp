@@ -43,8 +43,6 @@ export default function TestimonialSection() {
     swiperRef.current?.swiper.slidePrev();
   };
 
-  const active = testimonials[currentPage];
-
   return (
     <Swiper
       ref={swiperRef}
@@ -57,17 +55,17 @@ export default function TestimonialSection() {
       }}
       className="w-full"
     >
-      {testimonials.map(() => (
-        <SwiperSlide>
+      {testimonials.map((testimony) => (
+        <SwiperSlide key={testimony.id}>
           <section
-            key={active.id}
+            key={testimony.id}
             className="container flex flex-col items-center justify-between gap-10 px-4 py-12 text-center md:flex-row md:gap-5 md:px-5 md:text-left lg:px-10"
           >
             {/* pic section */}
             <div className="flex flex-1 justify-center">
               <img
-                src={active.image}
-                alt="Testimonial"
+                src={testimony.image}
+                alt={testimony.name}
                 className="w-full rounded-lg object-cover sm:max-w-[16rem] md:max-w-xs"
               />
             </div>
@@ -83,11 +81,11 @@ export default function TestimonialSection() {
               </div>
 
               <p className="max-w-md text-justify text-sm text-black sm:text-base md:max-w-none">
-                {active.text}
+                {testimony.text}
               </p>
 
               <div className="mt-8 flex w-full flex-col items-center justify-between gap-4 md:flex-row">
-                <h1 className="text-xl font-bold text-black md:text-2xl">{active.name}</h1>
+                <h1 className="text-xl font-bold text-black md:text-2xl">{testimony.name}</h1>
                 <img
                   src={QuotationMarkLeft}
                   alt="Quote Right"

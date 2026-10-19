@@ -54,7 +54,7 @@ export default function Footer() {
                 <Link to={"/services"}>Services</Link>
               </li>
               <li>
-                <Link to={"/dashboard/chat"}>Chat</Link>
+                <Link to={"/dashboard/support"}>Chat</Link>
               </li>
               <li>
                 <Link to={"/dashboard/personal-data"}>Profile</Link>
@@ -70,7 +70,7 @@ export default function Footer() {
                 <Link to={"/term-of-use"}>Term of Use</Link>
               </li>
               <li>
-                <Link to={"/contact"}>Help Center</Link>
+                <Link to={"/contact#faq"}>Help Center</Link>
               </li>
               <li>
                 <Link to={"/term-of-use/#ppyes"}>Privacy Policy</Link>
@@ -103,7 +103,7 @@ export default function Footer() {
 
       {/* footer bottom */}
       <div className="mt-10 border-t border-gray-800 pb-4 pt-4 text-center text-sm text-gray-400">
-        © {new Date().getFullYear()} Charleson’s Hotel. All rights reserved.
+        © {new Date().getFullYear()} Charleson Luxury Hotel. All rights reserved.
       </div>
     </section>
   );

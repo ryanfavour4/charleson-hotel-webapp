@@ -231,7 +231,86 @@ export default function ContactUs() {
         </div>
       </div>
 
+      {/* FAQ / Help Center Section */}
+      <section id="faq" className="scroll-mt-20 border-t border-gray-100 bg-gray-50/70 py-16">
+        <div className="container mx-auto max-w-4xl px-4">
+          <div className="mb-10 text-center">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+              Help Center
+            </span>
+            <h2 className="mt-3 text-2xl font-bold text-dark md:text-3xl">Frequently Asked Questions</h2>
+            <p className="mt-2 text-sm text-gray-600 md:text-base">
+              Find quick answers to common questions about reservations, check-ins, dining, and hotel policies.
+            </p>
+          </div>
+          <FaqAccordion />
+        </div>
+      </section>
+
       <Footer />
+    </div>
+  );
+}
+
+const FAQS = [
+  {
+    q: "What are the standard check-in and check-out times?",
+    a: "Check-in begins at 2:00 PM, and check-out is by 12:00 PM (noon). Early check-in or late check-out can be requested subject to room availability upon arrival or departure.",
+  },
+  {
+    q: "How far is Charleson Luxury Hotel from Port Harcourt International Airport?",
+    a: "The hotel is conveniently situated along Airport Road in Igwuruta-Ali, just a 7-minute drive from Port Harcourt International Airport. Complimentary airport shuttle service is available for registered guests upon request.",
+  },
+  {
+    q: "What payment methods are accepted?",
+    a: "We accept all major debit/credit cards (Visa, Mastercard, Verve) via our secure online Flutterwave gateway, direct Nigerian bank transfers, and point-of-sale (POS) terminal payments at the reception desk.",
+  },
+  {
+    q: "Can I modify or cancel my room reservation?",
+    a: "Yes. Flexible reservations can be modified or cancelled free of charge up to 24 hours prior to your scheduled check-in date. Cancellations made within 24 hours may be subject to a one-night room charge.",
+  },
+  {
+    q: "What amenities are included with my stay?",
+    a: "All room bookings include high-speed complimentary Wi-Fi, smart air conditioning, flat-screen satellite TV, access to the 24-hour fitness center, and entry to our rooftop infinity swimming pool. Complimentary breakfast is provided according to your booked room package.",
+  },
+  {
+    q: "Are the restaurant, lounge, and board room open to non-hotel guests?",
+    a: "Yes. Eunice Restaurant, Charleson Lounge & Bar, Serenity Spa, and our Executive Board Room are open to both resident guests and outside visitors. We recommend making advance reservations for dining and conference spaces.",
+  },
+];
+
+function FaqAccordion() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <div className="space-y-4">
+      {FAQS.map((faq, index) => {
+        const isOpen = openIndex === index;
+        return (
+          <div
+            key={index}
+            className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:border-gray-300"
+          >
+            <button
+              onClick={() => setOpenIndex(isOpen ? null : index)}
+              className="flex w-full items-center justify-between gap-4 p-5 text-left font-semibold text-dark transition hover:text-primary"
+            >
+              <span className="text-base md:text-lg">{faq.q}</span>
+              <Icon
+                icon="lucide:chevron-down"
+                className={`flex-shrink-0 text-xl transition-transform duration-300 ${
+                  isOpen ? "rotate-180 text-primary" : "text-gray-400"
+                }`}
+              />
+            </button>
+            {isOpen && (
+              <div className="border-t border-gray-100 px-5 pb-5 pt-3 text-sm leading-relaxed text-gray-600 md:text-base">
+                {faq.a}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

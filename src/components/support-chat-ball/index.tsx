@@ -1,56 +1,64 @@
 import { useAuthStore } from "@/store/auth";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLongPress } from "use-long-press";
 import Logo from "@/components/logo/index";
 import { Icon } from "@iconify/react";
 
 export default function SupportChatBall({ disabledPages }: { disabledPages?: string[] }) {
   const { auth } = useAuthStore();
-  const [showGreeting, setShowGreeting] = useState(true);
-  const [position, setPosition] = useState<"right-10" | "left-10">("right-10");
+  const [showGreeting, setShowGreeting] = useState(false);
+  const [position, setPosition] = useState<"right-6" | "left-6">("right-6");
+
+  useEffect(() => {
+    // Show polite brief greeting and auto-dismiss so it does not block controls
+    const showTimer = setTimeout(() => setShowGreeting(true), 1500);
+    const dismissTimer = setTimeout(() => setShowGreeting(false), 7000);
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(dismissTimer);
+    };
+  }, []);
 
   const handlers = useLongPress(() => {
-    setPosition(position === "left-10" ? "right-10" : "left-10");
+    setPosition(position === "left-6" ? "right-6" : "left-6");
   });
 
   return (
     <>
       <button
-        className={`fixed bottom-10 z-20 rounded-full bg-primary hover:animate-shake md:bottom-10 ${position} ${disabledPages?.includes(window.location.pathname) ? "hidden" : "block"}`}
-        title="Press and Hold to Change Position"
+        className={`fixed bottom-6 z-20 rounded-full bg-primary hover:animate-shake md:bottom-6 ${position} ${disabledPages?.includes(window.location.pathname) ? "hidden" : "block"}`}
+        title="Chat with Concierge (Hold to toggle left/right)"
         {...handlers()}
-        onDoubleClick={() => setPosition(position === "left-10" ? "right-10" : "left-10")}
+        onDoubleClick={() => setPosition(position === "left-6" ? "right-6" : "left-6")}
         onClick={() => window.Tawk_API?.maximize()}
       >
-        {/* <div className="relative flex size-14 items-center justify-center rounded-full bg-light [box-shadow:inset_-5px_-5px_10px_rgb(var(--grey))]"> */}
-        <div className="relative flex size-14 items-center justify-center rounded-full bg-light [box-shadow:inset_4px_4px_-6px_rgb(var(--grey))]">
+        <div className="relative flex size-13 items-center justify-center rounded-full bg-light shadow-lg">
           {/* Greeting bubble */}
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowGreeting(!showGreeting);
-            }}
-            className={`absolute -top-14 z-10 rounded-full border border-error bg-light px-1 py-1 text-sm font-bold text-error md:-top-14 ${
-              position === "left-10" ? "-left-4" : "-right-4"
-            } ${showGreeting ? "block" : "hidden"}`}
-          >
-            <Icon icon={"material-symbols-light:close-rounded"} />
-          </div>
-          <div
-            className={`absolute -top-9 min-w-28 text-nowrap border bg-light px-3 py-2 text-xs font-semibold text-primary shadow md:-top-10 ${
-              position === "left-10"
-                ? "left-0 rounded-br-2xl rounded-tl-2xl"
-                : "right-0 rounded-bl-2xl rounded-tr-2xl"
-            } ${showGreeting ? "block" : "hidden"}`}
-          >
-            👋 hello {auth ? auth?.user?.fullName?.split(" ")[0] : "there"}
-          </div>
+          {showGreeting && (
+            <div
+              className={`absolute -top-11 z-30 flex items-center gap-2 text-nowrap rounded-2xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-md ${
+                position === "left-6" ? "left-0" : "right-0"
+              }`}
+            >
+              <span>👋 Hello {auth ? auth?.user?.fullName?.split(" ")[0] : "there"}! Need help?</span>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowGreeting(false);
+                }}
+                className="text-gray-400 hover:text-error"
+                aria-label="Dismiss"
+              >
+                <Icon icon={"material-symbols-light:close-rounded"} className="text-base" />
+              </button>
+            </div>
+          )}
 
           {/* Centered Logo */}
-          <Logo variant="default" className="h-7 w-7" />
+          <Logo variant="default" className="h-6 w-6" />
 
           {/* Ping Circle */}
-          <div className="absolute inset-0 scale-50 animate-ping rounded-full bg-primary" />
+          <div className="absolute inset-0 scale-50 animate-ping rounded-full bg-primary/40 pointer-events-none" />
         </div>
       </button>
 

@@ -16,6 +16,7 @@ import { useGetAllReviews } from "@/api/hooks/useReviews";
 import toast from "react-hot-toast";
 import { calculateNights } from "@/utils/calculate-night-stay";
 import { CreateBookingPayload } from "@/api/services/types";
+import { getRatingPerformance } from "@/utils/rating";
 
 export interface StepOneProps {
   changeActiveStep: (stepValue: number) => void;
@@ -67,16 +68,7 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
         ? calculatedAvg
         : 0;
 
-  const performance =
-    totalReviews === 0
-      ? { text: "No reviews", color: "text-gray-500", bg: "bg-gray-100" }
-      : avgRating >= 4
-        ? { text: "Excellent", color: "text-sky-500", bg: "bg-sky-100" }
-        : avgRating >= 3
-          ? { text: "Good", color: "text-green-500", bg: "bg-green-100" }
-          : avgRating >= 2
-            ? { text: "Average", color: "text-amber-500", bg: "bg-amber-100" }
-            : { text: "Poor", color: "text-red-500", bg: "bg-red-100" };
+  const performance = getRatingPerformance(avgRating, totalReviews);
 
   // =============================
   // 📌 GET DATA FROM URL

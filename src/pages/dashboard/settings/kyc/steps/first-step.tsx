@@ -19,8 +19,8 @@ const FirstStep = ({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold text-gray-600">Identity Verification</h1>
-        <p className="text-grey">Complete your KYC verification to unlock alal features</p>
+        <h2 className="text-xl font-bold text-gray-700">Step 1: Personal Details</h2>
+        <p className="text-sm text-grey">Provide your full legal name and clear passport selfie photo</p>
       </div>
 
       <div className="flex flex-col gap-1 pt-4">
@@ -32,7 +32,7 @@ const FirstStep = ({
           name="fullName"
           state={fullName ?? { value: "" }}
           setState={setFullName ?? (() => {})}
-          placeholder="Enter you full name"
+          placeholder="Enter your full legal name"
           className="bg-white placeholder:text-gray-400"
         />
       </div>
@@ -52,9 +52,9 @@ const FirstStep = ({
 
       <section className="pt-4">
         <div className="flex flex-col gap-1">
-          <p className="text-base font-semibold text-dark/60">Selfie/Passport Photo</p>
+          <p className="text-base font-semibold text-dark/60">Selfie / Photo ID</p>
           <p className="text-sm text-text/50">
-            Upload a clear photo of your face. Ensure good lightening and no obstructions.
+            Upload a clear photo of your face. Ensure good lighting and no obstructions.
           </p>
         </div>
         <label htmlFor="photo-upload">

@@ -9,6 +9,8 @@ type props = {
 
 const ReportLostItem = ({ reportModal, onCancel }: props) => {
   const [itemName, setItemName] = useState({ value: "" });
+  const [description, setDescription] = useState({ value: "" });
+  const [location, setLocation] = useState({ value: "" });
   const [images, setImages] = useState<File[]>([]);
 
   return (
@@ -20,18 +22,31 @@ const ReportLostItem = ({ reportModal, onCancel }: props) => {
       {/* Modal Content */}
       <div className="mt-10 max-h-[90vh] w-[90%] max-w-lg overflow-y-auto rounded-md bg-white px-6 py-8 shadow-2xl">
         <div className="flex flex-col gap-1 pb-3">
-          <h2 className="text-lg font-bold">Report a Lost Item</h2>
+          <h2 className="text-lg font-bold">Report a Lost or Found Item</h2>
           <p className="text-xs text-neutral-400">
-            Add details about the item you found so the owner can identify and claim it.
+            Provide details of the item lost or found on hotel premises so our front desk team can assist.
           </p>
         </div>
 
-        <form className="pb-6">
+        <form
+          className="pb-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onCancel();
+          }}
+        >
           <div className="flex flex-col gap-1 pt-5">
             <label htmlFor="itemName" className="text-sm">
               Item Name*
             </label>
-            <Input type="text" state={itemName} setState={setItemName} name="itemName" required />
+            <Input
+              type="text"
+              state={itemName}
+              setState={setItemName}
+              name="itemName"
+              placeholder="e.g. Leather Wallet, iPhone 11"
+              required
+            />
           </div>
 
           <div className="flex flex-col gap-1 pt-5">
@@ -40,18 +55,26 @@ const ReportLostItem = ({ reportModal, onCancel }: props) => {
             </label>
             <Input
               type="text-area"
-              state={itemName}
-              setState={setItemName}
-              name="itemName"
+              state={description}
+              setState={setDescription}
+              name="description"
+              placeholder="Color, brand, identifying marks, contents..."
               required
             />
           </div>
 
           <div className="flex flex-col gap-1 pt-5">
             <label htmlFor="location" className="text-sm">
-              Location Found*
+              Location Found / Last Seen*
             </label>
-            <Input type="text" state={itemName} setState={setItemName} name="itemName" required />
+            <Input
+              type="text"
+              state={location}
+              setState={setLocation}
+              name="location"
+              placeholder="e.g. Reception, Poolside, Lounge"
+              required
+            />
           </div>
 
           <div className="flex flex-col gap-1 pt-5">

@@ -11,7 +11,7 @@ const events: HotelEvent[] = [
   {
     id: "royal-garden-wedding",
     slug: "royal-garden-wedding",
-    title: "An Evening of Vows by the Infinity Pool",
+    title: "Royal Garden Wedding by the Infinity Pool",
     category: "Wedding",
     description:
       "A timeless garden wedding set against the infinity pool and tropical lawns of Charleson Luxury Hotel.",
@@ -20,9 +20,9 @@ const events: HotelEvent[] = [
       "The celebration unfolded across three curated acts — a champagne reception in the lounge, a five-course plated dinner from our executive chef, and a night of music beneath the stars. Every detail, from the marble place cards to the custom calligraphy, was composed with the same quiet devotion we bring to every private celebration.",
       "It is this marriage of intimacy and grandeur that defines an event at Charleson. Whether the guest list numbers thirty or three hundred, the standard never changes: unhurried, sumptuous, and entirely yours.",
     ],
-    heroImage: "/image/deluxe-rooms.jpg",
+    heroImage: "/image/hotel-swimming-areas.jpg",
     images: [
-      "/image/deluxe-rooms.jpg",
+      "/image/hotel-swimming-areas.jpg",
       "/image/poolpic.png",
       "/image/hotel-swimming-areas.jpg",
       "/image/loungeImg.png",

@@ -239,10 +239,10 @@ export default function TermsOfUse() {
                     }}
                   >
                     We operate <strong className="block-component" />
-                    the website
+                    the website{" "}
                     <span style={{ color: "rgb(0, 58, 250)" }}>
                       <strong className="question noTranslate">charlsonluxuryhotels.com</strong>
-                    </span>
+                    </span>{" "}
                     (the <strong className="block-component" />"<strong>Site</strong>"
                     <strong className="statement-end-if-in-editor"></strong>)
                     <strong className="block-component" />,
@@ -638,48 +638,19 @@ export default function TermsOfUse() {
                   <a data-custom-class="link" href="#mobile">
                     <span style={{ color: "rgb(0, 58, 250)", fontSize: 15 }}>
                       <span data-custom-class="body_text">
-                        <strong className="block-component" />
-                        11. MOBILE APPLICATION
-                        <strong className="block-component" />
-                        LICENSE
-                        <strong className="statement-end-if-in-editor" />
-                        <strong className="statement-end-if-in-editor" />
+                        11. MOBILE APPLICATION LICENSE
                       </span>
                     </span>
                   </a>
-                  <a data-custom-class="link" href="#socialmedia" />
                 </div>
                 <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
                   <a data-custom-class="link" href="#socialmedia">
                     <span style={{ color: "rgb(0, 58, 250)", fontSize: 15 }}>
                       <span data-custom-class="body_text">
-                        <strong className="block-component" />
                         12. SOCIAL MEDIA
-                        <strong className="statement-end-if-in-editor" />
                       </span>
                     </span>
                   </a>
-                  <a data-custom-class="link" href="#thirdparty" />
-                </div>
-                <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
-                  <a data-custom-class="link" href="#thirdparty">
-                    <span style={{ color: "rgb(0, 58, 250)", fontSize: 15 }}>
-                      <span data-custom-class="body_text">
-                        <strong className="block-component" />
-                      </span>
-                    </span>
-                  </a>
-                  <a data-custom-class="link" href="#advertisers" />
-                </div>
-                <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
-                  <a data-custom-class="link" href="#advertisers">
-                    <span style={{ color: "rgb(0, 58, 250)", fontSize: 15 }}>
-                      <span data-custom-class="body_text">
-                        <strong className="block-component" />
-                      </span>
-                    </span>
-                  </a>
-                  <a data-custom-class="link" href="#sitemanage" />
                 </div>
                 <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
                   <a data-custom-class="link" href="#sitemanage">
@@ -687,29 +658,15 @@ export default function TermsOfUse() {
                       <span data-custom-class="body_text">13. SERVICES MANAGEMENT</span>
                     </span>
                   </a>
-                  <a data-custom-class="link" href="#ppyes" />
                 </div>
                 <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
                   <a data-custom-class="link" href="#ppyes">
                     <span style={{ color: "rgb(0, 58, 250)", fontSize: 15 }}>
                       <span data-custom-class="body_text">
-                        <strong className="block-component" />
                         14. PRIVACY POLICY
-                        <strong className="statement-end-if-in-editor" />
                       </span>
                     </span>
                   </a>
-                  <a data-custom-class="link" href="#ppno" />
-                </div>
-                <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
-                  <a data-custom-class="link" href="#ppno">
-                    <span style={{ color: "rgb(0, 58, 250)", fontSize: 15 }}>
-                      <span data-custom-class="body_text">
-                        <strong className="block-component" />
-                      </span>
-                    </span>
-                  </a>
-                  <a data-custom-class="link" href="#dmca" />
                 </div>
                 <div className="MsoNormal" style={{ lineHeight: "1.5" }}>
                   <a data-custom-class="link" href="#dmca">
@@ -4854,25 +4811,64 @@ export default function TermsOfUse() {
                       color: "rgb(89, 89, 89)",
                     }}
                   >
-                    We care about data privacy and security. Please review our Privacy Policy:
-                    <strong>
-                      &nbsp;
-                      <span style={{ color: "rgb(0, 58, 250)" }}>
-                        <strong
-                          className="block-container question question-in-editor"
-                          data-id="d10c7fd7-0685-12ac-c717-cbc45ff916d1"
-                          data-type="question noTranslate"
-                        >
-                          charlsonluxuryhotels.com/term-of-use#ppyes
-                        </strong>
-                      </span>
-                    </strong>
-                    . By using the Services, you agree to be bound by our Privacy Policy, which is
-                    incorporated into these Legal Terms. Please be advised the Services are hosted
-                    in
-                    <strong className="block-component" />
-                    <strong className="question noTranslate"> Nigeria</strong>
-                    <strong className="statement-end-if-in-editor" />
+                    We take data privacy and cybersecurity very seriously. This Privacy Policy explains how Charleson Luxury Hotel ("we", "us", or "our") collects, protects, uses, and discloses information gathered when you visit our website, mobile application, or book our hotel accommodations and services.
+                  </span>
+                </div>
+                <div
+                  className="MsoNormal"
+                  data-custom-class="body_text"
+                  style={{ lineHeight: "1.6", textAlign: "left", marginTop: "12px" }}
+                >
+                  <span style={{ fontSize: "11pt", color: "rgb(89, 89, 89)" }}>
+                    <strong>14.1 Information We Collect:</strong> We collect personal identification details necessary to complete reservations and verify guest identity in compliance with Nigerian hospitality regulations. This includes:
+                    <ul style={{ listStyleType: "disc", marginLeft: "28px", marginTop: "8px", marginBottom: "8px" }}>
+                      <li>Full name, legal government ID details, date of birth, and nationality.</li>
+                      <li>Contact details: email address, telephone numbers, and physical residential address.</li>
+                      <li>Payment and transaction history: records of reservation deposits, room service orders, and gateway references (PCI-DSS tokenized).</li>
+                      <li>Stay preferences, special hospitality requests, and dining dietary requirements.</li>
+                    </ul>
+                  </span>
+                </div>
+                <div
+                  className="MsoNormal"
+                  data-custom-class="body_text"
+                  style={{ lineHeight: "1.6", textAlign: "left", marginTop: "12px" }}
+                >
+                  <span style={{ fontSize: "11pt", color: "rgb(89, 89, 89)" }}>
+                    <strong>14.2 Purpose & Legal Basis for Processing:</strong> We process your personal data under the Nigeria Data Protection Act (NDPA) and applicable global regulations solely for:
+                    <ul style={{ listStyleType: "disc", marginLeft: "28px", marginTop: "8px", marginBottom: "8px" }}>
+                      <li>Executing and managing room reservations, concierge requests, and guest check-ins.</li>
+                      <li>Processing payments and issuing tax-compliant hotel receipts and invoices.</li>
+                      <li>Ensuring the physical safety and security of guests via on-premises CCTV and access controls.</li>
+                      <li>Fulfilling mandatory statutory reporting requirements with authorized Nigerian law enforcement and tourism authorities.</li>
+                    </ul>
+                  </span>
+                </div>
+                <div
+                  className="MsoNormal"
+                  data-custom-class="body_text"
+                  style={{ lineHeight: "1.6", textAlign: "left", marginTop: "12px" }}
+                >
+                  <span style={{ fontSize: "11pt", color: "rgb(89, 89, 89)" }}>
+                    <strong>14.3 Payment Security:</strong> We do not store raw credit card numbers or CVV codes on hotel web servers. All card payment transactions are processed through certified PCI-DSS Level 1 compliant payment gateways (such as Flutterwave).
+                  </span>
+                </div>
+                <div
+                  className="MsoNormal"
+                  data-custom-class="body_text"
+                  style={{ lineHeight: "1.6", textAlign: "left", marginTop: "12px" }}
+                >
+                  <span style={{ fontSize: "11pt", color: "rgb(89, 89, 89)" }}>
+                    <strong>14.4 Guest Rights & Data Protection Inquiries:</strong> Under data protection legislation, you hold the right to request access to, rectification of, or erasure of your personal data held in our guest registry. For privacy queries or data requests, contact our Data Protection Officer at: <strong>privacy@charlsonluxuryhotels.com</strong> or call <strong>+234-909-999-9957</strong>.
+                  </span>
+                </div>
+                <div
+                  className="MsoNormal"
+                  data-custom-class="body_text"
+                  style={{ lineHeight: "1.6", textAlign: "left", marginTop: "12px" }}
+                >
+                  <span style={{ fontSize: "11pt", color: "rgb(89, 89, 89)" }}>
+                    By using the Services, you agree to the collection and handling of your data in accordance with this Privacy Policy. Please be advised that hotel operations and core servers are hosted in <strong>Nigeria</strong>.
                     <strong className="block-component" />. If you access the Services from any
                     other region of the world with laws or other requirements governing personal
                     data collection, use, or disclosure that differ from applicable laws in

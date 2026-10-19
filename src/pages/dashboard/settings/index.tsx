@@ -140,13 +140,13 @@ const SettingsPage = () => {
           <button
             className="btn w-auto rounded-xl border-[1px] border-black/50 p-2 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-300"
             onClick={() => setPasswordOpen(true)}
-            disabled={auth?.user?.googleId !== null}
+            disabled={Boolean(auth?.user?.googleId)}
           >
             Set Password
           </button>
-          {auth?.user?.googleId && (
+          {Boolean(auth?.user?.googleId) && (
             <p className="text-sm text-yellow-500">
-              Your account is linked to a third-party authenticator!
+              Your account is linked to Google sign-in. Password updates are managed through your Google account.
             </p>
           )}
         </div>

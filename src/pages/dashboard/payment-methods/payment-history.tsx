@@ -1,7 +1,7 @@
 import { PaymentStatusEnums } from "@/api/hooks/types";
 import { useGetMyPayments } from "@/api/hooks/usePayment";
 import { formatDate } from "@/utils/format-date";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const statusConfig: Record<PaymentStatusEnums, { bg: string; text: string; dot: string }> = {
   successful: {
@@ -119,10 +119,9 @@ const formatNaira = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 
 export default function PaymentHistory() {
   const [page, setPage] = useState<number>(1);
-  const { data, isSuccess } = useGetMyPayments(page);
+  const { data } = useGetMyPayments(page);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
-  const [currentPage, setCurrentPage] = useState(1);
 
   const payments = data?.data || [];
 

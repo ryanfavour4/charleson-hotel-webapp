@@ -91,6 +91,7 @@ export default function Router() {
 
           <Route path="lists" element={lazyLoad(WishLists)} />
           <Route path="support" element={lazyLoad(Support)} />
+          <Route path="chat" element={<Navigate to="/dashboard/support" replace />} />
           <Route path="lost-and-found" element={lazyLoad(LostAndFound)} />
           <Route path="reviews" element={lazyLoad(Reviews)} />
         </Route>

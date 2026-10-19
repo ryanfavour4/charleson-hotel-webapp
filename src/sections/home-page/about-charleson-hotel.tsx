@@ -9,7 +9,7 @@ const List = [
   {
     icon: <Icon icon="ion:card" />,
     title: "Secure Your Stay Instantly",
-    desc: "Confirm your booking with an easy upfront payment quick,safe and guaranteed.",
+    desc: "Confirm your booking with an easy upfront payment — quick, safe, and guaranteed.",
   },
   {
     icon: <Icon icon="mdi:gift" />,

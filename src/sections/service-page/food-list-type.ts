@@ -20,7 +20,7 @@ export const foodList = [
         img: Spagetti,
     },
     { id: 3, name: "Grilled Salmon", price: 15.00, img: Salad },
-    { id: 4, name: "indomie", price: 15.00, img: Indomie },
-    { id: 5, name: "Burgar", price: 15.00, img: Burgar },
+    { id: 4, name: "Special Indomie & Eggs", price: 15.00, img: Indomie },
+    { id: 5, name: "Gourmet Beef Burger", price: 15.00, img: Burgar },
     { id: 6, name: "Cheese Pizza", price: 15.00, img: Pizza },
 ];

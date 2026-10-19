@@ -28,18 +28,18 @@ const About = () => {
       <h1 className="pt-10 text-center text-2xl font-bold text-dark md:text-3xl">Who we are?</h1>
       <div className="container flex flex-col gap-5 p-10 text-base leading-9 md:px-20 md:pb-20 md:pt-10">
         <p>
-          A premium hospitality service in Rivers state, Nigeria. Our service is world class with
-          top-priority on the security of all our esteemed guests to deliver a sense of therapy.
-          Charleson Luxury Hotel in Portharcourt is a 32 room top-rated resort styled hotel.
-          Experience a sense of therapy Featuring complimentary WiFi, Eunice restaurant , Mmadukaego
-          bar, an infinity pool with bar, suites with roof gardens, fitness center , boardroom &
-          event center. Charleson luxury offers premium accommodation in Port-harcourt with
-          complimentary breakfast and airport shuttle. Free private parking is available on site
-          Ideal choice for leisure, vacation, relaxation, conferences and retreats.
+          A premium hospitality destination in Rivers State, Nigeria. Our world-class hospitality places
+          top priority on the comfort, wellness, and security of all our esteemed guests.
+          Charleson Luxury Hotel in Port Harcourt is a 32-room top-rated boutique resort hotel.
+          Featuring complimentary high-speed Wi-Fi, Eunice Restaurant, Mmadukaego
+          Bar, a rooftop infinity pool with poolside bar, suites with private rooftop gardens, a modern fitness center, executive boardroom, and an
+          event center. Charleson Luxury Hotel offers premium accommodations in Port Harcourt with
+          complimentary breakfast and airport shuttle service. Free private parking is available on site.
+          The ideal choice for leisure, vacations, relaxation, corporate conferences, and executive retreats.
         </p>
         <p>
-          Hotel has a 24h three-tiered security on site. Rooms have 24h power supply, air
-          conditioning, smart lightning & flatscreen TV with satellite channels. Each sleek room
+          The hotel provides 24-hour three-tiered on-site security and uninterrupted 24-hour power supply. Rooms feature whisper-quiet air
+          conditioning, smart lighting, and flat-screen TVs with satellite channels. Each sleek room
           comes with a private marble walk-in shower or bathroom.{" "}
         </p>
         <p>
