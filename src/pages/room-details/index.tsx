@@ -120,11 +120,7 @@ export default function RoomsId() {
     <>
       <SEO
         {...seo.auth}
-        title={
-          room?.name
-            ? `${room.name || slug} - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel`
-            : "Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel"
-        }
+        title={`${room?.name || slug} - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel`}
         description={
           room?.description
             ? `${room.description} Book comfortable and elegant rooms at Charleson Luxury Hotel with premium hospitality in Port Harcourt.`
