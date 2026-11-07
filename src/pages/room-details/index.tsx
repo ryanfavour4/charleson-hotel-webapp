@@ -122,7 +122,7 @@ export default function RoomsId() {
         {...seo.auth}
         title={
           room?.name
-            ? `${room.name} - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel`
+            ? `${room.name || slug} - Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel`
             : "Luxury Hotel Rooms in Port Harcourt | Charleson Luxury Hotel"
         }
         description={
@@ -232,7 +232,7 @@ export default function RoomsId() {
                 </div>
 
                 {isLoading ? (
-                  <div className="space-y-2 animate-pulse">
+                  <div className="animate-pulse space-y-2">
                     <div className="h-4 w-full rounded bg-gray-200" />
                     <div className="h-4 w-5/6 rounded bg-gray-200" />
                     <div className="h-4 w-3/4 rounded bg-gray-200" />
