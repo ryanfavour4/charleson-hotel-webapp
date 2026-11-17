@@ -19,6 +19,7 @@ import { useBookingStore } from "@/store/booking";
 import toast from "react-hot-toast";
 
 import { formatDateOnly } from "@/utils/format-date";
+import { calculateNights } from "@/utils/calculate-night-stay";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -27,11 +28,6 @@ export default function Home() {
   const [checkInDate, setCheckInDate] = useState<Date | null>(null);
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null);
   const [guests, setGuests] = useState("0");
-  const calculateNights = (checkIn: Date, checkOut: Date) => {
-    const ONE_DAY = 1000 * 60 * 60 * 24;
-    const diff = checkOut.getTime() - checkIn.getTime();
-    return Math.ceil(diff / ONE_DAY - 1);
-  };
 
   const nights = checkInDate && checkOutDate ? calculateNights(checkInDate, checkOutDate) : null;
 
@@ -130,12 +126,16 @@ export default function Home() {
                   <CustomCalendar
                     minDate={new Date()}
                     startValue={checkInDate}
+                    endValue={checkOutDate}
                     onChange={(e) => {
-                      setCheckInDate(e[0]);
-                      setCheckOutDate(e[1]);
-                      // close check-in calendar
-                      setIsCheckInOpen(false);
-                      // open check-out calendar automatically
+                      if (e.length === 2) {
+                        setCheckInDate(e[0]);
+                        setCheckOutDate(e[1]);
+                        setIsCheckInOpen(false);
+                      } else if (e.length === 0) {
+                        setCheckInDate(null);
+                        setCheckOutDate(null);
+                      }
                     }}
                   />
                 </div>

@@ -37,6 +37,12 @@ function App() {
               <Router />
               <Root />
             </BrowserRouter>
+            <Toaster
+              position="top-right"
+              reverseOrder={false}
+              containerStyle={{ zIndex: 999999 }}
+              toastOptions={{ duration: 4000 }}
+            />
           </FoodListContextProvider>
         </QueryClientProvider>
       </ThemeProvider>
@@ -74,7 +80,6 @@ function Root() {
   return (
     <>
       <SupportChatBall disabledPages={disabledPages} />
-      <Toaster />
     </>
   );
 }

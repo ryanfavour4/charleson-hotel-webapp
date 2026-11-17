@@ -22,7 +22,7 @@ type TPostSubmitIssuesServicePayload = {
 export const postSubmitContactFormService = async (
   payload: TPostSubmitContactFormServicePayload,
 ) => {
-  const response = await axiosInstance.post("/support/contact", payload);
+  const response = await axiosInstance.post("/support/create", payload);
   return response.data;
 };
 

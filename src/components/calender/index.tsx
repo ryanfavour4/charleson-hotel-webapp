@@ -8,8 +8,8 @@ import { LooseValue } from "react-calendar/dist/shared/types.js";
 interface CustomCalendarProps {
   onChange: (e: Date[]) => void;
   minDate?: Date;
-  startValue?: Date | null;
-  endValue?: Date | null;
+  startValue?: Date | string | null;
+  endValue?: Date | string | null;
   selectRange?: boolean;
 }
 
@@ -17,7 +17,22 @@ interface CustomCalendarProps {
 const getNextDay = (date: Date): Date => {
   const next = new Date(date);
   next.setDate(next.getDate() + 1);
+  next.setHours(0, 0, 0, 0);
   return next;
+};
+
+const toMidnightDate = (val: Date | string | null | undefined): Date | null => {
+  if (!val) return null;
+  if (typeof val === "string") {
+    const ymd = val.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymd) {
+      return new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+    }
+  }
+  const d = val instanceof Date ? new Date(val.getTime()) : new Date(val);
+  if (isNaN(d.getTime())) return null;
+  d.setHours(0, 0, 0, 0);
+  return d;
 };
 
 export default function CustomCalendar({
@@ -27,38 +42,49 @@ export default function CustomCalendar({
   endValue,
   selectRange = true,
 }: CustomCalendarProps) {
-  const baseMinDate = minDate || new Date();
+  // Normalize today's date to midnight so today is always selectable
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const baseMinDate = minDate ? toMidnightDate(minDate) || today : today;
+
+  const initialStart = toMidnightDate(startValue);
+  const initialEnd = toMidnightDate(endValue);
 
   // Default to today and tomorrow so check-in/out are never identical
-  const [value, setValue] = useState<LooseValue>([new Date(), getNextDay(new Date())]);
+  const [value, setValue] = useState<LooseValue>(() => {
+    if (initialStart && initialEnd) return [initialStart, initialEnd];
+    if (initialStart) return [initialStart, getNextDay(initialStart)];
+    return [today, getNextDay(today)];
+  });
 
   useEffect(() => {
-    if (startValue && endValue) {
-      setValue([startValue, endValue]);
+    const start = toMidnightDate(startValue);
+    const end = toMidnightDate(endValue);
+    if (start && end) {
+      setValue([start, end]);
+    } else if (start) {
+      setValue([start, getNextDay(start)]);
     }
   }, [endValue, startValue]);
-
-  // Dynamic minDate: if check-in (startValue) exists, minimum allowed check-out is startValue + 1 day
-  const effectiveMinDate = startValue ? getNextDay(startValue) : minDate;
 
   const handleDateChange = (selectedDate: LooseValue) => {
     if (Array.isArray(selectedDate)) {
       const [start, end] = selectedDate as [Date, Date];
 
       if (start && end) {
+        const normStart = toMidnightDate(start)!;
+        const normEnd = toMidnightDate(end)!;
+
         // Check if start and end dates are the exact same day
-        const isSameDay =
-          start.getFullYear() === end.getFullYear() &&
-          start.getMonth() === end.getMonth() &&
-          start.getDate() === end.getDate();
+        const isSameDay = normStart.getTime() === normEnd.getTime();
 
         // If same day selected, force check-out to be check-in + 1 day
-        const adjustedEnd = isSameDay ? getNextDay(start) : end;
-        const dateRange = [start, adjustedEnd];
+        const adjustedEnd = isSameDay ? getNextDay(normStart) : normEnd;
+        const dateRange = [normStart, adjustedEnd];
 
         setValue(dateRange as LooseValue);
         onChange(dateRange);
-        console.log(dateRange);
         return;
       }
     }
@@ -68,7 +94,7 @@ export default function CustomCalendar({
 
   // Clear button handler: resets local state and signals parent to reset startValue/endValue
   const handleClear = () => {
-    const fallbackRange = [baseMinDate, getNextDay(baseMinDate)];
+    const fallbackRange = [today, getNextDay(today)];
     setValue(fallbackRange as LooseValue);
     onChange([]); // Emits empty array so parent can set startValue & endValue to null
   };
@@ -81,7 +107,7 @@ export default function CustomCalendar({
           onChange={handleDateChange}
           value={value as LooseValue}
           className="calendar w-full"
-          minDate={effectiveMinDate}
+          minDate={baseMinDate}
           prev2Label={null}
           next2Label={null}
           prevLabel={
@@ -98,8 +124,9 @@ export default function CustomCalendar({
           }
         />
         <button
+          type="button"
           onClick={handleClear}
-          className="mt-5 flex gap-1 border-b-2 border-primary px-2 py-px text-sm font-medium text-primary"
+          className="mt-5 flex gap-1 border-b-2 border-primary px-2 py-px text-sm font-medium text-primary cursor-pointer"
         >
           <Icon icon="ci:calendar-close" className="translate-y-[0.2rem]" width={15} height={15} />
           <span>Clear</span>

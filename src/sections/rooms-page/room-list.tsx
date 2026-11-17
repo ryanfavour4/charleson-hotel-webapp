@@ -117,7 +117,7 @@ export default function RoomList() {
     if (checkInDate && checkOutDate) setBookingFilters({ checkInDate, checkOutDate, guests });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkInDate, checkOutDate]);
+  }, [checkInDate, checkOutDate, guests]);
 
   // =====================================================
   // 8️⃣ RESTORE BOOKING FILTERS ON PAGE LOAD
@@ -170,12 +170,16 @@ export default function RoomList() {
                         <CustomCalendar
                           minDate={new Date()}
                           startValue={checkInDate}
+                          endValue={checkOutDate}
                           onChange={(e) => {
-                            setCheckInDate(e[0]);
-                            setCheckOutDate(e[1]);
-                            // close check-in calendar
-                            setIsCheckInOpen(false);
-                            // open check-out calendar automatically
+                            if (e.length === 2) {
+                              setCheckInDate(e[0]);
+                              setCheckOutDate(e[1]);
+                              setIsCheckInOpen(false);
+                            } else if (e.length === 0) {
+                              setCheckInDate(null);
+                              setCheckOutDate(null);
+                            }
                           }}
                         />
                       </div>

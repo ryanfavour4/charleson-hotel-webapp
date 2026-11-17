@@ -41,16 +41,24 @@ export default function SupportChatBall({ disabledPages }: { disabledPages?: str
               }`}
             >
               <span>👋 Hello {auth ? auth?.user?.fullName?.split(" ")[0] : "there"}! Need help?</span>
-              <button
+              <span
+                role="button"
+                tabIndex={0}
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowGreeting(false);
                 }}
-                className="text-gray-400 hover:text-error"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.stopPropagation();
+                    setShowGreeting(false);
+                  }
+                }}
+                className="cursor-pointer text-gray-400 hover:text-error"
                 aria-label="Dismiss"
               >
                 <Icon icon={"material-symbols-light:close-rounded"} className="text-base" />
-              </button>
+              </span>
             </div>
           )}
 

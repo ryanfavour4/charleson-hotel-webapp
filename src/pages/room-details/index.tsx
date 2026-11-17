@@ -12,6 +12,7 @@ import { useBookingStore } from "@/store/booking";
 import { formatDate } from "@/utils/format-date";
 import { getIconByWord } from "@/utils/get-icon-by-word";
 import toast from "react-hot-toast";
+import CustomCalendar from "@/components/calender";
 import { GridGalleryViewer, GridGalleryViewerSkeleton } from "@/components/grid-gallery-viewer";
 import { calculateNights } from "@/utils/calculate-night-stay";
 import { useAuthStore } from "@/store/auth";
@@ -40,7 +41,7 @@ export default function RoomsId() {
   const { auth } = useAuthStore();
   const { id } = useParams();
   const { data, isLoading } = useGetRoomsTypesById(id as string);
-  const { bookingFilters, setMealPrice } = useBookingStore();
+  const { bookingFilters, setBookingFilters, setMealPrice } = useBookingStore();
   const navigate = useNavigate();
   const room = data?.data;
 
@@ -48,6 +49,7 @@ export default function RoomsId() {
   const [alertTitle, setAlertTitle] = useState("");
   const [checkInDate, setCheckInDate] = useState<Date | null>(null);
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [guests, setGuests] = useState("0");
   const [roomImages, setRoomImages] = useState([""]);
 
@@ -260,40 +262,72 @@ export default function RoomsId() {
               <div className="w-full lg:max-w-sm">
                 <div className="flex w-full flex-col space-y-4 rounded-2xl border border-gray-200 p-6 shadow-md">
                   {/* Check In - Out */}
-                  <div className="flex justify-between border-b pb-4">
-                    {/* Check In */}
-                    <div className="flex items-center gap-2">
-                      <Icon
-                        icon="solar:calendar-linear"
-                        width={20}
-                        height={20}
-                        className="text-primary"
-                      />
-                      <div className="flex flex-col">
-                        <span className="font-semibold">Check in</span>
-                        <span className="text-xs text-gray-500">
-                          {/* {formatDate(checkInDate).commaDateFormat} */}
-                          {checkInDate && formatDate(checkInDate).commaDateFormat}
-                        </span>
+                  <div className="relative border-b pb-4">
+                    <button
+                      type="button"
+                      onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+                      className="flex w-full cursor-pointer items-center justify-between rounded-lg p-1.5 text-left transition hover:bg-gray-50"
+                      title="Click to change booking dates"
+                    >
+                      {/* Check In */}
+                      <div className="flex items-center gap-2">
+                        <Icon
+                          icon="solar:calendar-linear"
+                          width={20}
+                          height={20}
+                          className="text-primary"
+                        />
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-xs text-dark/70">Check in</span>
+                          <span className="text-xs font-medium text-dark">
+                            {checkInDate ? formatDate(checkInDate).commaDateFormat : "Select date"}
+                          </span>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Check Out */}
-                    <div className="flex items-center gap-2">
-                      <Icon
-                        icon="solar:calendar-linear"
-                        width={20}
-                        height={20}
-                        className="text-primary"
-                      />
-                      <div className="flex flex-col">
-                        <span className="font-semibold">Check out</span>
-                        <span className="text-xs text-gray-500">
-                          {/* {formatDate(checkOutDate).commaDateFormat} */}
-                          {checkOutDate && formatDate(checkOutDate).commaDateFormat}
-                        </span>
+                      <div className="h-8 border-l border-gray-200" />
+
+                      {/* Check Out */}
+                      <div className="flex items-center gap-2">
+                        <Icon
+                          icon="solar:calendar-linear"
+                          width={20}
+                          height={20}
+                          className="text-primary"
+                        />
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-xs text-dark/70">Check out</span>
+                          <span className="text-xs font-medium text-dark">
+                            {checkOutDate ? formatDate(checkOutDate).commaDateFormat : "Select date"}
+                          </span>
+                        </div>
                       </div>
-                    </div>
+                    </button>
+
+                    {isCalendarOpen && (
+                      <div className="absolute right-0 top-full z-50 mt-2 w-full max-w-sm rounded-xl border border-primary/25 bg-white shadow-2xl">
+                        <CustomCalendar
+                          minDate={new Date()}
+                          startValue={checkInDate}
+                          endValue={checkOutDate}
+                          onChange={(e) => {
+                            if (e.length === 2) {
+                              setCheckInDate(e[0]);
+                              setCheckOutDate(e[1]);
+                              setBookingFilters({
+                                checkInDate: e[0],
+                                checkOutDate: e[1],
+                                guests,
+                              });
+                              setIsCalendarOpen(false);
+                            } else if (e.length === 0) {
+                              setCheckInDate(null);
+                              setCheckOutDate(null);
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                   {/* Guests */}
                   <div className="border-b pb-3">
@@ -316,7 +350,9 @@ export default function RoomsId() {
                   </div>
                   {/* Total */}
                   <div className="flex justify-between text-lg font-semibold">
-                    <span>Total Price:</span>
+                    <span>
+                      Total Price{nights ? ` (${nights} ${nights === 1 ? "night" : "nights"})` : ""}:
+                    </span>
                     <span className="text-primary">
                       ₦{" "}
                       {(room?.basePrice && nights

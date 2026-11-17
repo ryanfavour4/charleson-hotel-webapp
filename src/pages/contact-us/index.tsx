@@ -51,7 +51,7 @@ export default function ContactUs() {
   const { auth } = useAuthStore();
   const queryParams = new URLSearchParams(window.location.search);
   const type = queryParams.get("type");
-  const { mutate } = useSubmitContactForm();
+  const { mutate, isPending } = useSubmitContactForm();
 
   const [firstName, setFirstName] = useState({ value: "" });
   const [lastName, setLastName] = useState({ value: "" });
@@ -84,24 +84,37 @@ export default function ContactUs() {
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    mutate({
-      name: firstName.value + " " + lastName.value,
+
+    if (!email.value || !specialRequest.value) {
+      toast.error("Please provide both your email address and message.");
+      return;
+    }
+
+    const payload = {
+      name: `${firstName.value} ${lastName.value}`.trim(),
       message: specialRequest.value,
-      subject: title.value,
+      subject: title.value || "General Inquiry",
       phone: phone.value,
       email: email.value,
-    });
-    await handleSubmit(e)
-      .then(() => {
-        toast.success("Email sent successfully!");
-        if (formRef.current) {
-          formRef.current.reset();
+    };
+
+    mutate(payload, {
+      onSuccess: (res: any) => {
+        const msg = res?.message || res?.data?.message || "Message sent successfully";
+        toast.success(msg);
+        setFirstName({ value: "" });
+        setLastName({ value: "" });
+        setTitle({ value: "" });
+        setSpecialRequest({ value: "" });
+        if (!auth?.user) {
+          setEmail({ value: "" });
+          setPhone({ value: "" });
         }
-      })
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      .catch((_err) => {
-        toast.error("An error occurred, please try again!");
-      });
+      },
+    });
+
+    // Optional third-party form handler dispatch
+    handleSubmit(e).catch(() => {});
   };
 
   return (
@@ -216,9 +229,14 @@ export default function ContactUs() {
             />
           </div>
 
-          <button className="btn-primary mt-6 flex items-center gap-2" disabled={state.submitting}>
-            <p>{state.submitting ? "Submitting..." : "Send Message"}</p>
-            {state.submitting && <Icon icon={"line-md:loading-loop"} className="animate-spin" />}
+          <button
+            className="btn-primary mt-6 flex items-center gap-2"
+            disabled={isPending || state.submitting}
+          >
+            <p>{isPending || state.submitting ? "Submitting..." : "Send Message"}</p>
+            {(isPending || state.submitting) && (
+              <Icon icon={"line-md:loading-loop"} className="animate-spin" />
+            )}
           </button>
         </form>
       </div>

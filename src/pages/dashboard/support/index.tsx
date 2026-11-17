@@ -1,13 +1,65 @@
 import { Icon } from "@iconify/react";
 import { Link } from "react-router";
+import { useState, useEffect } from "react";
+import { useAuthStore } from "@/store/auth";
+import { useSubmitIssues } from "@/api/hooks/useContact";
+import toast from "react-hot-toast";
 
 const Support = () => {
+  const { auth } = useAuthStore();
+  const { mutate: submitIssue, isPending } = useSubmitIssues();
+
+  const [name, setName] = useState(auth?.user?.fullName || "");
+  const [email, setEmail] = useState(auth?.user?.email || "");
+  const [phone, setPhone] = useState(auth?.user?.phone || "");
+  const [subject, setSubject] = useState("");
+  const [bookingId, setBookingId] = useState("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (auth?.user) {
+      if (!name && auth.user.fullName) setName(auth.user.fullName);
+      if (!email && auth.user.email) setEmail(auth.user.email);
+      if (!phone && auth.user.phone) setPhone(auth.user.phone);
+    }
+  }, [auth?.user]);
+
   const handleChatNow = () => {
-    if (window.Tawk_API?.maximize) {
-      window.Tawk_API.maximize();
+    const tawk = (window as unknown as { Tawk_API?: { maximize?: () => void } }).Tawk_API;
+    if (tawk?.maximize) {
+      tawk.maximize();
     } else {
       window.location.href = "mailto:support@charlsonluxuryhotels.com?subject=Guest%20Support%20Inquiry";
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !message.trim()) {
+      toast.error("Please provide both your email address and issue description.");
+      return;
+    }
+
+    submitIssue(
+      {
+        name: name.trim() || auth?.user?.fullName || "Guest",
+        email: email.trim(),
+        phone: phone.trim(),
+        subject: subject.trim() || "Customer Support Inquiry",
+        bookingId: bookingId.trim() || undefined,
+        message: message.trim(),
+        userId: auth?.user?._id || auth?.user?.userId,
+      },
+      {
+        onSuccess: (res: any) => {
+          const msg = res?.message || res?.data?.message || "Issue reported successfully";
+          toast.success(msg);
+          setSubject("");
+          setBookingId("");
+          setMessage("");
+        },
+      }
+    );
   };
 
   return (
@@ -16,6 +68,7 @@ const Support = () => {
         <h2 className="text-2xl font-bold">Support & Help Desk</h2>
         <p className="text-grey">Have questions or need assistance? Our 24/7 concierge is ready to help.</p>
       </div>
+
       <div className="flex flex-col gap-4">
         {/* Chat Now */}
         <button
@@ -84,6 +137,106 @@ const Support = () => {
           </div>
           <Icon icon={"lucide:chevron-right"} fontSize={22} className="text-grey" />
         </Link>
+      </div>
+
+      {/* Support Issue Form Section */}
+      <div className="mt-8 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-3 pb-4 border-b border-neutral-100">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon icon="fluent:person-support-24-regular" fontSize={22} />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-dark">Report an Issue / Submit a Ticket</h3>
+            <p className="text-xs text-grey">Log an inquiry, service request, or in-room issue directly with our staff</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-neutral-700">Your Name</label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Full Name"
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                Email Address <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-neutral-700">Phone Number</label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+234..."
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-neutral-700">Booking Reference / ID (Optional)</label>
+              <input
+                type="text"
+                value={bookingId}
+                onChange={(e) => setBookingId(e.target.value)}
+                placeholder="e.g. Booking ID or Room Number"
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-neutral-700">Subject / Category</label>
+            <input
+              type="text"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. Room Maintenance, AC, Billing Inquiry, Keycard"
+              className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-neutral-700">
+              Message / Issue Details <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              required
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Please provide details about the issue or request so our staff can assist you promptly..."
+              className="w-full resize-none rounded-lg border border-neutral-200 p-3 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="submit"
+              disabled={isPending}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isPending && <Icon icon="line-md:loading-twotone-loop" fontSize={18} />}
+              <span>{isPending ? "Submitting..." : "Submit Support Ticket"}</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

@@ -56,7 +56,18 @@ export function getReadableDate(date: Date) {
 //? formatDate(@input).slashNumberDateFormat; // "23/07/2024"
 
 export function formatDate(dateString: string | Date) {
-  const date = new Date(dateString);
+  let date: Date;
+
+  if (typeof dateString === "string") {
+    const ymd = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymd) {
+      date = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+    } else {
+      date = new Date(dateString);
+    }
+  } else {
+    date = new Date(dateString);
+  }
 
   // Options for the comma date format
   const optionsComma = { day: "2-digit", month: "short", year: "numeric" };
