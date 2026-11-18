@@ -61,7 +61,7 @@ export default function ContactUs() {
 
   const [specialRequest, setSpecialRequest] = useState({ value: "" });
 
-  const [state, handleSubmit] = useForm("xkgozzlj");
+  const [state, handleSubmit] = useForm("meagkkww");
   const formRef = React.useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function ContactUs() {
     };
 
     mutate(payload, {
-      onSuccess: (res: any) => {
+      onSuccess: (res) => {
         const msg = res?.message || res?.data?.message || "Message sent successfully";
         toast.success(msg);
         setFirstName({ value: "" });
@@ -256,9 +256,12 @@ export default function ContactUs() {
             <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
               Help Center
             </span>
-            <h2 className="mt-3 text-2xl font-bold text-dark md:text-3xl">Frequently Asked Questions</h2>
+            <h2 className="mt-3 text-2xl font-bold text-dark md:text-3xl">
+              Frequently Asked Questions
+            </h2>
             <p className="mt-2 text-sm text-gray-600 md:text-base">
-              Find quick answers to common questions about reservations, check-ins, dining, and hotel policies.
+              Find quick answers to common questions about reservations, check-ins, dining, and
+              hotel policies.
             </p>
           </div>
           <FaqAccordion />
