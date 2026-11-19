@@ -38,7 +38,7 @@ const services: ServiceRendered[] = [
     desc: "Host productive meetings supported by premium facilities, professional ambience, and seamless service tailored for success.",
   },
   {
-    slug: "lounge-&-bar",
+    slug: "lounge-and-bar",
     name: "Lounge & Bar",
     image: ChillingRoom4,
     desc: "Unwind with signature cocktails, soothing music, and a stylish space designed for unforgettable evening moments.",

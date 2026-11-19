@@ -25,6 +25,8 @@ import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import "swiper/css/effect-cube";
 import Policies from "../room-id-page/policies-page";
+import { useGetActiveServiceBySlug } from "@/api/hooks/useServices";
+import { getIconByWord } from "@/utils/get-icon-by-word";
 
 interface ServiceProfile {
   title: string;
@@ -37,119 +39,102 @@ interface ServiceProfile {
 }
 
 const SERVICE_PROFILES: Record<string, ServiceProfile> = {
-  "board room": {
-    title: "Executive Board Room",
+  "swimming pool": {
+    title: "Swimming Pool",
     description:
-      "A sophisticated, technologically equipped corporate space tailored for high-stakes executive meetings, presentations, and strategic sessions. Features high-speed fiber internet, multi-media projection, ergonomic seating, and discreet concierge hospitality.",
-    price: "₦50,000 / hr",
+      "Relax by crystal-clear waters with refreshing dips, cozy seating, and a serene atmosphere for leisure.",
+    price: "Price upon enquiry",
+    guests: "Registered guests & visitors",
+    hasFoodMenu: false,
+    amenities: [
+      { label: "Crystal-Clear Pool Waters", icon: "mdi:pool" },
+      { label: "Comfortable Sun Loungers", icon: "mdi:umbrella-beach" },
+      { label: "Poolside Refreshments", icon: "maki:bar" },
+      { label: "Dedicated Attendant Support", icon: "mdi:lifebuoy" },
+      { label: "Fresh Towels Provided", icon: "mdi:towel" },
+      { label: "Serene Leisure Atmosphere", icon: "mdi:weather-sunny" },
+    ],
+    images: [ChillingRoom2, ChillingRoom1, ChillingRoom4, FitnessCenter, BoardRoom],
+  },
+  "restaurant": {
+    title: "Restaurant",
+    description:
+      "Indulge in exquisite meals, warm ambience, and exceptional service crafted to elevate every dining experience.",
+    price: "Price upon enquiry",
+    guests: "1 - 8 guests per table",
+    hasFoodMenu: true,
+    amenities: [
+      { label: "Fine Dining Ambience", icon: "mdi:silverware-fork-knife" },
+      { label: "Exceptional Service", icon: "mdi:room-service" },
+      { label: "Wine & Beverage Selection", icon: "mdi:glass-wine" },
+      { label: "Comfortable Seating", icon: "mdi:seat-individual-suite" },
+      { label: "Chef-Crafted Menus", icon: "mdi:food-variant" },
+      { label: "Warm Atmosphere", icon: "mdi:candle" },
+    ],
+    images: [ChillingRoom1, ChillingRoom4, ChillingRoom2, BoardRoom, FitnessCenter],
+  },
+  "board room": {
+    title: "Board Room",
+    description:
+      "Host productive meetings supported by premium facilities, professional ambience, and seamless service tailored for success.",
+    price: "Price upon enquiry",
     guests: "Up to 24 guests",
     hasFoodMenu: false,
     amenities: [
       { label: "High-Speed Wi-Fi", icon: "mdi:wifi" },
       { label: "HD Presentation Display", icon: "mdi:projector-screen" },
       { label: "Ergonomic Conference Seating", icon: "mdi:seat-individual-suite" },
-      { label: "Audio-Visual Conferencing", icon: "mdi:video-vintage" },
-      { label: "Dedicated Concierge", icon: "mdi:room-service" },
-      { label: "Executive Refreshments", icon: "mdi:coffee" },
+      { label: "Audio-Visual Facilities", icon: "mdi:video-vintage" },
+      { label: "Executive Concierge Support", icon: "mdi:room-service" },
+      { label: "Meeting Refreshments", icon: "mdi:coffee" },
     ],
     images: [BoardRoom, ChillingRoom1, ChillingRoom4, FitnessCenter, ChillingRoom2],
   },
   "lounge & bar": {
-    title: "Charleson Lounge & Bar",
+    title: "Lounge & Bar",
     description:
-      "Welcome to the Charleson Lounge & Bar, a relaxed and stylish space perfect for unwinding. Featuring an exquisite bar with premium spirits, handcrafted cocktails, comfortable plush seating, and curated music, it is ideal for casual hangouts and evening social moments.",
-    price: "₦15,000 / person",
+      "Unwind with signature cocktails, soothing music, and a stylish space designed for unforgettable evening moments.",
+    price: "Price upon enquiry",
     guests: "2 - 6 guests per table",
     hasFoodMenu: true,
     amenities: [
-      { label: "Comfortable Seating Area", icon: "mdi:love-seat" },
-      { label: "Reservation & VIP Section", icon: "mingcute:vip-2-fill" },
-      { label: "Music & Entertainment", icon: "fa7-solid:music" },
-      { label: "Full Bar & Drinks Menu", icon: "maki:bar" },
-      { label: "Valet Parking Space", icon: "material-symbols:parking-sign" },
-      { label: "Cigar Lounge", icon: "temaki:vending-cigarettes" },
+      { label: "Signature Cocktails", icon: "maki:bar" },
+      { label: "Soothing Curated Music", icon: "fa7-solid:music" },
+      { label: "Comfortable Plush Seating", icon: "mdi:love-seat" },
+      { label: "Stylish Ambience", icon: "mingcute:vip-2-fill" },
+      { label: "Evening Social Setting", icon: "mdi:glass-cocktail" },
+      { label: "Attentive Hospitality", icon: "mdi:room-service" },
     ],
     images: [ChillingRoom4, ChillingRoom1, ChillingRoom2, BoardRoom, FitnessCenter],
   },
-  restaurant: {
-    title: "Eunice Restaurant & Fine Dining",
-    description:
-      "Experience elevated gastronomy at Eunice Restaurant. From rich local Nigerian delicacies to contemporary international dishes, our master chefs prepare every plate with the freshest seasonal ingredients in an intimate and luxurious setting.",
-    price: "₦25,000 / person",
-    guests: "1 - 8 guests per reservation",
-    hasFoodMenu: true,
-    amenities: [
-      { label: "A La Carte Dining", icon: "mdi:silverware-fork-knife" },
-      { label: "Private Dining Rooms", icon: "mingcute:vip-2-fill" },
-      { label: "Sommelier Wine Pairing", icon: "mdi:glass-wine" },
-      { label: "Outdoor Terrace", icon: "mdi:balcony" },
-      { label: "Valet Parking Space", icon: "material-symbols:parking-sign" },
-      { label: "Buffet & Banquet Service", icon: "mdi:food-variant" },
-    ],
-    images: [ChillingRoom1, ChillingRoom4, ChillingRoom2, BoardRoom, FitnessCenter],
-  },
   "fitness center": {
-    title: "State-of-the-art Fitness Center",
+    title: "Fitness Center",
     description:
-      "Keep up with your wellness goals in our fully air-conditioned fitness club. Equipped with top-tier cardio machines, free weights, resistance equipment, and certified personal trainers on demand.",
-    price: "₦10,000 / session",
-    guests: "Individual & Group access",
+      "Stay energized with modern equipment, expert guidance, and a clean environment built for your wellness journey.",
+    price: "Price upon enquiry",
+    guests: "Individual & group access",
     hasFoodMenu: false,
     amenities: [
-      { label: "Modern Cardio Machines", icon: "mdi:run-fast" },
-      { label: "Free Weights & Racks", icon: "mdi:dumbbell" },
-      { label: "Personal Trainer Support", icon: "mdi:account-tie" },
-      { label: "Locker Rooms & Showers", icon: "mdi:shower" },
-      { label: "Chilled Towel & Water Station", icon: "mdi:water" },
-      { label: "Sound System", icon: "fa7-solid:music" },
+      { label: "Modern Fitness Equipment", icon: "mdi:run-fast" },
+      { label: "Cardio & Strength Stations", icon: "mdi:dumbbell" },
+      { label: "Expert Guidance", icon: "mdi:account-tie" },
+      { label: "Clean, Sanitized Environment", icon: "mdi:spray-bottle" },
+      { label: "Chilled Water Station", icon: "mdi:water" },
+      { label: "Motivating Atmosphere", icon: "fa7-solid:music" },
     ],
     images: [FitnessCenter, ChillingRoom1, ChillingRoom2, ChillingRoom4, BoardRoom],
-  },
-  "spa & wellness": {
-    title: "Serenity Spa & Wellness Sanctuary",
-    description:
-      "Rebalance mind, body, and spirit in our tranquil spa sanctuary. Offering bespoke Swedish and deep-tissue massages, organic facials, steam therapy, and holistic body treatments performed by licensed therapists.",
-    price: "₦35,000 / session",
-    guests: "1 - 2 guests per suite",
-    hasFoodMenu: false,
-    amenities: [
-      { label: "Private Treatment Suites", icon: "mdi:spa" },
-      { label: "Aromatherapy Sessions", icon: "mdi:flower-tulip" },
-      { label: "Steam Room & Sauna", icon: "mdi:hot-tub" },
-      { label: "Organic Skincare Products", icon: "mdi:bottle-tonic-outline" },
-      { label: "Herbal Teas & Infusions", icon: "mdi:tea" },
-      { label: "Deep Tissue & Swedish Massage", icon: "mdi:hand-back-right" },
-    ],
-    images: [ChillingRoom2, ChillingRoom1, ChillingRoom4, FitnessCenter, BoardRoom],
-  },
-  "swimming pool": {
-    title: "Infinity Swimming Pool & Cabanas",
-    description:
-      "Immerse yourself in our crystal-clear infinity pool. Surrounded by lush greenery and comfortable sun loungers, guests can take a refreshing morning swim or enjoy chilled poolside cocktails at sundown.",
-    price: "₦10,000 / day access",
-    guests: "Day passes & registered guests",
-    hasFoodMenu: false,
-    amenities: [
-      { label: "Heated Swimming Pool", icon: "mdi:pool" },
-      { label: "Private Sun Cabanas", icon: "mdi:umbrella-beach" },
-      { label: "Poolside Beverage Bar", icon: "maki:bar" },
-      { label: "Lifeguard On Duty", icon: "mdi:lifebuoy" },
-      { label: "Fresh Pool Towels", icon: "mdi:towel" },
-      { label: "Evening Ambient Lighting", icon: "mdi:lightbulb-night" },
-    ],
-    images: [ChillingRoom2, ChillingRoom1, ChillingRoom4, FitnessCenter, BoardRoom],
   },
 };
 
 function getServiceProfile(slug?: string): ServiceProfile {
-  if (!slug) return SERVICE_PROFILES["lounge & bar"];
+  if (!slug) return SERVICE_PROFILES["swimming pool"];
   const decoded = decodeURIComponent(slug).toLowerCase().trim();
-  if (decoded.includes("board")) return SERVICE_PROFILES["board room"];
-  if (decoded.includes("restaurant") || decoded.includes("eunice")) return SERVICE_PROFILES["restaurant"];
-  if (decoded.includes("fitness") || decoded.includes("gym")) return SERVICE_PROFILES["fitness center"];
-  if (decoded.includes("spa") || decoded.includes("wellness")) return SERVICE_PROFILES["spa & wellness"];
   if (decoded.includes("pool") || decoded.includes("swimming")) return SERVICE_PROFILES["swimming pool"];
-  return SERVICE_PROFILES["lounge & bar"];
+  if (decoded.includes("restaurant") || decoded.includes("dining")) return SERVICE_PROFILES["restaurant"];
+  if (decoded.includes("board")) return SERVICE_PROFILES["board room"];
+  if (decoded.includes("lounge") || decoded.includes("bar")) return SERVICE_PROFILES["lounge & bar"];
+  if (decoded.includes("fitness") || decoded.includes("gym")) return SERVICE_PROFILES["fitness center"];
+  return SERVICE_PROFILES["swimming pool"];
 }
 
 export default function ServicesId() {
@@ -179,11 +164,38 @@ export default function ServicesId() {
 
   const [modalClosed, setModalClosed] = useState(true);
   const { slug } = useParams();
-  const currentService = getServiceProfile(slug);
-  const decodedTitle = decodeURIComponent(slug || currentService.title);
 
-  const amenities = currentService.amenities;
-  const images = currentService.images;
+  const { data: apiData } = useGetActiveServiceBySlug(slug);
+  const apiService = apiData?.data || apiData?.service;
+
+  const currentService = getServiceProfile(slug);
+  const decodedTitle = apiService?.name || currentService.title;
+  const serviceDescription = apiService?.description || currentService.description;
+  const servicePrice =
+    apiService?.pricingMode === "enquiry"
+      ? "Price upon enquiry"
+      : apiService?.price
+      ? `₦${apiService.price.toLocaleString()}`
+      : currentService.price;
+
+  const coverUrl =
+    typeof apiService?.coverImage === "string"
+      ? apiService.coverImage
+      : apiService?.coverImage?.url || apiService?.coverImage?.secure_url || "";
+  const galleryUrls = Array.isArray(apiService?.images)
+    ? apiService.images
+        .map((img: { url?: string; secure_url?: string } | string) =>
+          typeof img === "string" ? img : img?.url || img?.secure_url || "",
+        )
+        .filter(Boolean)
+    : [];
+  const apiImages = [coverUrl, ...galleryUrls].filter(Boolean) as string[];
+
+  // Consume amenities directly from backend API response
+  const serviceAmenities: string[] = Array.isArray(apiService?.amenities)
+    ? apiService.amenities
+    : [];
+  const images = apiImages.length > 0 ? apiImages : currentService.images;
 
   const checkInFormatted = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
@@ -204,7 +216,7 @@ export default function ServicesId() {
 
   const sections = [
     { label: "Overview", id: "overview" },
-    { label: "Amenities", id: "amenities" },
+    ...(serviceAmenities.length > 0 ? [{ label: "Amenities", id: "amenities" }] : []),
     { label: "Reviews", id: "reviews" },
     { label: "Policies", id: "policies" },
   ];
@@ -358,7 +370,7 @@ export default function ServicesId() {
               <h1 className="text-2xl font-bold text-dark md:text-3xl">Description</h1>
 
               <p className="leading-relaxed text-gray-700">
-                {currentService.description}
+                {serviceDescription}
               </p>
 
               {/* foodList */}
@@ -369,18 +381,25 @@ export default function ServicesId() {
                 </div>
               )}
               {/* amenities */}
-              <div className="mt-10">
-                <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
+              {serviceAmenities.length > 0 && (
+                <div className="mt-10">
+                  <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
 
-                <div id="amenities" className="grid grid-cols-2 gap-x-16 gap-y-5 sm:grid-cols-2">
-                  {amenities.map((amenity) => (
-                    <div key={amenity.label} className="flex items-center gap-4 py-1">
-                      <Icon icon={amenity.icon} width={26} height={26} className="text-primary" />
-                      <span className="text-base font-medium text-gray-700">{amenity.label}</span>
-                    </div>
-                  ))}
+                  <div id="amenities" className="grid grid-cols-2 gap-x-16 gap-y-5 sm:grid-cols-2">
+                    {serviceAmenities.map((amenity: string, index: number) => (
+                      <div key={`${amenity}-${index}`} className="flex items-center gap-4 py-1">
+                        <Icon
+                          icon={getIconByWord(amenity)}
+                          width={26}
+                          height={26}
+                          className="text-primary"
+                        />
+                        <span className="text-base font-medium text-gray-700">{amenity}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Booking Card */}
@@ -452,7 +471,7 @@ export default function ServicesId() {
                 ) : (
                   <div className="flex justify-between text-lg font-semibold">
                     <span>Rate:</span>
-                    <span className="text-primary">{currentService.price}</span>
+                    <span className="text-primary">{servicePrice}</span>
                   </div>
                 )}
 
@@ -485,11 +504,11 @@ export default function ServicesId() {
                 <div className="mt-3 flex flex-col">
                   {/* Header */}
                   <div className="space-y-1">
-                    <h1 className="text-lg font-bold text-dark md:text-2xl">Book {currentService.title}</h1>
+                    <h1 className="text-lg font-bold text-dark md:text-2xl">Book {decodedTitle}</h1>
                     <p className="text-sm font-medium text-gray-600 md:text-base">
                       Enjoy your experience in comfort. Reserve your space now.
                     </p>
-                    <h2 className="text-xl font-semibold text-primary">{currentService.price}</h2>
+                    <h2 className="text-xl font-semibold text-primary">{servicePrice}</h2>
                   </div>
 
                   {/* Form */}
