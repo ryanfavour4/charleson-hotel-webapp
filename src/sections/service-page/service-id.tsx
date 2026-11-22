@@ -2,10 +2,6 @@ import { useParams } from "react-router";
 import Navbar from "@/layout/top-nav-bar";
 import { Icon } from "@iconify/react";
 import ChillingRoom1 from "/image/chillingroom1.jpg";
-import ChillingRoom2 from "/image/poolpic.png";
-import BoardRoom from "/image/boardroom.png";
-import ChillingRoom4 from "/image/charlesonbar.jpg";
-import FitnessCenter from "/image/gympic.jpg";
 import Modal from "@/components/modal";
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
@@ -13,10 +9,6 @@ import Input from "@/components/input";
 import Footer from "@/layout/footer";
 import PhoneInput from "react-phone-input-2";
 import { useAuthStore } from "@/store/auth";
-const today = new Date().toISOString().split("T")[0];
-import { FoodListContext } from "@/components/foolist-context/foodlist";
-import { useContext } from "react";
-import { foodList } from "./food-list-type";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import { Navigation, Pagination, Scrollbar, A11y, EffectCube } from "swiper/modules";
@@ -25,125 +17,17 @@ import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import "swiper/css/effect-cube";
 import Policies from "../room-id-page/policies-page";
-import { useGetActiveServiceBySlug } from "@/api/hooks/useServices";
+import { useGetActiveServiceBySlug, type IServiceItemData } from "@/api/hooks/useServices";
 import { getIconByWord } from "@/utils/get-icon-by-word";
 
-interface ServiceProfile {
-  title: string;
-  description: string;
-  price: string;
-  guests: string;
-  hasFoodMenu: boolean;
-  amenities: { label: string; icon: string }[];
-  images: string[];
-}
-
-const SERVICE_PROFILES: Record<string, ServiceProfile> = {
-  "swimming pool": {
-    title: "Swimming Pool",
-    description:
-      "Relax by crystal-clear waters with refreshing dips, cozy seating, and a serene atmosphere for leisure.",
-    price: "Price upon enquiry",
-    guests: "Registered guests & visitors",
-    hasFoodMenu: false,
-    amenities: [
-      { label: "Crystal-Clear Pool Waters", icon: "mdi:pool" },
-      { label: "Comfortable Sun Loungers", icon: "mdi:umbrella-beach" },
-      { label: "Poolside Refreshments", icon: "maki:bar" },
-      { label: "Dedicated Attendant Support", icon: "mdi:lifebuoy" },
-      { label: "Fresh Towels Provided", icon: "mdi:towel" },
-      { label: "Serene Leisure Atmosphere", icon: "mdi:weather-sunny" },
-    ],
-    images: [ChillingRoom2, ChillingRoom1, ChillingRoom4, FitnessCenter, BoardRoom],
-  },
-  "restaurant": {
-    title: "Restaurant",
-    description:
-      "Indulge in exquisite meals, warm ambience, and exceptional service crafted to elevate every dining experience.",
-    price: "Price upon enquiry",
-    guests: "1 - 8 guests per table",
-    hasFoodMenu: true,
-    amenities: [
-      { label: "Fine Dining Ambience", icon: "mdi:silverware-fork-knife" },
-      { label: "Exceptional Service", icon: "mdi:room-service" },
-      { label: "Wine & Beverage Selection", icon: "mdi:glass-wine" },
-      { label: "Comfortable Seating", icon: "mdi:seat-individual-suite" },
-      { label: "Chef-Crafted Menus", icon: "mdi:food-variant" },
-      { label: "Warm Atmosphere", icon: "mdi:candle" },
-    ],
-    images: [ChillingRoom1, ChillingRoom4, ChillingRoom2, BoardRoom, FitnessCenter],
-  },
-  "board room": {
-    title: "Board Room",
-    description:
-      "Host productive meetings supported by premium facilities, professional ambience, and seamless service tailored for success.",
-    price: "Price upon enquiry",
-    guests: "Up to 24 guests",
-    hasFoodMenu: false,
-    amenities: [
-      { label: "High-Speed Wi-Fi", icon: "mdi:wifi" },
-      { label: "HD Presentation Display", icon: "mdi:projector-screen" },
-      { label: "Ergonomic Conference Seating", icon: "mdi:seat-individual-suite" },
-      { label: "Audio-Visual Facilities", icon: "mdi:video-vintage" },
-      { label: "Executive Concierge Support", icon: "mdi:room-service" },
-      { label: "Meeting Refreshments", icon: "mdi:coffee" },
-    ],
-    images: [BoardRoom, ChillingRoom1, ChillingRoom4, FitnessCenter, ChillingRoom2],
-  },
-  "lounge & bar": {
-    title: "Lounge & Bar",
-    description:
-      "Unwind with signature cocktails, soothing music, and a stylish space designed for unforgettable evening moments.",
-    price: "Price upon enquiry",
-    guests: "2 - 6 guests per table",
-    hasFoodMenu: true,
-    amenities: [
-      { label: "Signature Cocktails", icon: "maki:bar" },
-      { label: "Soothing Curated Music", icon: "fa7-solid:music" },
-      { label: "Comfortable Plush Seating", icon: "mdi:love-seat" },
-      { label: "Stylish Ambience", icon: "mingcute:vip-2-fill" },
-      { label: "Evening Social Setting", icon: "mdi:glass-cocktail" },
-      { label: "Attentive Hospitality", icon: "mdi:room-service" },
-    ],
-    images: [ChillingRoom4, ChillingRoom1, ChillingRoom2, BoardRoom, FitnessCenter],
-  },
-  "fitness center": {
-    title: "Fitness Center",
-    description:
-      "Stay energized with modern equipment, expert guidance, and a clean environment built for your wellness journey.",
-    price: "Price upon enquiry",
-    guests: "Individual & group access",
-    hasFoodMenu: false,
-    amenities: [
-      { label: "Modern Fitness Equipment", icon: "mdi:run-fast" },
-      { label: "Cardio & Strength Stations", icon: "mdi:dumbbell" },
-      { label: "Expert Guidance", icon: "mdi:account-tie" },
-      { label: "Clean, Sanitized Environment", icon: "mdi:spray-bottle" },
-      { label: "Chilled Water Station", icon: "mdi:water" },
-      { label: "Motivating Atmosphere", icon: "fa7-solid:music" },
-    ],
-    images: [FitnessCenter, ChillingRoom1, ChillingRoom2, ChillingRoom4, BoardRoom],
-  },
-};
-
-function getServiceProfile(slug?: string): ServiceProfile {
-  if (!slug) return SERVICE_PROFILES["swimming pool"];
-  const decoded = decodeURIComponent(slug).toLowerCase().trim();
-  if (decoded.includes("pool") || decoded.includes("swimming")) return SERVICE_PROFILES["swimming pool"];
-  if (decoded.includes("restaurant") || decoded.includes("dining")) return SERVICE_PROFILES["restaurant"];
-  if (decoded.includes("board")) return SERVICE_PROFILES["board room"];
-  if (decoded.includes("lounge") || decoded.includes("bar")) return SERVICE_PROFILES["lounge & bar"];
-  if (decoded.includes("fitness") || decoded.includes("gym")) return SERVICE_PROFILES["fitness center"];
-  return SERVICE_PROFILES["swimming pool"];
-}
+const today = new Date().toISOString().split("T")[0];
 
 export default function ServicesId() {
-  const { cartItems, getTotalCartAmount } = useContext(FoodListContext)!;
   const [showSlider, setShowSlider] = useState(false);
+  const [modalClosed, setModalClosed] = useState(true);
+  const [itemQuantities, setItemQuantities] = useState<Record<string, number>>({});
 
-  const totalAmount = getTotalCartAmount();
   const { auth } = useAuthStore();
-
   const [fullName, setFullName] = useState({ value: auth?.user?.fullName || "" });
   const [email, setEmail] = useState({ value: auth?.user?.email || "" });
   const [phone, setPhone] = useState({ value: auth?.user?.phone || "" });
@@ -162,41 +46,11 @@ export default function ServicesId() {
     }
   }, [auth?.user]);
 
-  const [modalClosed, setModalClosed] = useState(true);
   const { slug } = useParams();
-
-  const { data: apiData } = useGetActiveServiceBySlug(slug);
+  const { data: apiData, isLoading, isError, refetch } = useGetActiveServiceBySlug(slug);
   const apiService = apiData?.data || apiData?.service;
 
-  const currentService = getServiceProfile(slug);
-  const decodedTitle = apiService?.name || currentService.title;
-  const serviceDescription = apiService?.description || currentService.description;
-  const servicePrice =
-    apiService?.pricingMode === "enquiry"
-      ? "Price upon enquiry"
-      : apiService?.price
-      ? `₦${apiService.price.toLocaleString()}`
-      : currentService.price;
-
-  const coverUrl =
-    typeof apiService?.coverImage === "string"
-      ? apiService.coverImage
-      : apiService?.coverImage?.url || apiService?.coverImage?.secure_url || "";
-  const galleryUrls = Array.isArray(apiService?.images)
-    ? apiService.images
-        .map((img: { url?: string; secure_url?: string } | string) =>
-          typeof img === "string" ? img : img?.url || img?.secure_url || "",
-        )
-        .filter(Boolean)
-    : [];
-  const apiImages = [coverUrl, ...galleryUrls].filter(Boolean) as string[];
-
-  // Consume amenities directly from backend API response
-  const serviceAmenities: string[] = Array.isArray(apiService?.amenities)
-    ? apiService.amenities
-    : [];
-  const images = apiImages.length > 0 ? apiImages : currentService.images;
-
+  // Date formatting for check-in / check-out
   const checkInFormatted = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -210,12 +64,143 @@ export default function ServicesId() {
     year: "numeric",
   });
 
-  const VISIBLE_IMAGES = 5;
-  const visibleImages = images.slice(0, VISIBLE_IMAGES);
-  const remainingCount = images.length - VISIBLE_IMAGES;
+  // Loading Skeleton State
+  if (isLoading) {
+    return (
+      <section className="overflow-hidden pt-3">
+        <nav className="sticky top-0 z-20 w-full bg-white shadow-md">
+          <div className="container mx-auto">
+            <Navbar />
+          </div>
+        </nav>
+        <div className="container mx-auto px-4 pt-10 md:px-1 lg:px-1 animate-pulse">
+          <div className="h-8 w-1/3 rounded bg-gray-200" />
+          <div className="mt-2 h-4 w-1/4 rounded bg-gray-200" />
+          <div className="mt-8 h-80 w-full rounded-xl bg-gray-200 md:h-[420px]" />
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3">
+            <div className="space-y-4 lg:col-span-2">
+              <div className="h-6 w-1/4 rounded bg-gray-200" />
+              <div className="h-24 w-full rounded bg-gray-200" />
+            </div>
+            <div className="h-64 rounded-2xl bg-gray-200" />
+          </div>
+        </div>
+        <Footer />
+      </section>
+    );
+  }
 
+  // Error / Not Found State
+  if (isError || !apiService) {
+    return (
+      <section className="overflow-hidden pt-3 min-h-screen flex flex-col justify-between">
+        <nav className="sticky top-0 z-20 w-full bg-white shadow-md">
+          <div className="container mx-auto">
+            <Navbar />
+          </div>
+        </nav>
+        <div className="container mx-auto px-4 py-20 text-center flex-1 flex flex-col items-center justify-center">
+          <div className="rounded-full bg-stone-100 p-6 text-primary mb-4">
+            <Icon icon="solar:confounded-square-linear" width={48} height={48} />
+          </div>
+          <h1 className="text-2xl font-bold text-dark md:text-3xl">Service Not Found</h1>
+          <p className="mt-2 max-w-md text-grey">
+            The service &ldquo;{slug}&rdquo; is either unavailable or does not exist in our hotel catalogue.
+          </p>
+          <div className="mt-6 flex gap-4">
+            <Link
+              to="/services"
+              className="rounded-xl bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary/90"
+            >
+              View All Services
+            </Link>
+            <button
+              onClick={() => refetch()}
+              className="rounded-xl border border-gray-300 px-6 py-3 font-semibold text-dark transition hover:bg-gray-100"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+        <Footer />
+      </section>
+    );
+  }
+
+  // Dynamic Content from API
+  const serviceName = apiService.name;
+  const serviceDescription = apiService.description;
+
+  // Format pricing
+  let formattedPrice = "Price upon enquiry";
+  if (apiService.pricingMode === "fixed" && typeof apiService.price === "number") {
+    const unitLabel = apiService.priceUnit ? ` / ${apiService.priceUnit.replace("per_", "")}` : "";
+    formattedPrice = `₦${apiService.price.toLocaleString()}${unitLabel}`;
+  } else if (apiService.pricingMode === "per_item") {
+    formattedPrice = "Priced per catalog selection";
+  } else if (apiService.pricingMode === "enquiry") {
+    formattedPrice = "Price upon enquiry";
+  }
+
+  // Images Extraction
+  const coverUrl =
+    typeof apiService.coverImage === "string"
+      ? apiService.coverImage
+      : apiService.coverImage?.url || apiService.coverImage?.secure_url || "";
+
+  const galleryUrls: string[] = Array.isArray(apiService.images)
+    ? apiService.images
+        .map((img: unknown) => {
+          if (typeof img === "string") return img;
+          const obj = img as { url?: string; secure_url?: string } | null;
+          return obj?.url || obj?.secure_url || "";
+        })
+        .filter(Boolean)
+    : [];
+
+  const allImages = [coverUrl, ...galleryUrls].filter(Boolean) as string[];
+  const displayImages = allImages.length > 0 ? allImages : [ChillingRoom1];
+
+  const VISIBLE_IMAGES = 5;
+  const visibleImages = displayImages.slice(0, VISIBLE_IMAGES);
+  const remainingCount = displayImages.length - VISIBLE_IMAGES;
+
+  // Catalogue / Menu Items
+  const catalogueItems: IServiceItemData[] = Array.isArray(apiService.items)
+    ? apiService.items.filter((item: IServiceItemData) => item.isActive !== false)
+    : [];
+  const hasCatalogueItems = catalogueItems.length > 0;
+
+  // Cart operations for catalogue items
+  const addToCart = (id: string) => {
+    setItemQuantities((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+  };
+  const removeFromCart = (id: string) => {
+    setItemQuantities((prev) => ({ ...prev, [id]: Math.max(0, (prev[id] || 0) - 1) }));
+  };
+
+  const selectedItems = catalogueItems.filter((item) => (itemQuantities[item._id] || 0) > 0);
+  const totalCartAmount = selectedItems.reduce(
+    (sum, item) => sum + (item.price || 0) * (itemQuantities[item._id] || 0),
+    0
+  );
+
+  // Amenities
+  const serviceAmenities: string[] = Array.isArray(apiService.amenities)
+    ? apiService.amenities
+    : [];
+
+  // Sections Jump Navigation
   const sections = [
     { label: "Overview", id: "overview" },
+    ...(hasCatalogueItems
+      ? [
+          {
+            label: apiService.category?.toLowerCase() === "dining" ? "Food Menu" : "Catalogue",
+            id: "catalogue",
+          },
+        ]
+      : []),
     ...(serviceAmenities.length > 0 ? [{ label: "Amenities", id: "amenities" }] : []),
     { label: "Reviews", id: "reviews" },
     { label: "Policies", id: "policies" },
@@ -234,9 +219,9 @@ export default function ServicesId() {
         {/* Header text */}
         <div>
           <div className="flex justify-between gap-10 pt-9 md:gap-0">
-            <h1 className="text-2xl font-bold text-dark md:text-3xl">{decodedTitle}</h1>
+            <h1 className="text-2xl font-bold text-dark md:text-3xl">{serviceName}</h1>
             <div className="flex gap-6">
-              <button>
+              <button aria-label="Save service">
                 <Icon
                   icon="solar:heart-angle-broken"
                   width="27"
@@ -245,11 +230,12 @@ export default function ServicesId() {
                 />
               </button>
               <button
+                aria-label="Share service"
                 onClick={async () => {
                   if (navigator.share) {
                     navigator.share({
-                      title: "Check this out",
-                      text: "Look at this room I found!",
+                      title: serviceName,
+                      text: serviceDescription,
                       url: window.location.href,
                     });
                   } else {
@@ -270,7 +256,8 @@ export default function ServicesId() {
 
           <p className="font-bold text-dark">Port Harcourt</p>
         </div>
-        {/* Buttons */}
+
+        {/* Buttons / Jump Links */}
         <div className="scrollbar-hide flex gap-8 overflow-x-auto whitespace-nowrap">
           {sections.map((item) => (
             <button
@@ -287,105 +274,196 @@ export default function ServicesId() {
           ))}
         </div>
 
-        {/* Image gallery */}
-        <div
-          id="overview"
-          className="mt-8 flex gap-4 overflow-x-auto md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-3 lg:grid-rows-2"
-        >
-          {visibleImages.map((img, index) => {
-            const isLast = index === visibleImages.length - 1;
+        {/* Image Gallery */}
+        {displayImages.length === 1 ? (
+          <div
+            id="overview"
+            className="mt-8 h-72 w-full overflow-hidden rounded-xl border border-primary shadow-md md:h-[450px]"
+          >
+            <img
+              src={displayImages[0]}
+              alt={serviceName}
+              className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+            />
+          </div>
+        ) : (
+          <div
+            id="overview"
+            className="mt-8 flex gap-4 overflow-x-auto md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-3 lg:grid-rows-2"
+          >
+            {visibleImages.map((img, index) => {
+              const isLast = index === visibleImages.length - 1;
+              const hasMoreOverlay = isLast && remainingCount > 0;
 
-            return (
-              <div
-                key={index}
-                className={`group relative max-h-64 min-w-[85%] overflow-hidden rounded-xl border border-primary shadow-md md:h-full md:min-w-0 ${index === 0 ? "md:row-span-2 md:max-h-[unset]" : ""} `}
-              >
-                <img
-                  src={img}
-                  alt={currentService.title}
-                  className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-                    isLast ? "blur-sm" : ""
+              return (
+                <div
+                  key={index}
+                  className={`group relative max-h-64 min-w-[85%] overflow-hidden rounded-xl border border-primary shadow-md md:h-full md:min-w-0 ${
+                    index === 0 ? "md:row-span-2 md:max-h-[unset]" : ""
                   }`}
-                />
-
-                {isLast && remainingCount > 0 && (
-                  <button
-                    onClick={() => setShowSlider(true)}
-                    className="absolute inset-0 flex items-center justify-center bg-black/60"
-                  >
-                    <span className="text-2xl font-bold text-white">+{remainingCount} More</span>
-                  </button>
-                )}
-              </div>
-            );
-          })}
-          {/* slider */}
-          {showSlider && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-              {/* Close button */}
-              <button
-                onClick={() => setShowSlider(false)}
-                className="absolute right-8 top-7 z-50 rounded-full bg-white px-3 py-2 font-semibold text-primary"
-              >
-                ✕
-              </button>
-
-              {/* Slider */}
-              <div className="w-full max-w-3xl px-4">
-                <Swiper
-                  spaceBetween={20}
-                  slidesPerView={1}
-                  modules={[Navigation, Pagination, Scrollbar, A11y, EffectCube]}
-                  navigation
-                  pagination={{ clickable: true }}
-                  scrollbar={{ draggable: true }}
-                  effect={"cube"}
-                  cubeEffect={{
-                    shadow: true,
-                    slideShadows: true,
-                    shadowOffset: 20,
-                    shadowScale: 0.94,
-                  }}
                 >
-                  {images.map((img, index) => (
-                    <SwiperSlide key={index}>
-                      <img
-                        src={img}
-                        alt={`Slide ${index + 1}`}
-                        className="h-[70vh] w-full rounded-xl object-cover"
-                      />
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
-              </div>
-            </div>
-          )}
-        </div>
+                  <img
+                    src={img}
+                    alt={`${serviceName} image ${index + 1}`}
+                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+                      hasMoreOverlay ? "blur-sm" : ""
+                    }`}
+                  />
 
-        {/* Description & details */}
+                  {hasMoreOverlay && (
+                    <button
+                      onClick={() => setShowSlider(true)}
+                      className="absolute inset-0 flex items-center justify-center bg-black/60"
+                    >
+                      <span className="text-2xl font-bold text-white">+{remainingCount} More</span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Swiper Slider Modal */}
+            {showSlider && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+                <button
+                  onClick={() => setShowSlider(false)}
+                  className="absolute right-8 top-7 z-50 rounded-full bg-white px-3 py-2 font-semibold text-primary"
+                >
+                  ✕
+                </button>
+
+                <div className="w-full max-w-3xl px-4">
+                  <Swiper
+                    spaceBetween={20}
+                    slidesPerView={1}
+                    modules={[Navigation, Pagination, Scrollbar, A11y, EffectCube]}
+                    navigation
+                    pagination={{ clickable: true }}
+                    scrollbar={{ draggable: true }}
+                    effect={"cube"}
+                    cubeEffect={{
+                      shadow: true,
+                      slideShadows: true,
+                      shadowOffset: 20,
+                      shadowScale: 0.94,
+                    }}
+                  >
+                    {displayImages.map((img, index) => (
+                      <SwiperSlide key={index}>
+                        <img
+                          src={img}
+                          alt={`Slide ${index + 1}`}
+                          className="h-[70vh] w-full rounded-xl object-cover"
+                        />
+                      </SwiperSlide>
+                    ))}
+                  </Swiper>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Description & Details */}
         <div className="pt-10">
           <div className="flex flex-col items-start justify-between gap-10 lg:flex-row">
-            {/* Description */}
-            <div className="max-w-2xl space-y-4">
-              <h1 className="text-2xl font-bold text-dark md:text-3xl">Description</h1>
+            {/* Description Column */}
+            <div className="w-full max-w-2xl space-y-4">
+              <h2 className="text-2xl font-bold text-dark md:text-3xl">Description</h2>
 
-              <p className="leading-relaxed text-gray-700">
-                {serviceDescription}
-              </p>
+              <p className="leading-relaxed text-gray-700">{serviceDescription}</p>
 
-              {/* foodList */}
-              {currentService.hasFoodMenu && (
-                <div className="w-full py-8">
-                  <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Food Menu</h1>
-                  <FoodList />
+              {/* Catalogue / Menu Items (Live API Data) */}
+              {hasCatalogueItems && (
+                <div id="catalogue" className="w-full py-8">
+                  <h2 className="mb-4 text-2xl font-bold text-dark md:text-3xl">
+                    {apiService.category?.toLowerCase() === "dining" ? "Food Menu" : "Available Items"}
+                  </h2>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-2">
+                    {catalogueItems.map((item) => {
+                      const itemImg =
+                        typeof item.image === "string"
+                          ? item.image
+                          : item.image?.url || item.image?.secure_url || "";
+                      const quantity = itemQuantities[item._id] || 0;
+
+                      return (
+                        <div
+                          key={item._id}
+                          className="flex flex-col justify-between rounded-xl border border-gray-200 p-3 pb-5 shadow-sm transition hover:shadow-md"
+                        >
+                          <div>
+                            {/* Image */}
+                            <div className="relative h-48 w-full overflow-hidden rounded-xl bg-gray-100">
+                              {itemImg ? (
+                                <img
+                                  src={itemImg}
+                                  alt={item.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-gray-400">
+                                  <Icon icon="solar:gallery-wide-linear" width={40} height={40} />
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Details */}
+                            <div className="pt-4">
+                              <h3 className="text-lg font-semibold text-dark">{item.name}</h3>
+                              {item.description && (
+                                <p className="mt-1 text-sm text-gray-500 line-clamp-2">
+                                  {item.description}
+                                </p>
+                              )}
+                              {typeof item.price === "number" && (
+                                <p className="mt-2 text-base font-bold text-primary">
+                                  ₦{item.price.toLocaleString()}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Cart controls */}
+                          <div className="mt-4">
+                            {quantity === 0 ? (
+                              <button
+                                onClick={() => addToCart(item._id)}
+                                className="w-full rounded-xl bg-primary py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90"
+                              >
+                                Add to Order
+                              </button>
+                            ) : (
+                              <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-300 px-4 py-2">
+                                <button
+                                  onClick={() => removeFromCart(item._id)}
+                                  className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-lg font-bold text-dark transition hover:bg-gray-300"
+                                >
+                                  −
+                                </button>
+                                <span className="text-base font-bold text-dark">{quantity}</span>
+                                <button
+                                  onClick={() => addToCart(item._id)}
+                                  className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-lg font-bold text-white transition hover:bg-primary/90"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
-              {/* amenities */}
-              {serviceAmenities.length > 0 && (
-                <div className="mt-10">
-                  <h1 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h1>
 
-                  <div id="amenities" className="grid grid-cols-2 gap-x-16 gap-y-5 sm:grid-cols-2">
+              {/* Amenities (Live API Data) */}
+              {serviceAmenities.length > 0 && (
+                <div id="amenities" className="mt-10">
+                  <h2 className="mb-3 text-2xl font-bold text-dark md:text-3xl">Amenities</h2>
+
+                  <div className="grid grid-cols-2 gap-x-16 gap-y-5 sm:grid-cols-2">
                     {serviceAmenities.map((amenity: string, index: number) => (
                       <div key={`${amenity}-${index}`} className="flex items-center gap-4 py-1">
                         <Icon
@@ -436,42 +514,53 @@ export default function ServicesId() {
                   </div>
                 </div>
 
-                {/* Guests */}
+                {/* Service Category */}
                 <div className="border-b pb-3">
-                  <h2 className="font-semibold text-gray-700">Capacity / Guests</h2>
-                  <p className="text-sm text-gray-600">{currentService.guests}</p>
+                  <h3 className="font-semibold text-gray-700">Category</h3>
+                  <p className="text-sm text-gray-600">{apiService.category || "Hotel Service"}</p>
                 </div>
 
                 {/* Details */}
-                {currentService.hasFoodMenu ? (
+                {hasCatalogueItems ? (
                   <>
-                    <h2 className="font-semibold text-gray-700">Your Order</h2>
-                    {foodList.map((food) => {
-                      if (cartItems[food.id] > 0) {
-                        const quantity = cartItems[food.id];
-                        return (
-                          <div key={food.id}>
-                            <p className="text-sm font-bold text-gray-600"> {food.name}</p>
-                            <p className="text-sm text-gray-600">
-                              <span className="text-sm font-semibold text-primary"> ${food.price}</span>{" "}
-                              × {quantity}
-                            </p>
-                          </div>
-                        );
-                      }
-
-                      return null;
-                    })}
+                    <h3 className="font-semibold text-gray-700">Your Selection</h3>
+                    {selectedItems.length > 0 ? (
+                      <div className="space-y-2 border-b pb-3">
+                        {selectedItems.map((item) => {
+                          const quantity = itemQuantities[item._id] || 0;
+                          return (
+                            <div key={item._id} className="flex justify-between text-sm">
+                              <div>
+                                <p className="font-bold text-gray-700">{item.name}</p>
+                                <p className="text-xs text-gray-500">
+                                  <span className="font-semibold text-primary">
+                                    ₦{(item.price || 0).toLocaleString()}
+                                  </span>{" "}
+                                  × {quantity}
+                                </p>
+                              </div>
+                              <span className="font-semibold text-gray-700">
+                                ₦{((item.price || 0) * quantity).toLocaleString()}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm italic text-gray-500">
+                        Select items from the menu above to build your order.
+                      </p>
+                    )}
 
                     <div className="flex justify-between text-lg font-semibold">
                       <span>Total Price:</span>
-                      <span className="text-primary">${totalAmount}</span>
+                      <span className="text-primary">₦{totalCartAmount.toLocaleString()}</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between text-lg font-semibold">
                     <span>Rate:</span>
-                    <span className="text-primary">{servicePrice}</span>
+                    <span className="text-primary">{formattedPrice}</span>
                   </div>
                 )}
 
@@ -484,11 +573,12 @@ export default function ServicesId() {
                 </button>
               </div>
             </div>
-            {/* MODAL */}
+
+            {/* Booking Modal */}
             <Modal
               closeModal={() => setModalClosed(!modalClosed)}
               isModalClosed={modalClosed}
-              parentClassName="!py-6 md:!py-10  !items-start flex items-center justify-center"
+              parentClassName="!py-6 md:!py-10 !items-start flex items-center justify-center"
               className="!w-11/12 md:!w-fit"
             >
               <div className="w-full rounded-2xl bg-white p-4 shadow-xl md:min-w-[28rem] md:p-7">
@@ -504,11 +594,15 @@ export default function ServicesId() {
                 <div className="mt-3 flex flex-col">
                   {/* Header */}
                   <div className="space-y-1">
-                    <h1 className="text-lg font-bold text-dark md:text-2xl">Book {decodedTitle}</h1>
+                    <h2 className="text-lg font-bold text-dark md:text-2xl">Book {serviceName}</h2>
                     <p className="text-sm font-medium text-gray-600 md:text-base">
                       Enjoy your experience in comfort. Reserve your space now.
                     </p>
-                    <h2 className="text-xl font-semibold text-primary">{servicePrice}</h2>
+                    <h3 className="text-xl font-semibold text-primary">
+                      {hasCatalogueItems && totalCartAmount > 0
+                        ? `₦${totalCartAmount.toLocaleString()}`
+                        : formattedPrice}
+                    </h3>
                   </div>
 
                   {/* Form */}
@@ -555,7 +649,7 @@ export default function ServicesId() {
                           country="ng"
                           placeholder="Phone Number"
                           value={phone.value}
-                          onChange={(phone) => setPhone({ value: phone })}
+                          onChange={(val) => setPhone({ value: val })}
                           inputClass="!w-full !bg-transparent !h-[2.75rem] border-2 rounded-md"
                           buttonClass="!bg-transparent !shadow-none !rounded-l-md"
                           containerClass="!w-full !rounded-md border border-neutral-300"
@@ -575,6 +669,7 @@ export default function ServicesId() {
                           placeholder="Date Of Birth"
                         />
                       </div>
+
                       {/* Guest */}
                       <div className="flex flex-col gap-1 text-left">
                         <label className="text-sm font-semibold text-dark/70">Guests</label>
@@ -589,10 +684,10 @@ export default function ServicesId() {
                           placeholder="Number of Guest"
                         />
                       </div>
-                      {/* Description */}
+
+                      {/* Special Request */}
                       <div className="flex flex-col gap-1 text-left">
                         <label className="font-semibold text-dark/70">Special Request</label>
-
                         <Input
                           name="specialRequest"
                           type="text-area"
@@ -606,7 +701,7 @@ export default function ServicesId() {
 
                   {/* Action Button */}
                   <div className="mt-6 w-full">
-                    <Link to={`/payment/${slug}/?type=services&id=${4354}`}>
+                    <Link to={`/payment/${slug}/?type=services&id=4354`}>
                       <button className="w-full rounded-xl bg-primary px-6 py-4 text-sm font-semibold text-white transition hover:bg-primary/90 md:text-base">
                         Proceed to Booking
                       </button>
@@ -618,10 +713,12 @@ export default function ServicesId() {
           </div>
         </div>
 
-        {/* review and testimony */}
+        {/* Reviews Section */}
         <section id="reviews">
           <ReviewAndTestimony />
         </section>
+
+        {/* Policies Section */}
         <section id="policies">
           <Policies />
         </section>
@@ -670,9 +767,8 @@ const reviews = [
 export function ReviewAndTestimony() {
   return (
     <div className="pt-10">
-      <h1 className="mb-4 text-2xl font-bold text-dark md:text-3xl">Reviews</h1>
+      <h2 className="mb-4 text-2xl font-bold text-dark md:text-3xl">Reviews</h2>
       <div className="mb-8 flex flex-row items-center gap-2 text-right">
-        {/* rating */}
         <span className="flex items-center rounded-b-lg rounded-r-lg bg-blue-100 p-2 font-semibold leading-tight text-info">
           4.9
         </span>
@@ -680,30 +776,23 @@ export function ReviewAndTestimony() {
         <span className="text-sm text-grey">100 reviews</span>
       </div>
 
-      {/* overall rating */}
-      <h1 className="mb-4 text-xl font-bold text-dark">Overall Rating</h1>
+      <h3 className="mb-4 text-xl font-bold text-dark">Overall Rating</h3>
       <div className="w-full max-w-md space-y-3">
         {ratingSummary.map((item) => (
           <div key={item.stars} className="flex items-center gap-3">
-            {/* Number Only */}
             <div className="w-6 text-center text-sm font-semibold text-gray-700">{item.stars}</div>
-
-            {/* Bar */}
             <div className="relative h-2 flex-1 rounded-full bg-gray-200">
               <div className="h-2 rounded-full bg-primary" style={{ width: `${item.percent}%` }} />
             </div>
-
-            {/* Percentage */}
             <span className="w-10 text-right text-sm text-gray-500">{item.percent}%</span>
           </div>
         ))}
       </div>
-      {/* testimonial */}
+
       <div className="mt-8 grid w-full gap-6 md:grid-cols-2 lg:grid-cols-3">
         {reviews.map((review) => (
           <div key={review.id} className="rounded-xl border bg-white p-4 shadow-md sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Image + Name */}
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full border bg-gray-200"></div>
                 <div className="flex flex-col text-sm sm:text-base">
@@ -712,16 +801,13 @@ export function ReviewAndTestimony() {
                 </div>
               </div>
 
-              {/* Rating */}
               <span className="flex items-center rounded-b-lg rounded-r-lg bg-blue-100 p-2 font-semibold leading-tight text-info">
                 {review.rating}
               </span>
             </div>
 
-            {/* Guest Text */}
             <p className="mt-3 text-sm text-gray-700">{review.guest}</p>
 
-            {/* Button */}
             <div className="mt-6 flex justify-end">
               <button className="rounded-xl border border-primary px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white">
                 Show More
@@ -730,72 +816,12 @@ export function ReviewAndTestimony() {
           </div>
         ))}
       </div>
-      {/* show all review */}
+
       <div className="mt-6">
         <button className="rounded-xl border border-primary px-6 py-3 text-base font-semibold text-primary transition hover:bg-primary hover:text-white">
           Show All Reviews
         </button>
       </div>
-    </div>
-  );
-}
-
-export function FoodList() {
-  const { addToCart, cartItems, removeFromCart, updateFoodListItemCount } =
-    useContext(FoodListContext)!;
-  return (
-    <div className="grid grid-cols-2 gap-6 md:grid md:grid-cols-3">
-      {foodList.map((food) => (
-        <div key={food.id} className="rounded-xl border p-2 pb-5 shadow-md">
-          {/* Image */}
-          <div className="relative h-[320px] w-full overflow-hidden rounded-xl md:h-[260px]">
-            <img src={food.img} alt={food.name} className="h-full w-full object-cover" />
-          </div>
-
-          {/* Content */}
-          <div className="pt-5">
-            <p className="text-lg font-semibold">{food.name}</p>
-
-            <p className="font-semibold text-primary">${food.price}</p>
-
-            {/* Add to Cart {cartItems[food.id] > 0 ? `(${cartItems[food.id]})` : ""} */}
-            {cartItems[food.id] === 0 ? (
-              <button
-                onClick={() => addToCart(food.id)}
-                className="mt-4 w-full rounded-xl bg-primary py-3 font-semibold text-white transition hover:bg-primary/90"
-              >
-                Add to Cart
-              </button>
-            ) : (
-              <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-gray-300 px-4 py-2">
-                {/* Minus */}
-                <button
-                  onClick={() => removeFromCart(food.id)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-lg font-bold"
-                >
-                  −
-                </button>
-
-                {/* Input */}
-                <input
-                  min={0}
-                  value={cartItems[food.id]}
-                  onChange={(e) => updateFoodListItemCount(food.id, Number(e.target.value))}
-                  className="w-16 rounded-lg border border-gray-400 text-center text-lg font-semibold focus:border-primary focus:outline-none"
-                />
-
-                {/* Plus */}
-                <button
-                  onClick={() => addToCart(food.id)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-lg font-bold text-white"
-                >
-                  +
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
