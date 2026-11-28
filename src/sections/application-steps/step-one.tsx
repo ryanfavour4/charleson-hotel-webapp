@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/auth";
 import Footer from "@/layout/footer";
 import Input from "@/components/input";
 import { useCreateBooking } from "@/api/hooks/useBooking";
-import { formatDate } from "@/utils/format-date";
+import { formatDate, formatDateOnly, parseCalendarDate } from "@/utils/format-date";
 import { Link, useSearchParams } from "react-router";
 import { LoadingPopUp } from "@/layout/loading";
 import { useBookingStore } from "@/store/booking";
@@ -78,31 +78,32 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
   const [searchParams] = useSearchParams();
   const roomTypeId = searchParams.get("id");
 
-  // MEAL PLAN STATE
-  const [mealPlan, setMealPlan] = useState<MealPlan>({
-    breakfast: false,
-    dinner: false,
-    allInclusive: false,
-  });
-
-  // =============================
-  // 📌 CUSTOM HOOKS (API + STORE)
-  // =============================
-
   // Mutation for creating booking
   const { mutate, isPending } = useCreateBooking();
 
-  // Get booking filters from Zustand store
-  const { bookingFilters } = useBookingStore();
+  // Function to update booking response and persisted meal plan in store
+  const {
+    bookingFilters,
+    setBookingResponse,
+    mealPrice,
+    setBookingFilters,
+    selectedMealPlan,
+    setSelectedMealPlan,
+  } = useBookingStore();
 
-  // Extract values from booking filters
   const { checkInDate, checkOutDate, guests: GuestNum } = bookingFilters ?? {};
+  const mealPlan: MealPlan = useMemo(
+    () => ({
+      breakfast: Boolean(!selectedMealPlan?.allInclusive && selectedMealPlan?.breakfast),
+      dinner: Boolean(!selectedMealPlan?.allInclusive && selectedMealPlan?.dinner),
+      allInclusive: Boolean(selectedMealPlan?.allInclusive),
+    }),
+    [selectedMealPlan],
+  );
+  const setMealPlan = setSelectedMealPlan;
 
   // Get logged-in user
   const { auth } = useAuthStore();
-
-  // Function to update booking response in store
-  const { setBookingResponse, mealPrice, setBookingFilters } = useBookingStore();
 
   // =============================
   // 📌 LOCAL STORAGE DATA
@@ -123,22 +124,14 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
   // Toggle for editing guest count and dates
   const [isEditingGuest, setIsEditingGuest] = useState(false);
   const [isEditingDates, setIsEditingDates] = useState(false);
-  const [localCheckIn, setLocalCheckIn] = useState(
-    checkInDate ? new Date(checkInDate).toISOString().split("T")[0] : "",
-  );
-  const [localCheckOut, setLocalCheckOut] = useState(
-    checkOutDate ? new Date(checkOutDate).toISOString().split("T")[0] : "",
-  );
+  const [localCheckIn, setLocalCheckIn] = useState(formatDateOnly(checkInDate) ?? "");
+  const [localCheckOut, setLocalCheckOut] = useState(formatDateOnly(checkOutDate) ?? "");
 
   useEffect(() => {
-    if (checkInDate) {
-      const d = new Date(checkInDate);
-      if (!isNaN(d.getTime())) setLocalCheckIn(d.toISOString().split("T")[0]);
-    }
-    if (checkOutDate) {
-      const d = new Date(checkOutDate);
-      if (!isNaN(d.getTime())) setLocalCheckOut(d.toISOString().split("T")[0]);
-    }
+    const nextIn = formatDateOnly(checkInDate);
+    if (nextIn) setLocalCheckIn(nextIn);
+    const nextOut = formatDateOnly(checkOutDate);
+    if (nextOut) setLocalCheckOut(nextOut);
   }, [checkInDate, checkOutDate]);
 
   // Guests details array (for multiple guests)
@@ -162,27 +155,21 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
 
   useEffect(() => {
     // When bookingFilters changes,
-    // update local editable date
-    if (bookingFilters) {
+    // update local editable guest count safely
+    if (bookingFilters?.guests !== undefined && bookingFilters?.guests !== null) {
       setGuestCount({ value: String(bookingFilters.guests) });
     }
   }, [bookingFilters]);
 
   // CALCULATE NIGHTS TO UPDATE PRICE
-  function toDate(value: Date | string | null | undefined): Date | null {
-    if (!value) return null;
-    if (value instanceof Date) return value;
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-
-  const checkIn = toDate(checkInDate);
-  const checkOut = toDate(checkOutDate);
+  const checkIn = parseCalendarDate(checkInDate);
+  const checkOut = parseCalendarDate(checkOutDate);
   const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : null;
 
-  const breakfastPrice = Number(mealPrice?.breakfastPrice ?? room?.breakfastPrice ?? 0);
-  const dinnerPrice = Number(mealPrice?.dinnerPrice ?? room?.dinnerPrice ?? 0);
-  const allInclusivePrice = Number(mealPrice?.allInclusivePrice ?? room?.allInclusivePrice ?? 0);
+  const roomBasePrice = Number(room?.basePrice ?? price ?? 0);
+  const breakfastPrice = Number(room?.breakfastPrice ?? mealPrice?.breakfastPrice ?? 0);
+  const dinnerPrice = Number(room?.dinnerPrice ?? mealPrice?.dinnerPrice ?? 0);
+  const allInclusivePrice = Number(room?.allInclusivePrice ?? mealPrice?.allInclusivePrice ?? 0);
 
   const selectedMealPrice: number = mealPlan.allInclusive
     ? allInclusivePrice
@@ -194,7 +181,11 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
           ? dinnerPrice
           : 0;
 
-  const totalAmount = (Number(price) || 0) * (Number(nights) || 0);
+  const effectiveNights = Number(nights) || 0;
+  const effectiveGuestCount = Number(guestCount.value) || 1;
+  const roomTotal = roomBasePrice * effectiveNights;
+  const mealsTotal = selectedMealPrice * effectiveGuestCount * effectiveNights;
+  const totalAmount = roomTotal + mealsTotal;
   // =============================
   // 📌 VALIDATE GUEST INFORMATION
   // =============================
@@ -279,17 +270,18 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
 
     //  Format guests for backend
     const payloadGuests = guests.map((g) => ({
-      firstName: g.firstName.value,
-      lastName: g.lastName.value,
-      email: g.email.value,
-      phone: g.phone.value,
+      firstName: g.firstName.value.trim(),
+      lastName: g.lastName.value.trim(),
+      email: g.email.value.trim(),
+      phoneNumber: g.phone.value.trim(),
     }));
-    const formattedCheckInDate =
-      checkInDate instanceof Date ? checkInDate.toISOString().split("T")[0] : (checkInDate ?? "");
-    const formattedCheckOutDate =
-      checkOutDate instanceof Date
-        ? checkOutDate.toISOString().split("T")[0]
-        : (checkOutDate ?? "");
+    const formattedCheckInDate = formatDateOnly(checkInDate) ?? "";
+    const formattedCheckOutDate = formatDateOnly(checkOutDate) ?? "";
+
+    if (!formattedCheckInDate || !formattedCheckOutDate) {
+      toast.error("Please select valid check-in and check-out dates.");
+      return;
+    }
 
     //  Prepare booking payload
     const bookingParams: CreateBookingPayload = {
@@ -378,9 +370,13 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                     onClick={() => {
                       if (isEditingDates) {
                         if (localCheckIn && localCheckOut) {
+                          if (localCheckIn >= localCheckOut) {
+                            toast.error("Check-out date must be after check-in date.");
+                            return;
+                          }
                           setBookingFilters({
-                            checkInDate: new Date(localCheckIn),
-                            checkOutDate: new Date(localCheckOut),
+                            checkInDate: formatDateOnly(localCheckIn),
+                            checkOutDate: formatDateOnly(localCheckOut),
                             guests: guestCount.value,
                           });
                         }
@@ -414,7 +410,21 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
 
                   <button
                     type="button"
-                    onClick={() => setIsEditingGuest((prev) => !prev)}
+                    onClick={() => {
+                      if (isEditingGuest) {
+                        const parsedGuests = Number(guestCount.value);
+                        if (!Number.isInteger(parsedGuests) || parsedGuests < 1) {
+                          toast.error("Please enter at least 1 guest.");
+                          return;
+                        }
+                        setBookingFilters({
+                          checkInDate: bookingFilters?.checkInDate ?? null,
+                          checkOutDate: bookingFilters?.checkOutDate ?? null,
+                          guests: String(parsedGuests),
+                        });
+                      }
+                      setIsEditingGuest((prev) => !prev);
+                    }}
                     className="font-semibold text-primary hover:underline"
                   >
                     {isEditingGuest ? "Done" : "Edit"}
@@ -574,8 +584,15 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                 </p>
 
                 <p className="text-sm font-semibold text-gray-600">
-                  Meal Selected: ₦{selectedMealPrice.toLocaleString()}/day
+                  Meal Selected: ₦{selectedMealPrice.toLocaleString()}/guest/day
                 </p>
+                {mealsTotal > 0 && (
+                  <p className="text-sm text-gray-600">
+                    Meals Total ({effectiveGuestCount}{" "}
+                    {effectiveGuestCount === 1 ? "guest" : "guests"} × {effectiveNights}{" "}
+                    {effectiveNights === 1 ? "night" : "nights"}): ₦{mealsTotal.toLocaleString()}
+                  </p>
+                )}
               </div>
 
               {/* Total */}

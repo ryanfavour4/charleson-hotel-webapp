@@ -9,7 +9,7 @@ import ReviewAndTestimony from "@/sections/room-id-page/review-testimony-page";
 import Policies from "@/sections/room-id-page/policies-page";
 import { SimilarRooms } from "@/sections/room-id-page/similar-rooms";
 import { useBookingStore } from "@/store/booking";
-import { formatDate } from "@/utils/format-date";
+import { formatDate, formatDateOnly, parseCalendarDate } from "@/utils/format-date";
 import { getIconByWord } from "@/utils/get-icon-by-word";
 import toast from "react-hot-toast";
 import CustomCalendar from "@/components/calender";
@@ -55,17 +55,9 @@ export default function RoomsId() {
 
   useEffect(() => {
     if (bookingFilters) {
-      const toDate = (v: string | Date | null | undefined) => {
-        if (!v) return null;
-        if (v instanceof Date) return v;
-
-        const parsed = new Date(v);
-        return isNaN(parsed.getTime()) ? null : parsed;
-      };
-
-      setCheckInDate(toDate(bookingFilters.checkInDate));
-      setCheckOutDate(toDate(bookingFilters.checkOutDate));
-      setGuests(bookingFilters.guests as string);
+      setCheckInDate(parseCalendarDate(bookingFilters.checkInDate));
+      setCheckOutDate(parseCalendarDate(bookingFilters.checkOutDate));
+      setGuests((bookingFilters.guests ?? "0") as string);
     }
   }, [bookingFilters]);
 
@@ -315,8 +307,8 @@ export default function RoomsId() {
                               setCheckInDate(e[0]);
                               setCheckOutDate(e[1]);
                               setBookingFilters({
-                                checkInDate: e[0],
-                                checkOutDate: e[1],
+                                checkInDate: formatDateOnly(e[0]),
+                                checkOutDate: formatDateOnly(e[1]),
                                 guests,
                               });
                               setIsCalendarOpen(false);

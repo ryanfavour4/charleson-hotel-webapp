@@ -1,7 +1,7 @@
 import { Icon } from "@iconify/react";
 import { Link, useParams } from "react-router";
 import { useEffect, useMemo, useState } from "react";
-import { formatDate } from "@/utils/format-date";
+import { formatDate, parseCalendarDate } from "@/utils/format-date";
 import { LoadingPopUp } from "@/layout/loading";
 import { Invoice } from "@/components/invoice";
 import toast from "react-hot-toast";
@@ -10,7 +10,7 @@ import { useEditBookingStatus, useGetBookingById } from "@/api/hooks/useBooking"
 import { getIconByWord } from "@/utils/get-icon-by-word";
 import { BookingByIdResponseBookings } from "@/api/hooks/types";
 import SkeletonLoader from "./skeleton-loader";
-import { snakeToSentence } from "@/utils/formatting";
+import { getGuestFullName, snakeToSentence } from "@/utils/formatting";
 import ConciergeOptions from "../../../../sections/active-reservations/concierge-options";
 import AlertBanner from "@/components/alert-banner/page";
 import { useInitializePayment } from "@/api/hooks/usePayment";
@@ -35,17 +35,12 @@ const ReservationDetailsPage = () => {
   const showRoomServiceButton = ["checkedin", "checked-in"].includes(bookings?.status ?? "");
 
   const MealPlan = useMemo(() => {
-    if (bookings?.roomTypeId?.allInclusivePrice) return "All Inclusive (All meals included)";
-    if (bookings?.roomTypeId?.breakfastPrice && bookings?.roomTypeId?.dinnerPrice)
-      return "Half Board (Breakfast + Dinner)";
-    if (bookings?.roomTypeId?.breakfastPrice) return "Breakfast only";
-    if (bookings?.roomTypeId?.dinnerPrice) return "Dinner only";
+    if (bookings?.allInclusive) return "All Inclusive (All meals included)";
+    if (bookings?.breakfast && bookings?.dinner) return "Half Board (Breakfast + Dinner)";
+    if (bookings?.breakfast) return "Breakfast only";
+    if (bookings?.dinner) return "Dinner only";
     return "No meal plan selected";
-  }, [
-    bookings?.roomTypeId?.allInclusivePrice,
-    bookings?.roomTypeId?.breakfastPrice,
-    bookings?.roomTypeId?.dinnerPrice,
-  ]);
+  }, [bookings?.allInclusive, bookings?.breakfast, bookings?.dinner]);
 
   // 2. Meal Calculations
 
@@ -62,7 +57,7 @@ const ReservationDetailsPage = () => {
       if (bookings?.dinner) mealsTotalPerDay += bookings?.roomTypeId?.dinnerPrice ?? 0;
     }
 
-    return mealsTotalPerDay * (bookings?.totalNights || 0);
+    return mealsTotalPerDay * guestCount * (bookings?.totalNights || 0);
   }, [
     bookings?.allInclusive,
     bookings?.breakfast,
@@ -71,6 +66,7 @@ const ReservationDetailsPage = () => {
     bookings?.roomTypeId?.breakfastPrice,
     bookings?.roomTypeId?.dinnerPrice,
     bookings?.totalNights,
+    guestCount,
   ]);
 
   // 3. Final Total
@@ -103,6 +99,9 @@ const ReservationDetailsPage = () => {
   }, [bookings]);
 
   if (!bookings) return <SkeletonLoader />;
+
+  const checkInDateObj = parseCalendarDate(bookings.checkInDate);
+  const checkOutDateObj = parseCalendarDate(bookings.checkOutDate);
 
   return (
     <div className="min-h-screen w-full lg:mr-4">
@@ -188,7 +187,6 @@ const ReservationDetailsPage = () => {
               {bookings?.numberOfGuests
                 ? `${bookings.numberOfGuests} Adult${bookings.numberOfGuests > 1 ? "s" : ""}`
                 : "No Guests"}
-              {bookings?.numberOfGuests > 1 ? "s" : ""}
             </p>
           </div>
         </div>
@@ -197,18 +195,18 @@ const ReservationDetailsPage = () => {
           <div className="flex flex-col items-center justify-center gap-1">
             <p>Check in</p>
             <p className="text-4xl font-semibold">
-              {(new Date(bookings?.checkInDate).getDate() || 1).toString().padStart(2, "0")}
+              {(checkInDateObj?.getDate() || 1).toString().padStart(2, "0")}
             </p>
             <p className="font-semibold">
-              {new Date(bookings?.checkInDate).toLocaleString("default", { month: "long" })}
+              {checkInDateObj?.toLocaleString("default", { month: "long" }) || "--"}
             </p>
             <div className="flex items-center justify-normal gap-1 text-xs">
               <Icon icon={"ic:baseline-access-alarm"} />
               <p>
-                {new Date(bookings?.checkInDate).toLocaleTimeString([], {
+                {checkInDateObj?.toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
-                })}
+                }) || "--"}
               </p>
             </div>
           </div>
@@ -218,19 +216,19 @@ const ReservationDetailsPage = () => {
           <div className="flex flex-col items-center justify-center gap-1">
             <p>Check out</p>
             <p className="text-4xl font-semibold">
-              {(new Date(bookings?.checkOutDate).getDate() || 1).toString().padStart(2, "0")}
+              {(checkOutDateObj?.getDate() || 1).toString().padStart(2, "0")}
             </p>
             <p className="font-semibold">
-              {new Date(bookings?.checkOutDate).toLocaleString("default", { month: "long" })}
+              {checkOutDateObj?.toLocaleString("default", { month: "long" }) || "--"}
             </p>
             <div className="flex items-center justify-normal gap-1 text-xs">
               <Icon icon={"ic:baseline-access-alarm"} />
               <p>
                 {" "}
-                {new Date(bookings?.checkOutDate).toLocaleTimeString([], {
+                {checkOutDateObj?.toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
-                })}
+                }) || "--"}
               </p>
             </div>
           </div>
@@ -278,7 +276,6 @@ const ReservationDetailsPage = () => {
               {bookings?.numberOfGuests
                 ? `${bookings.numberOfGuests} Adult${bookings.numberOfGuests > 1 ? "s" : ""}`
                 : "No Guests"}
-              {bookings?.numberOfGuests > 1 ? "s" : ""}
             </p>
           </div>
         </div>
@@ -287,19 +284,19 @@ const ReservationDetailsPage = () => {
           <div className="flex flex-col items-center justify-center gap-1">
             <p>Check in</p>
             <p className="text-3xl font-semibold">
-              {(new Date(bookings?.checkInDate).getDate() || 1).toString().padStart(2, "0")}
+              {(checkInDateObj?.getDate() || 1).toString().padStart(2, "0")}
             </p>
             <p className="font-semibold">
-              {new Date(bookings?.checkInDate).toLocaleString("default", { month: "long" })}
+              {checkInDateObj?.toLocaleString("default", { month: "long" }) || "--"}
             </p>
             <div className="flex items-center justify-normal gap-1 text-[10px]">
               <Icon icon={"ic:baseline-access-alarm"} />
               <p>
                 {" "}
-                {new Date(bookings?.checkInDate).toLocaleTimeString([], {
+                {checkInDateObj?.toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
-                })}
+                }) || "--"}
               </p>
             </div>
           </div>
@@ -307,19 +304,19 @@ const ReservationDetailsPage = () => {
           <div className="flex flex-col items-center justify-center gap-1">
             <p>Check out</p>
             <p className="text-3xl font-semibold">
-              {(new Date(bookings?.checkOutDate).getDate() || 1).toString().padStart(2, "0")}
+              {(checkOutDateObj?.getDate() || 1).toString().padStart(2, "0")}
             </p>
             <p className="font-semibold">
-              {new Date(bookings?.checkOutDate).toLocaleString("default", { month: "long" })}
+              {checkOutDateObj?.toLocaleString("default", { month: "long" }) || "--"}
             </p>
             <div className="flex items-center justify-normal gap-1 text-[10px]">
               <Icon icon={"ic:baseline-access-alarm"} />
               <p>
                 {" "}
-                {new Date(bookings?.checkOutDate).toLocaleTimeString([], {
+                {checkOutDateObj?.toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
-                })}
+                }) || "--"}
               </p>
             </div>
           </div>
@@ -387,12 +384,22 @@ const ReservationDetailsPage = () => {
             </p>
           </div>
           <div className="flex w-full items-center justify-between">
-            <p>Meal Price</p>
-            <p>₦{mealsTotal?.toLocaleString()}</p>
+            <p>Meal Price ({MealPlan})</p>
+            <p>
+              {new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN",
+              }).format(mealsTotal || 0)}
+            </p>
           </div>
-          <div className="flex w-full items-center justify-between">
-            <p>10% VAT</p>
-            <p>₦0.00</p>
+          <div className="flex w-full items-center justify-between text-sm text-neutral-600">
+            <p>Subtotal</p>
+            <p>
+              {new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: "NGN",
+              }).format((bookings?.pricePerNight * bookings?.totalNights || 0) + (mealsTotal || 0))}
+            </p>
           </div>
 
           <div className="flex w-full items-center justify-between text-lg font-bold">
@@ -408,20 +415,19 @@ const ReservationDetailsPage = () => {
 
         {/* GUEST DETAILS AND AMENITIES SECTION  */}
         <div className="flex flex-col gap-2 py-4">
-          {bookings?.guests.length > 0 && (
+          {bookings?.guests?.length > 0 && (
             <p>
-              <strong>Guest name(s):</strong> {bookings?.guests[0]?.firstName ?? ""}
+              <strong>Guest name(s):</strong> {getGuestFullName(bookings.guests) || "--"}
               {bookings?.guests.slice(1).map((guest, index) => (
                 <span key={index}>
-                  , {guest.firstName} {guest.lastName}
+                  , {`${guest.firstName || ""} ${guest.lastName || ""}`.trim()}
                 </span>
               ))}{" "}
-              <span>/ for max. {bookings?.roomTypeId.maxGuests} people</span>
+              <span>/ for max. {bookings?.roomTypeId?.maxGuests} people</span>
             </p>
           )}
           <p>
-            <strong>Meal Plan:</strong>
-            {MealPlan || "There is no meal included in the rate for this apartment."}
+            <strong>Meal Plan:</strong> {MealPlan || "No meal plan selected"}
           </p>
           {/* AMENITIES  */}
           <div className="flex flex-wrap items-start justify-normal gap-5 pt-4 md:pl-5">

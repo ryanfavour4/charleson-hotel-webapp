@@ -1,6 +1,8 @@
 "use client";
 import { GetBookingsResponseBooking } from "@/api/hooks/types";
 import { getStatusBadgeClass } from "@/components/status-indicator";
+import { parseCalendarDate } from "@/utils/format-date";
+import { getAllGuestNames, getInvoiceBreakdown } from "@/utils/formatting";
 import { useEffect } from "react";
 
 const Invoice = () => {
@@ -12,8 +14,17 @@ const Invoice = () => {
     day: "numeric",
   });
 
-  const checkInDate = new Date(booking.checkInDate);
-  const checkOutDate = new Date(booking.checkOutDate);
+  const checkInDate = parseCalendarDate(booking.checkInDate);
+  const checkOutDate = parseCalendarDate(booking.checkOutDate);
+  const guestName = getAllGuestNames(booking?.guests, booking?.userId?.fullName || "Guest");
+  const breakdown = getInvoiceBreakdown(booking);
+  const formatCurrency = (v: number) =>
+    new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(v || 0);
+  const guestEmail = booking?.guests?.[0]?.email || booking?.userId?.email || "";
+  const primaryGuest = booking?.guests?.[0] as
+    | { phoneNumber?: string; phone?: string }
+    | undefined;
+  const guestPhone = primaryGuest?.phoneNumber || primaryGuest?.phone || "N/A";
 
   useEffect(() => {
     setTimeout(() => {
@@ -44,11 +55,9 @@ const Invoice = () => {
         <div>
           <h3 className="mb-3 font-bold text-[#916001]">INVOICE TO</h3>
           <div className="space-y-1 text-sm">
-            <p className="font-semibold">
-              {booking?.guests[0].firstName} {booking.guests[0].lastName}
-            </p>
-            <p>{booking.userId.email}</p>
-            <p>Phone: {booking.guests[0].phone || "N/A"}</p>
+            <p className="font-semibold">{guestName}</p>
+            <p>{guestEmail}</p>
+            <p>Phone: {guestPhone}</p>
             <p className="text-xs text-neutral-600">Booking ID: {booking._id}</p>
           </div>
         </div>
@@ -58,8 +67,7 @@ const Invoice = () => {
               <span className="font-semibold">Invoice Date:</span> {invoiceDate}
             </p>
             <p className="text-sm">
-              <span className="font-semibold">Invoice #:</span> INV-
-              {booking._id.slice(-8).toUpperCase()}
+              <span className="font-semibold">Invoice #:</span> {breakdown.invoiceNumber}
             </p>
             <p
               className={`mt-2 inline-block rounded-lg px-3 py-1 text-xs font-semibold `}
@@ -80,22 +88,30 @@ const Invoice = () => {
           </div>
           <div>
             <p className="text-xs font-semibold uppercase text-neutral-600">Check In</p>
-            <p className="mt-1 font-semibold">{checkInDate.toLocaleDateString("en-NG")}</p>
+            <p className="mt-1 font-semibold">
+              {checkInDate ? checkInDate.toLocaleDateString("en-NG") : "--"}
+            </p>
             <p className="text-xs text-neutral-600">
-              {checkInDate.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {checkInDate
+                ? checkInDate.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "--"}
             </p>
           </div>
           <div>
             <p className="text-xs font-semibold uppercase text-neutral-600">Check Out</p>
-            <p className="mt-1 font-semibold">{checkOutDate.toLocaleDateString("en-NG")}</p>
+            <p className="mt-1 font-semibold">
+              {checkOutDate ? checkOutDate.toLocaleDateString("en-NG") : "--"}
+            </p>
             <p className="text-xs text-neutral-600">
-              {checkOutDate.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {checkOutDate
+                ? checkOutDate.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "--"}
             </p>
           </div>
           <div>
@@ -150,20 +166,29 @@ const Invoice = () => {
           <tbody>
             <tr className="border-b border-neutral-200">
               <td className="py-3 text-sm">{booking.roomTypeId.name}</td>
-              <td className="py-3 text-center text-sm">{booking.totalNights}</td>
+              <td className="py-3 text-center text-sm">{breakdown.nights}</td>
               <td className="py-3 text-right text-sm">
-                {new Intl.NumberFormat("en-NG", {
-                  style: "currency",
-                  currency: "NGN",
-                }).format(booking.pricePerNight)}
+                {formatCurrency(breakdown.pricePerNight)}
               </td>
               <td className="py-3 text-right text-sm font-semibold">
-                {new Intl.NumberFormat("en-NG", {
-                  style: "currency",
-                  currency: "NGN",
-                }).format(booking.pricePerNight * booking.totalNights)}
+                {formatCurrency(breakdown.roomSubtotal)}
               </td>
             </tr>
+            {(breakdown.hasMealPlan || breakdown.mealsSubtotal > 0) && (
+              <tr className="border-b border-neutral-200">
+                <td className="py-3 text-sm">
+                  Meal Plan — {breakdown.mealPlanLabel} ({breakdown.guestCount}{" "}
+                  {breakdown.guestCount === 1 ? "guest" : "guests"})
+                </td>
+                <td className="py-3 text-center text-sm">{breakdown.nights}</td>
+                <td className="py-3 text-right text-sm">
+                  {formatCurrency(breakdown.mealsUnitPerNight)}
+                </td>
+                <td className="py-3 text-right text-sm font-semibold">
+                  {formatCurrency(breakdown.mealsSubtotal)}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -174,31 +199,12 @@ const Invoice = () => {
           <div className="space-y-3 rounded-lg bg-neutral-50 p-4">
             <div className="flex justify-between text-sm">
               <span>Subtotal:</span>
-              <span>
-                {new Intl.NumberFormat("en-NG", {
-                  style: "currency",
-                  currency: "NGN",
-                }).format(booking.basePrice || 0) || " 0.00"}
-              </span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span>Tax (10% VAT):</span>
-              <span>
-                {new Intl.NumberFormat("en-NG", {
-                  style: "currency",
-                  currency: "NGN",
-                }).format(booking.amount * 0.1)}
-              </span>
+              <span>{formatCurrency(breakdown.subtotal)}</span>
             </div>
             <div className="border-t-2 border-[#916001] pt-3">
               <div className="flex justify-between font-bold text-[#916001]">
                 <span>TOTAL AMOUNT:</span>
-                <span>
-                  {new Intl.NumberFormat("en-NG", {
-                    style: "currency",
-                    currency: "NGN",
-                  }).format(booking.amount)}
-                </span>
+                <span>{formatCurrency(breakdown.totalAmount)}</span>
               </div>
             </div>
           </div>

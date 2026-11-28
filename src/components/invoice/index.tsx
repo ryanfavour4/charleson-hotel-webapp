@@ -1,4 +1,6 @@
 import { BookingByIdResponseBookings } from "@/api/hooks/types";
+import { parseCalendarDate } from "@/utils/format-date";
+import { getAllGuestNames, getInvoiceBreakdown } from "@/utils/formatting";
 import { getStatusBadgeClass } from "../status-indicator";
 
 export interface InvoiceProps {
@@ -13,8 +15,13 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
     day: "numeric",
   });
 
-  const checkInDate = new Date(booking.checkInDate);
-  const checkOutDate = new Date(booking.checkOutDate);
+  const checkInDate = parseCalendarDate(booking.checkInDate);
+  const checkOutDate = parseCalendarDate(booking.checkOutDate);
+  const guestDisplayName = getAllGuestNames(
+    booking?.guests,
+    booking.userId?.fullName || "Guest",
+  );
+  const breakdown = getInvoiceBreakdown(booking);
 
   const formatCurrency = (v: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(v || 0);
@@ -69,10 +76,10 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
           <div>
             <h3 style={{ margin: "0 0 8px 0", color: "#916001" }}>INVOICE TO</h3>
-            <div style={{ fontWeight: 600 }}>
-              {booking?.guests?.[0]?.firstName} {booking?.guests?.[0]?.lastName}
+            <div style={{ fontWeight: 600 }}>{guestDisplayName}</div>
+            <div style={{ color: "#6b7280" }}>
+              {booking?.guests?.[0]?.email || booking.userId?.email || ""}
             </div>
-            <div style={{ color: "#6b7280" }}>{booking.userId?.email || ""}</div>
             <div style={{ color: "#6b7280", marginTop: 6 }}>Booking ID: {booking._id}</div>
           </div>
           <div style={{ textAlign: "right" }}>
@@ -80,7 +87,7 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
               <strong>Invoice Date:</strong> {invoiceDate}
             </div>
             <div>
-              <strong>Invoice #:</strong> INV-{String(booking._id).slice(-8).toUpperCase()}
+              <strong>Invoice #:</strong> {breakdown.invoiceNumber}
             </div>
             <div
               style={{
@@ -112,13 +119,17 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
               <div style={{ color: "#6b7280", fontSize: 12, textTransform: "uppercase" }}>
                 Check In
               </div>
-              <div style={{ fontWeight: 600 }}>{checkInDate.toLocaleDateString("en-NG")}</div>
+              <div style={{ fontWeight: 600 }}>
+                {checkInDate ? checkInDate.toLocaleDateString("en-NG") : "--"}
+              </div>
             </div>
             <div>
               <div style={{ color: "#6b7280", fontSize: 12, textTransform: "uppercase" }}>
                 Check Out
               </div>
-              <div style={{ fontWeight: 600 }}>{checkOutDate.toLocaleDateString("en-NG")}</div>
+              <div style={{ fontWeight: 600 }}>
+                {checkOutDate ? checkOutDate.toLocaleDateString("en-NG") : "--"}
+              </div>
             </div>
             <div>
               <div style={{ color: "#6b7280", fontSize: 12, textTransform: "uppercase" }}>
@@ -144,14 +155,29 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
             <tbody>
               <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
                 <td style={{ padding: "12px" }}>{booking.roomTypeId?.name}</td>
-                <td style={{ padding: "12px", textAlign: "center" }}>{booking.totalNights}</td>
+                <td style={{ padding: "12px", textAlign: "center" }}>{breakdown.nights}</td>
                 <td style={{ padding: "12px", textAlign: "right" }}>
-                  {formatCurrency(booking.pricePerNight)}
+                  {formatCurrency(breakdown.pricePerNight)}
                 </td>
                 <td style={{ padding: "12px", textAlign: "right", fontWeight: 600 }}>
-                  {formatCurrency(booking.pricePerNight * booking.totalNights)}
+                  {formatCurrency(breakdown.roomSubtotal)}
                 </td>
               </tr>
+              {(breakdown.hasMealPlan || breakdown.mealsSubtotal > 0) && (
+                <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
+                  <td style={{ padding: "12px" }}>
+                    Meal Plan — {breakdown.mealPlanLabel} ({breakdown.guestCount}{" "}
+                    {breakdown.guestCount === 1 ? "guest" : "guests"})
+                  </td>
+                  <td style={{ padding: "12px", textAlign: "center" }}>{breakdown.nights}</td>
+                  <td style={{ padding: "12px", textAlign: "right" }}>
+                    {formatCurrency(breakdown.mealsUnitPerNight)}
+                  </td>
+                  <td style={{ padding: "12px", textAlign: "right", fontWeight: 600 }}>
+                    {formatCurrency(breakdown.mealsSubtotal)}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -162,11 +188,7 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
             <div style={{ background: "#f9fafb", padding: 12, borderRadius: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                 <span>Subtotal:</span>
-                <span>{formatCurrency(booking.basePrice || 0)}</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-                <span>Tax (10% VAT):</span>
-                <span>{formatCurrency(booking.amount * 0.1)}</span>
+                <span>{formatCurrency(breakdown.subtotal)}</span>
               </div>
               <div
                 style={{
@@ -179,7 +201,7 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
               >
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>TOTAL AMOUNT:</span>
-                  <span>{formatCurrency(booking.amount)}</span>
+                  <span>{formatCurrency(breakdown.totalAmount)}</span>
                 </div>
               </div>
             </div>

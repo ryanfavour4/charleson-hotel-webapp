@@ -322,6 +322,7 @@ export interface BookingByIdResponseBookings {
     lastName: string;
     email?: string;
     phone?: string;
+    phoneNumber?: string;
   }[];
 
   basePrice: number;
@@ -449,6 +450,7 @@ export interface Guest {
   firstName?: string;
   email?: string;
   phone?: string;
+  phoneNumber?: string;
 }
 
 export interface UploadFileResponse {

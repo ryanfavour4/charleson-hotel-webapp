@@ -8,12 +8,13 @@ import RoomsCard from "./rooms-cards";
 import { useGetAllRoomsTypes } from "@/api/hooks/useRoomTypes";
 import { RoomCardSkeleton } from "./rooms-cards";
 import { useBookingStore } from "@/store/booking";
+import { formatDateOnly, parseCalendarDate } from "@/utils/format-date";
 import toast from "react-hot-toast";
 
 export type LSBookingFilterType = {
   guests: number | string;
-  checkInDate: Date | null;
-  checkOutDate: Date | null;
+  checkInDate: string | Date | null;
+  checkOutDate: string | Date | null;
 };
 
 export type Filters = {
@@ -110,11 +111,21 @@ export default function RoomList() {
       toast.error("Please select check-in and check-out dates.");
       return;
     }
-    setBookingFilters({ checkInDate, checkOutDate, guests });
+    setBookingFilters({
+      checkInDate: formatDateOnly(checkInDate),
+      checkOutDate: formatDateOnly(checkOutDate),
+      guests,
+    });
   }
 
   useEffect(() => {
-    if (checkInDate && checkOutDate) setBookingFilters({ checkInDate, checkOutDate, guests });
+    if (checkInDate && checkOutDate) {
+      setBookingFilters({
+        checkInDate: formatDateOnly(checkInDate),
+        checkOutDate: formatDateOnly(checkOutDate),
+        guests,
+      });
+    }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkInDate, checkOutDate, guests]);
@@ -125,9 +136,9 @@ export default function RoomList() {
   // =====================================================
   useEffect(() => {
     if (bookingFilters) {
-      setCheckInDate(bookingFilters.checkInDate ? new Date(bookingFilters.checkInDate) : null);
-      setCheckOutDate(bookingFilters.checkOutDate ? new Date(bookingFilters.checkOutDate) : null);
-      setGuests(bookingFilters.guests as string);
+      setCheckInDate(parseCalendarDate(bookingFilters.checkInDate));
+      setCheckOutDate(parseCalendarDate(bookingFilters.checkOutDate));
+      setGuests((bookingFilters.guests ?? "0") as string);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

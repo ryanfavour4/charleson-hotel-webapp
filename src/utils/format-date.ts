@@ -55,18 +55,26 @@ export function getReadableDate(date: Date) {
 //? formatDate(@input).commaDateFormat; // "23 Jul, 2024"
 //? formatDate(@input).slashNumberDateFormat; // "23/07/2024"
 
-export function formatDate(dateString: string | Date) {
-  let date: Date;
-
-  if (typeof dateString === "string") {
-    const ymd = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/);
+export function parseCalendarDate(value: string | Date | null | undefined): Date | null {
+  if (!value) return null;
+  if (typeof value === "string") {
+    const ymd = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (ymd) {
-      date = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
-    } else {
-      date = new Date(dateString);
+      return new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
     }
-  } else {
-    date = new Date(dateString);
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime())
+      ? null
+      : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  }
+  if (Number.isNaN(value.getTime())) return null;
+  return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+}
+
+export function formatDate(dateString: string | Date) {
+  const date = parseCalendarDate(dateString);
+  if (!date) {
+    return { commaDateFormat: "", slashNumberDateFormat: "" };
   }
 
   // Options for the comma date format
@@ -82,12 +90,18 @@ export function formatDate(dateString: string | Date) {
 
   return { commaDateFormat, slashNumberDateFormat };
 }
-export const formatDateOnly = (date: Date | null) => {
+export const formatDateOnly = (date: Date | string | null | undefined) => {
   if (!date) return null;
+  if (typeof date === "string") {
+    const ymd = date.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymd) return `${ymd[1]}-${ymd[2]}-${ymd[3]}`;
+  }
+  const parsed = parseCalendarDate(date);
+  if (!parsed) return null;
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const year = parsed.getFullYear();
+  const month = String(parsed.getMonth() + 1).padStart(2, "0");
+  const day = String(parsed.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 };

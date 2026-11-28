@@ -14,7 +14,7 @@ import { useBookingStore } from "@/store/booking";
 import toast from "react-hot-toast";
 import AlertBanner from "@/components/alert-banner/page";
 import { useEditBookingStatus } from "@/api/hooks/useBooking";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 export default function StepTwo() {
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export default function StepTwo() {
   const [bookingModal, setBookingModal] = useState(false);
   const [holdPayModal, setHoldPayModal] = useState(false);
 
-  const bookings = bookingResponse.booking;
+  const bookings = bookingResponse?.booking;
   const totalPrice = bookings?.amount || 0;
 
   const MealPlan = useMemo(() => {
@@ -67,20 +67,59 @@ export default function StepTwo() {
   };
 
   useEffect(() => {
-    setBookingModal(true);
-  }, []);
+    if (bookings) {
+      setBookingModal(true);
+    }
+  }, [bookings]);
 
   const ChangeStatus = () => {
+    if (!bookings?._id) return;
     changeBookingStatus(
-      { bookingId: bookingResponse.booking._id, status: "hold" },
+      { bookingId: bookings._id, status: "hold" },
       {
         onSuccess: () => {
-          toast.success("This booking is been put on hold!");
-          navigate("/dashboard/reservations/details/" + bookingResponse.booking._id);
+          toast.success("This booking has been put on hold!");
+          navigate("/dashboard/reservations/details/" + bookings._id);
         },
       },
     );
   };
+
+  const isBookingConfirmed =
+    bookings?.status === "confirmed" || bookings?.paymentStatus === "paid";
+  const bookingModalTitle = isBookingConfirmed
+    ? "Booking Confirmed!"
+    : bookings?.status === "hold"
+      ? "Reservation Placed on Hold"
+      : "Reservation Saved — Payment Pending";
+  const bookingModalDescription = isBookingConfirmed
+    ? "Your booking has been confirmed."
+    : bookings?.status === "hold"
+      ? "Your reservation is currently on hold. Complete payment before the hold expires to confirm your stay."
+      : "Your reservation has been created and is awaiting payment. Choose a payment method to confirm your booking, or place it on hold.";
+
+  if (!bookings) {
+    return (
+      <div className="pt-10 md:px-12">
+        <div className="wrapper mx-auto max-w-lg rounded-2xl border border-gray-200 p-8 text-center shadow-sm">
+          <h2 className="text-xl font-bold text-dark">No Active Booking Selected</h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Please select a room and complete your booking details before proceeding to payment.
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Link to="/all-rooms" className="btn-primary px-6 py-2.5">
+              Browse Rooms
+            </Link>
+            <Link to="/dashboard/reservations" className="btn px-6 py-2.5">
+              My Reservations
+            </Link>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="pt-10 md:px-12">
       {isPending && <LoadingPopUp />}
@@ -90,8 +129,8 @@ export default function StepTwo() {
         <AlertBanner
           closeModal={() => setBookingModal(false)}
           icon={<Icon icon={"lucide:badge-check"} color="#4FBF67" fontSize={40} />}
-          title="Booking Confirmed!"
-          description=" Your booking has been confirmed. Please choose your payment method to complete your reservation."
+          title={bookingModalTitle}
+          description={bookingModalDescription}
           buttonText="Close"
           buttonFunction={() => setBookingModal(false)}
         />
@@ -180,7 +219,7 @@ export default function StepTwo() {
                 <div className="flex flex-col">
                   <span className="font-semibold">Check in</span>
                   <span className="text-xs text-gray-500">
-                    {formatDate(bookings?.checkInDate).commaDateFormat}
+                    {formatDate(bookings?.checkInDate ?? "").commaDateFormat}
                   </span>
                 </div>
               </div>
@@ -196,7 +235,7 @@ export default function StepTwo() {
                 <div className="flex flex-col">
                   <span className="font-semibold">Check out</span>
                   <span className="text-xs text-gray-500">
-                    {formatDate(bookings?.checkOutDate).commaDateFormat}
+                    {formatDate(bookings?.checkOutDate ?? "").commaDateFormat}
                   </span>
                 </div>
               </div>
@@ -214,7 +253,7 @@ export default function StepTwo() {
 
               <p className="text-sm text-gray-600">
                 For {bookings?.numberOfGuests || 1} persons (per night):{" "}
-                {bookings?.pricePerNight.toLocaleString()}
+                {bookings?.pricePerNight?.toLocaleString() ?? "0"}
               </p>
               <p className="text-sm text-gray-600">Meal Plan: {MealPlan}</p>
             </div>

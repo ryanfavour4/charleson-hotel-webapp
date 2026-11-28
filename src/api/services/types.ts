@@ -34,7 +34,7 @@ export type CreateBookingPayload = {
     firstName: string | undefined;
     lastName: string | undefined;
     email?: string | undefined;
-    phone?: string | undefined;
+    phoneNumber?: string | undefined;
   }[];
   breakfast?: boolean,
   dinner?: boolean,

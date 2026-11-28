@@ -125,7 +125,7 @@ export default function BookingConfirmation() {
                   <p className="text-sm text-gray-600">Capacity: 2 persons</p>
                   <p className="text-sm text-gray-600">
                     For {bookings?.numberOfGuests || 1} persons (per night):{" "}
-                    {bookings?.pricePerNight.toLocaleString()}
+                    {bookings?.pricePerNight?.toLocaleString() ?? "0"}
                   </p>
                   {/* <p className="text-sm text-gray-600">
                     For each additional person (per night): $50

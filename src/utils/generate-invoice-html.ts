@@ -1,3 +1,7 @@
+import { parseCalendarDate } from "./format-date";
+import { getAllGuestNames, getInvoiceBreakdown } from "./formatting";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function generateInvoiceHTML(booking: any) {
   const invoiceDate = new Date().toLocaleDateString('en-NG', {
     year: 'numeric',
@@ -5,15 +9,18 @@ export function generateInvoiceHTML(booking: any) {
     day: 'numeric',
   });
 
-  const checkInDate = new Date(booking.checkInDate);
-  const checkOutDate = new Date(booking.checkOutDate);
+  const checkInDate = parseCalendarDate(booking.checkInDate);
+  const checkOutDate = parseCalendarDate(booking.checkOutDate);
 
   const formatCurrency = (v: number) =>
     new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(v || 0);
 
-  const guestName = booking?.guests?.[0]
-    ? `${booking.guests[0].firstName} ${booking.guests[0].lastName}`
-    : booking.userId?.fullName || 'Guest';
+  const guestName = getAllGuestNames(
+    booking?.guests,
+    booking?.userId?.fullName || 'Guest',
+  );
+  const guestEmail = booking?.guests?.[0]?.email || booking?.userId?.email || '';
+  const breakdown = getInvoiceBreakdown(booking);
 
   const hotelName = booking?.hotelId?.name || 'Hotel';
   const hotelAddress = booking?.hotelId?.address || 'Hotel Address';
@@ -62,12 +69,12 @@ export function generateInvoiceHTML(booking: any) {
           <div>
             <h3>INVOICE TO</h3>
             <div style="font-weight:600">${guestName}</div>
-            <div class="muted">${booking.userId?.email || ''}</div>
+            <div class="muted">${guestEmail}</div>
             <div class="muted">Booking ID: ${booking._id}</div>
           </div>
           <div style="text-align:right">
             <div style="margin-bottom:8px"><strong>Invoice Date:</strong> ${invoiceDate}</div>
-            <div><strong>Invoice #:</strong> INV-${String(booking._id).slice(-8).toUpperCase()}</div>
+            <div><strong>Invoice #:</strong> ${breakdown.invoiceNumber}</div>
             <div style="margin-top:8px;padding:6px 10px;border-radius:6px;display:inline-block;background:${booking.status==='confirmed'?'#dcfce7':booking.status==='pending'?'#fef08a':'#fee2e2'};color:${booking.status==='confirmed'?'#166534':booking.status==='pending'?'#854d0e':'#991b1b'};font-weight:600">${(booking.status||'').toUpperCase()}</div>
           </div>
         </div>
@@ -81,11 +88,11 @@ export function generateInvoiceHTML(booking: any) {
             </div>
             <div>
               <div class="muted">Check In</div>
-              <div style="font-weight:600">${checkInDate.toLocaleDateString('en-NG')}</div>
+              <div style="font-weight:600">${checkInDate ? checkInDate.toLocaleDateString('en-NG') : '--'}</div>
             </div>
             <div>
               <div class="muted">Check Out</div>
-              <div style="font-weight:600">${checkOutDate.toLocaleDateString('en-NG')}</div>
+              <div style="font-weight:600">${checkOutDate ? checkOutDate.toLocaleDateString('en-NG') : '--'}</div>
             </div>
             <div>
               <div class="muted">Nights</div>
@@ -108,18 +115,27 @@ export function generateInvoiceHTML(booking: any) {
             <tbody>
               <tr>
                 <td>${booking.roomTypeId?.name||''}</td>
-                <td style="text-align:center">${booking.totalNights||1}</td>
-                <td style="text-align:right">${formatCurrency(booking.pricePerNight)}</td>
-                <td style="text-align:right;font-weight:600">${formatCurrency(booking.pricePerNight * (booking.totalNights||1))}</td>
+                <td style="text-align:center">${breakdown.nights}</td>
+                <td style="text-align:right">${formatCurrency(breakdown.pricePerNight)}</td>
+                <td style="text-align:right;font-weight:600">${formatCurrency(breakdown.roomSubtotal)}</td>
               </tr>
+              ${
+                breakdown.hasMealPlan || breakdown.mealsSubtotal > 0
+                  ? `<tr>
+                      <td>Meal Plan — ${breakdown.mealPlanLabel} (${breakdown.guestCount} ${breakdown.guestCount === 1 ? 'guest' : 'guests'})</td>
+                      <td style="text-align:center">${breakdown.nights}</td>
+                      <td style="text-align:right">${formatCurrency(breakdown.mealsUnitPerNight)}</td>
+                      <td style="text-align:right;font-weight:600">${formatCurrency(breakdown.mealsSubtotal)}</td>
+                    </tr>`
+                  : ''
+              }
             </tbody>
           </table>
         </div>
 
         <div class="summary">
-          <div style="margin-bottom:6px"><strong>Subtotal:</strong> ${formatCurrency(booking.basePrice||0)}</div>
-          <div style="margin-bottom:6px"><strong>Tax (10% VAT):</strong> ${formatCurrency(booking.amount * 0.1)}</div>
-          <div style="font-size:18px;margin-top:8px"><strong>TOTAL AMOUNT:</strong> ${formatCurrency(booking.amount)}</div>
+          <div style="margin-bottom:6px"><strong>Subtotal:</strong> ${formatCurrency(breakdown.subtotal)}</div>
+          <div style="font-size:18px;margin-top:8px"><strong>TOTAL AMOUNT:</strong> ${formatCurrency(breakdown.totalAmount)}</div>
         </div>
 
         <div class="footer">
