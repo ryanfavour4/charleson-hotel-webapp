@@ -19,10 +19,11 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
         {/* Image Section */}
         <div className="relative h-80 w-full overflow-hidden rounded-md p-2">
           {room.bookingAvailability === "fully-booked" && (
-            <span className="absolute left-4 top-4 z-10 rounded-full bg-rose-600/95 px-3 py-1 text-xs font-semibold text-white shadow-md">
+            <span className="absolute left-4 top-4 z-10 rounded-full bg-error/95 px-3 py-1 text-xs font-semibold text-light shadow-md">
               Fully Booked
             </span>
           )}
+
           <button className="absolute right-4 top-4 rounded-full bg-white p-1.5 shadow-md">
             <Icon icon="solar:heart-angle-broken" width="25" height="25" className="text-dark" />
           </button>
@@ -99,12 +100,10 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
 
           {/* Availability */}
           {room.bookingAvailability === "fully-booked" ? (
-            <p className="text-xs font-semibold text-rose-600">
-              Currently fully booked for online reservations
-            </p>
+            <p className="text-xs text-error">Currently fully booked for online reservations</p>
           ) : (
             room.totalRooms < 2 && (
-              <h1 className="text-xs text-error">Only 1 Room Available at this price</h1>
+              <p className="text-xs text-error">Only 1 Room Available at this price</p>
             )
           )}
           <div className="j mt-[10%] flex items-center justify-between">
@@ -115,7 +114,7 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
             </p>
 
             {room.bookingAvailability === "fully-booked" ? (
-              <span className="float-right w-fit rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+              <span className="float-right w-fit rounded-xl border border-error/20 bg-error/5 px-3 py-2 text-xs font-semibold text-error">
                 View Room
               </span>
             ) : (
