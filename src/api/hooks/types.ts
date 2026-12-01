@@ -165,6 +165,7 @@ export interface IGetAllRoomsTypesResData {
   rating: Rating;
   likes: number;
   status: string;
+  bookingAvailability?: "available" | "fully-booked";
   createdAt: string;
   updatedAt: string;
   __v: number;
@@ -293,6 +294,7 @@ export interface BookingByIdResponseBookings {
 
     likes: number;
     status: string;
+    bookingAvailability?: "available" | "fully-booked";
     discountPercent: number;
 
     createdAt: string;

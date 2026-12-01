@@ -1,6 +1,11 @@
 import { BookingByIdResponseBookings } from "@/api/hooks/types";
 import { parseCalendarDate } from "@/utils/format-date";
-import { getAllGuestNames, getInvoiceBreakdown } from "@/utils/formatting";
+import {
+  getAllGuestNames,
+  getInvoiceBreakdown,
+  getInvoiceHeading,
+  getInvoiceSubtitle,
+} from "@/utils/formatting";
 import { getStatusBadgeClass } from "../status-indicator";
 
 export interface InvoiceProps {
@@ -47,8 +52,10 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
           }}
         >
           <div>
-            <h1 style={{ color: "#916001", fontSize: 28, margin: 0 }}>INVOICE</h1>
-            <p style={{ color: "#6b7280", marginTop: 6 }}>Booking Confirmation</p>
+            <h1 style={{ color: "#916001", fontSize: 28, margin: 0 }}>
+              {getInvoiceHeading(booking)}
+            </h1>
+            <p style={{ color: "#6b7280", marginTop: 6 }}>{getInvoiceSubtitle(booking)}</p>
           </div>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
             <div style={{ textAlign: "right" }}>

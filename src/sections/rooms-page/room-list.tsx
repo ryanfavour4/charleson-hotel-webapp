@@ -119,13 +119,11 @@ export default function RoomList() {
   }
 
   useEffect(() => {
-    if (checkInDate && checkOutDate) {
-      setBookingFilters({
-        checkInDate: formatDateOnly(checkInDate),
-        checkOutDate: formatDateOnly(checkOutDate),
-        guests,
-      });
-    }
+    setBookingFilters({
+      checkInDate: checkInDate ? formatDateOnly(checkInDate) : bookingFilters?.checkInDate ?? null,
+      checkOutDate: checkOutDate ? formatDateOnly(checkOutDate) : bookingFilters?.checkOutDate ?? null,
+      guests: guests && Number(guests) > 0 ? guests : "1",
+    });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkInDate, checkOutDate, guests]);
@@ -138,7 +136,9 @@ export default function RoomList() {
     if (bookingFilters) {
       setCheckInDate(parseCalendarDate(bookingFilters.checkInDate));
       setCheckOutDate(parseCalendarDate(bookingFilters.checkOutDate));
-      setGuests((bookingFilters.guests ?? "0") as string);
+      if (bookingFilters.guests && Number(bookingFilters.guests) > 0) {
+        setGuests(String(bookingFilters.guests));
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -66,6 +66,12 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
               className="h-56 w-full rounded-t-xl object-cover md:h-72"
             />
 
+            {room.bookingAvailability === "fully-booked" && (
+              <span className="absolute left-3 top-3 rounded-full bg-rose-600/95 px-3 py-1 text-xs font-semibold text-white shadow-md">
+                Fully Booked
+              </span>
+            )}
+
             {/* Heart Icon */}
             <button className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-md">
               <Icon icon="solar:heart-angle-broken" width="25" height="25" className="" />

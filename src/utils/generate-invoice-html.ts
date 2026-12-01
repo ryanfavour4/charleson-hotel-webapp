@@ -1,5 +1,10 @@
 import { parseCalendarDate } from "./format-date";
-import { getAllGuestNames, getInvoiceBreakdown } from "./formatting";
+import {
+  getAllGuestNames,
+  getInvoiceBreakdown,
+  getInvoiceHeading,
+  getInvoiceSubtitle,
+} from "./formatting";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function generateInvoiceHTML(booking: any) {
@@ -56,8 +61,8 @@ export function generateInvoiceHTML(booking: any) {
       <div class="container">
         <div class="header">
           <div>
-            <div class="title">INVOICE</div>
-            <div class="muted">Booking Confirmation</div>
+            <div class="title">${getInvoiceHeading(booking)}</div>
+            <div class="muted">${getInvoiceSubtitle(booking)}</div>
           </div>
           <div style="text-align:right">
             <div style="font-weight:700;color:#916001">${hotelName}</div>

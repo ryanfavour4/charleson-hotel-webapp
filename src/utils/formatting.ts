@@ -131,3 +131,33 @@ export const getInvoiceBreakdown = (booking?: {
     invoiceNumber,
   };
 };
+
+/**
+ * Resolves an accurate invoice document subtitle reflecting booking and payment status.
+ */
+export const getInvoiceSubtitle = (
+  booking?: { status?: string; paymentStatus?: string } | null,
+): string => {
+  if (!booking) return "Booking Confirmation";
+  if (booking.status === "hold") return "Reservation on Hold";
+  if (booking.status === "cancelled") return "Cancelled Reservation";
+  if (
+    booking.status === "pending" ||
+    booking.paymentStatus === "not-paid" ||
+    booking.paymentStatus === "failed"
+  ) {
+    return "Reservation Pending Payment";
+  }
+  if (booking.status === "checked-out") return "Booking Invoice";
+  return "Booking Confirmation";
+};
+
+/**
+ * Resolves invoice title (e.g. PRO-FORMA INVOICE for reservations on hold).
+ */
+export const getInvoiceHeading = (
+  booking?: { status?: string; paymentStatus?: string } | null,
+): string => {
+  if (booking?.status === "hold") return "PRO-FORMA INVOICE";
+  return "INVOICE";
+};

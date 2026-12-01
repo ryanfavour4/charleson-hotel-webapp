@@ -2,7 +2,12 @@
 import { GetBookingsResponseBooking } from "@/api/hooks/types";
 import { getStatusBadgeClass } from "@/components/status-indicator";
 import { parseCalendarDate } from "@/utils/format-date";
-import { getAllGuestNames, getInvoiceBreakdown } from "@/utils/formatting";
+import {
+  getAllGuestNames,
+  getInvoiceBreakdown,
+  getInvoiceHeading,
+  getInvoiceSubtitle,
+} from "@/utils/formatting";
 import { useEffect } from "react";
 
 const Invoice = () => {
@@ -38,8 +43,10 @@ const Invoice = () => {
       <div className="mb-8 border-b-2 border-[#916001] pb-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-[#916001]">INVOICE</h1>
-            <p className="mt-1 text-sm text-neutral-600">Booking Confirmation</p>
+            <h1 className="text-4xl font-bold text-[#916001]">
+              {getInvoiceHeading(booking)}
+            </h1>
+            <p className="mt-1 text-sm text-neutral-600">{getInvoiceSubtitle(booking)}</p>
           </div>
           <div className="text-right">
             <h2 className="text-2xl font-bold text-[#916001]">{booking?.hotelId?.name}</h2>

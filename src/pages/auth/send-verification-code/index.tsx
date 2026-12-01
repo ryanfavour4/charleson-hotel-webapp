@@ -62,7 +62,7 @@ const SendCode = () => {
             <button
               onClick={handleResend}
               disabled={isPendingResend || timer > 0}
-              className={`btn-primary transition-all duration-300 ease-in-out ${
+              className={`btn-primary mx-auto transition-all duration-300 ease-in-out ${
                 isPendingResend ? "cursor-not-allowed bg-grey" : ""
               }`}
             >

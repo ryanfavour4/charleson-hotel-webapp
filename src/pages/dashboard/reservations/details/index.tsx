@@ -133,9 +133,9 @@ const ReservationDetailsPage = () => {
         <AlertBanner
           icon={<Icon icon={"lucide:badge-check"} color="#4FBF67" fontSize={40} />}
           closeModal={() => setVerifypaymentModal(false)}
-          title="Initialize or verify Payment?"
-          description="Reinitialize failed payment or verify successful payment for this booking"
-          buttonText="Verify/Initialize Payment"
+          title="Complete or Retry Payment"
+          description="Proceed to Flutterwave to securely complete payment or retry a failed transaction for this reservation."
+          buttonText="Proceed to Flutterwave"
           buttonFunction={() =>
             initializePayment(
               {

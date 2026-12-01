@@ -44,20 +44,25 @@ export default function RoomsId() {
   const { bookingFilters, setBookingFilters, setMealPrice } = useBookingStore();
   const navigate = useNavigate();
   const room = data?.data;
+  const isFullyBooked = room?.bookingAvailability === "fully-booked";
 
   const [alertMessage, setAlertMessage] = useState("");
   const [alertTitle, setAlertTitle] = useState("");
   const [checkInDate, setCheckInDate] = useState<Date | null>(null);
   const [checkOutDate, setCheckOutDate] = useState<Date | null>(null);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const [guests, setGuests] = useState("0");
+  const [guests, setGuests] = useState("1");
   const [roomImages, setRoomImages] = useState([""]);
 
   useEffect(() => {
     if (bookingFilters) {
       setCheckInDate(parseCalendarDate(bookingFilters.checkInDate));
       setCheckOutDate(parseCalendarDate(bookingFilters.checkOutDate));
-      setGuests((bookingFilters.guests ?? "0") as string);
+      setGuests(
+        bookingFilters.guests && Number(bookingFilters.guests) > 0
+          ? String(bookingFilters.guests)
+          : "1",
+      );
     }
   }, [bookingFilters]);
 
@@ -73,6 +78,12 @@ export default function RoomsId() {
   }, [data, room]);
 
   const handleReserveClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isFullyBooked) {
+      e.preventDefault();
+      toast.error("This room type is currently fully booked. Please explore our other available rooms.");
+      return;
+    }
+
     if (!auth?.token) {
       e.preventDefault();
 
@@ -101,6 +112,11 @@ export default function RoomsId() {
         allInclusivePrice: room.allInclusivePrice || 0,
         breakfastPrice: room.breakfastPrice || 0,
         dinnerPrice: room.dinnerPrice || 0,
+      });
+      setBookingFilters({
+        checkInDate: formatDateOnly(checkInDate),
+        checkOutDate: formatDateOnly(checkOutDate),
+        guests: guests && Number(guests) > 0 ? guests : "1",
       });
     }
   };
@@ -137,7 +153,14 @@ export default function RoomsId() {
               {isLoading ? (
                 <div className="h-9 w-64 animate-pulse rounded bg-gray-200" />
               ) : (
-                <h1 className="text-2xl font-bold text-dark md:text-3xl">{room?.name}</h1>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-2xl font-bold text-dark md:text-3xl">{room?.name}</h1>
+                  {isFullyBooked && (
+                    <span className="rounded-full bg-rose-600 px-3.5 py-1 text-xs font-semibold uppercase tracking-wide text-white shadow-sm">
+                      Fully Booked
+                    </span>
+                  )}
+                </div>
               )}
               <div className="flex gap-6">
                 <button>
@@ -323,8 +346,36 @@ export default function RoomsId() {
                   </div>
                   {/* Guests */}
                   <div className="border-b pb-3">
-                    <h2 className="font-semibold text-gray-700"> Guests</h2>
-                    <p className="text-sm text-gray-600">{guests} </p>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="font-semibold text-gray-700">Guests</h2>
+                        <p className="text-xs text-gray-500">
+                          Capacity: {room?.maxGuests || 2} {(room?.maxGuests || 2) === 1 ? "guest" : "guests"}
+                        </p>
+                      </div>
+                      <select
+                        value={guests}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setGuests(val);
+                          setBookingFilters({
+                            checkInDate: checkInDate ? formatDateOnly(checkInDate) : bookingFilters?.checkInDate ?? null,
+                            checkOutDate: checkOutDate ? formatDateOnly(checkOutDate) : bookingFilters?.checkOutDate ?? null,
+                            guests: val,
+                          });
+                        }}
+                        className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:border-primary focus:border-primary focus:outline-none"
+                      >
+                        {Array.from(
+                          { length: Math.max(1, room?.maxGuests || 4) },
+                          (_, i) => i + 1,
+                        ).map((num) => (
+                          <option key={num} value={String(num)}>
+                            {num} {num === 1 ? "Guest" : "Guests"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   {/* Details */}
                   <div className="space-y-1 border-b pb-3">
@@ -354,15 +405,43 @@ export default function RoomsId() {
                     </span>
                   </div>
                   {/* Button */}
-                  {room && (
-                    <Link
-                      to={`/payment/${slug}/?type=booking&id=${room._id}`}
-                      onClick={handleReserveClick}
-                    >
-                      <button className="mt-2 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90">
-                        Reserve
+                  {room && isFullyBooked ? (
+                    <div className="space-y-3 pt-1">
+                      <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                        <div className="mb-1 flex items-center gap-1.5 font-semibold">
+                          <Icon icon="fluent:warning-20-filled" className="h-4 w-4 shrink-0" />
+                          <span>Fully Booked</span>
+                        </div>
+                        <p className="text-xs leading-relaxed">
+                          This room type is currently fully booked. Please explore our other available
+                          rooms.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full cursor-not-allowed rounded-2xl bg-gray-300 px-5 py-3 font-semibold text-gray-600"
+                      >
+                        Fully Booked
                       </button>
-                    </Link>
+                      <Link
+                        to="/all-rooms"
+                        className="block w-full rounded-2xl border border-primary px-5 py-2.5 text-center text-sm font-semibold text-primary transition hover:bg-primary/5"
+                      >
+                        Explore Other Available Rooms
+                      </Link>
+                    </div>
+                  ) : (
+                    room && (
+                      <Link
+                        to={`/payment/${slug}/?type=booking&id=${room._id}`}
+                        onClick={handleReserveClick}
+                      >
+                        <button className="mt-2 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90">
+                          Reserve
+                        </button>
+                      </Link>
+                    )
                   )}
                 </div>
               </div>

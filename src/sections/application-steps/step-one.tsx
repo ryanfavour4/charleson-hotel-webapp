@@ -118,7 +118,10 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
 
   // Guest count input state (stored as string inside { value })
   const [guestCount, setGuestCount] = useState<{ value: string }>({
-    value: GuestNum !== undefined && GuestNum !== null ? String(GuestNum) : "",
+    value:
+      GuestNum !== undefined && GuestNum !== null && Number(GuestNum) > 0
+        ? String(GuestNum)
+        : "1",
   });
 
   // Toggle for editing guest count and dates
@@ -157,7 +160,8 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
     // When bookingFilters changes,
     // update local editable guest count safely
     if (bookingFilters?.guests !== undefined && bookingFilters?.guests !== null) {
-      setGuestCount({ value: String(bookingFilters.guests) });
+      const g = String(bookingFilters.guests);
+      setGuestCount({ value: Number(g) > 0 ? g : "1" });
     }
   }, [bookingFilters]);
 
@@ -244,14 +248,22 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
     return true;
   };
 
+  const isFullyBooked = room?.bookingAvailability === "fully-booked";
   const guestNum = Number(guestCount.value) || 0;
-  const isReserveDisabled = isPending || (guestNum > 0 && !validateGuestInfo());
+  const isReserveDisabled = isPending || isFullyBooked || (guestNum > 0 && !validateGuestInfo());
 
   // =============================
   // 📌 CREATE BOOKING FUNCTION
   // =============================
   const createBooking = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault(); // Always prevent default first
+
+    if (isFullyBooked) {
+      toast.error(
+        "This room type is currently fully booked. Please explore our other available rooms.",
+      );
+      return;
+    }
 
     //  Validate dates
     if (!checkInDate || !checkOutDate) {
@@ -602,13 +614,42 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
               </div>
 
               {/* Button */}
-              <button
-                onClick={createBooking}
-                className="disabled:bg-primaty/40 mt-2 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:hover:bg-opacity-90"
-                disabled={isReserveDisabled}
-              >
-                Reserve
-              </button>
+              {isFullyBooked ? (
+                <div className="space-y-3 pt-1">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                    <div className="mb-1 flex items-center gap-1.5 font-semibold">
+                      <Icon icon="fluent:warning-20-filled" className="h-4 w-4 shrink-0" />
+                      <span>Fully Booked</span>
+                    </div>
+                    <p className="text-xs leading-relaxed">
+                      This room type is currently fully booked. Please explore our other available
+                      rooms.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full cursor-not-allowed rounded-2xl bg-gray-300 px-5 py-3 font-semibold text-gray-600"
+                  >
+                    Fully Booked
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/all-rooms")}
+                    className="w-full rounded-2xl border border-primary px-5 py-2.5 text-center text-sm font-semibold text-primary transition hover:bg-primary/5"
+                  >
+                    Explore Other Available Rooms
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={createBooking}
+                  className="disabled:bg-primaty/40 mt-2 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:hover:bg-opacity-90"
+                  disabled={isReserveDisabled}
+                >
+                  Reserve
+                </button>
+              )}
             </div>
           </div>
         </div>
