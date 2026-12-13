@@ -110,7 +110,7 @@ const Profile = () => {
         <div className="flex items-center justify-normal gap-3">
           <div className="relative aspect-square size-24">
             {avatarPreview ? (
-              <img src={avatarPreview} className="size-24 rounded-full object-cover" />
+              <img src={avatarPreview} alt="Profile preview" className="size-24 rounded-full object-cover" />
             ) : (
               <ProfilePictureRandom className="!size-24" />
             )}

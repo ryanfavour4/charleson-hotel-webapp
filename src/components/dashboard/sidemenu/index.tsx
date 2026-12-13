@@ -36,7 +36,11 @@ const SideMenu = () => {
       {isPending && <LoadingPopUp />}
       <div className="hidden min-h-96 min-w-[25vw] flex-col rounded-2xl bg-light px-6 pt-6 shadow lg:flex">
         <div className="flex items-center justify-normal gap-3 pb-3">
-          <img src={auth?.user?.avatar || avatar} className="size-16 rounded-full object-cover" />
+          <img
+            src={auth?.user?.avatar || avatar}
+            alt={auth?.user?.fullName ? `${auth.user.fullName} profile photo` : "Guest profile photo"}
+            className="size-16 rounded-full object-cover"
+          />
           <div className="flex flex-col gap-0.5">
             <h2 className="text-lg font-bold">{auth?.user?.fullName}</h2>
             <span

@@ -63,12 +63,46 @@ export default function BookingConfirmation() {
                   <Icon icon="lets-icons:check-fill" fontSize={50} color="#16a34a" />
 
                   <h1 className="text-xl font-bold text-dark md:text-2xl">
-                    You're all set! Enjoy your stay at Charleson Luxury Hotel.
+                    {status === "successful" ||
+                    status === "completed" ||
+                    bookings?.status === "confirmed" ||
+                    bookings?.status === "checked-in"
+                      ? "You're all set! Enjoy your stay at Charleson Luxury Hotel."
+                      : bookings?.status === "hold"
+                        ? "Your reservation is currently on hold."
+                        : "Reservation received — awaiting payment."}
                   </h1>
                 </div>
                 <p>
-                  You have a confirmed reservation with Charleson. We’ve sent your itinerary to{" "}
-                  {auth?.user?.email}
+                  {(() => {
+                    const bookingUser =
+                      bookings?.userId && typeof bookings.userId === "object"
+                        ? (bookings.userId as { email?: string | null })
+                        : null;
+                    const recipientEmail =
+                      bookingUser?.email || auth?.user?.email || bookings?.guests?.[0]?.email;
+                    const isConfirmed =
+                      status === "successful" ||
+                      status === "completed" ||
+                      bookings?.status === "confirmed" ||
+                      bookings?.status === "checked-in";
+
+                    if (isConfirmed) {
+                      return recipientEmail
+                        ? `You have a confirmed reservation with Charleson. Your confirmation and itinerary have been sent to ${recipientEmail}.`
+                        : "You have a confirmed reservation with Charleson.";
+                    }
+
+                    if (bookings?.status === "hold") {
+                      return recipientEmail
+                        ? `Your temporary hold details have been sent to ${recipientEmail}. Complete payment within 24 hours to confirm your stay.`
+                        : "Your temporary hold is active. Complete payment within 24 hours to confirm your stay.";
+                    }
+
+                    return recipientEmail
+                      ? `Your reservation details have been sent to ${recipientEmail}. Please complete payment to confirm your booking.`
+                      : "Your reservation is pending payment. Please complete payment to confirm your booking.";
+                  })()}
                 </p>
 
                 {/* guest info */}

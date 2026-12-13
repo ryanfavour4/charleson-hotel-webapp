@@ -113,7 +113,11 @@ export function GridGalleryViewer({ images }: Props) {
                   {img.toLowerCase().endsWith(".mp4") ? (
                     <video src={img} controls className="h-[400px] w-full object-contain" />
                   ) : (
-                    <img src={img} className="h-[400px] w-full object-contain" />
+                    <img
+                      src={img}
+                      alt={`Gallery image ${i + 1}`}
+                      className="h-[400px] w-full object-contain"
+                    />
                   )}
                 </SwiperSlide>
               ))}

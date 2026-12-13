@@ -112,6 +112,9 @@ export default function Navbar() {
 
       {/* Mobile Menu Icon */}
       <button
+        type="button"
+        aria-label={navOpen ? "Close menu" : "Open menu"}
+        aria-expanded={navOpen}
         onClick={() => setNavOpen((p) => !p)}
         className="btn mr-px w-fit rounded-full p-1 text-primary md:hidden"
       >
@@ -141,6 +144,9 @@ export default function Navbar() {
             </Link>
 
             <button
+              type="button"
+              aria-label="Close menu"
+              aria-expanded={navOpen}
               onClick={() => setNavOpen((p) => !p)}
               className="btn ml-auto block w-fit rounded-full p-0.5 text-primary"
             >

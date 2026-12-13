@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "rewrites": [
+    {
+      "source": "/((?!api/|image/|icons/|svg/|assets/|videos/|.*\\.(?:jpg|jpeg|png|webp|gif|svg|ico|css|js|woff2?|mp4|webm|json|webmanifest|txt|xml)$).*)",
+      "destination": "/"
+    }
+  ]
 }

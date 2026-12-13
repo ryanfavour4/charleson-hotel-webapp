@@ -1,52 +1,55 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 export function usePWAInstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<Event | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
+
+  const isIos =
+    typeof navigator !== "undefined" &&
+    /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isStandalone =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
       setIsInstallable(true);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    window.addEventListener("beforeinstallprompt", handler as any);
-
+    window.addEventListener("beforeinstallprompt", handler);
     return () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      window.removeEventListener("beforeinstallprompt", handler as any);
+      window.removeEventListener("beforeinstallprompt", handler);
     };
   }, []);
 
   const promptInstall = async () => {
-    toast(
-      "If on an iOS devices, to install PWA app please use Safari and tap the share button then 'add to home screen'",
-    );
+    if (isStandalone) {
+      return;
+    }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if ((deferredPrompt as any)?.prompt) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (deferredPrompt as any).prompt();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await (deferredPrompt as any).userChoice;
-      console.log("User choice", result);
-      setDeferredPrompt(null); // Only allow it once
+    if (deferredPrompt?.prompt) {
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
       setIsInstallable(false);
-    } else {
-      // check if it is ios and tell users it cannot be installed
-      // if (navigator.userAgent.match(/iPhone|iPad|iPod/i)) {
-      //   toast(
-      //     "Cannot install on iOS devices, to use as an app please use Safari and tap the share button then 'add to home screen'",
-      //   );
-      //   return;
-      // }
+      return;
+    }
 
-      toast("Already installed");
+    if (isIos) {
+      toast(
+        "To install on iOS, open in Safari, tap the Share button, and select 'Add to Home Screen'.",
+      );
     }
   };
 
-  return { isInstallable, promptInstall };
+  return { isInstallable: isInstallable || (isIos && !isStandalone), promptInstall };
 }

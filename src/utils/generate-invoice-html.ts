@@ -1,9 +1,9 @@
 import { parseCalendarDate } from "./format-date";
 import {
-  getAllGuestNames,
   getInvoiceBreakdown,
   getInvoiceHeading,
   getInvoiceSubtitle,
+  getReservationGuestNames,
 } from "./formatting";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,11 +20,8 @@ export function generateInvoiceHTML(booking: any) {
   const formatCurrency = (v: number) =>
     new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(v || 0);
 
-  const guestName = getAllGuestNames(
-    booking?.guests,
-    booking?.userId?.fullName || 'Guest',
-  );
-  const guestEmail = booking?.guests?.[0]?.email || booking?.userId?.email || '';
+  const guestName = getReservationGuestNames(booking, "Guest");
+  const guestEmail = booking?.userId?.email || booking?.guests?.[0]?.email || '';
   const breakdown = getInvoiceBreakdown(booking);
 
   const hotelName = booking?.hotelId?.name || 'Hotel';

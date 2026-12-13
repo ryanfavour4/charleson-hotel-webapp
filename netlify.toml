@@ -1,4 +1,29 @@
 [[redirects]]
+  from = "/image/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/icons/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/svg/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/assets/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/videos/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
   from = "/*"
   to = "/"
   status = 200

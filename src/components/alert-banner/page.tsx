@@ -1,4 +1,4 @@
-import { type JSX } from "react";
+import { useEffect, useId, type JSX } from "react";
 import { Icon } from "@iconify/react";
 
 type props = {
@@ -25,6 +25,17 @@ export default function AlertBanner({
   buttonFunction,
   button2Function,
 }: props) {
+  const titleId = useId();
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [closeModal]);
   // const [variantLabelStyle, setVariantLabelStyle] = useState<string>("");
   // const [variantButtonStyle, setVariantButtonStyle] = useState<string>("");
 
@@ -59,15 +70,24 @@ export default function AlertBanner({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-        <div className="relative mx-4 flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl bg-white p-6 shadow-lg lg:mx-auto">
-          <Icon
-            icon={"ic:sharp-close"}
-            fontSize={20}
-            className="absolute right-5 cursor-pointer"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className="relative mx-4 flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl bg-white p-6 shadow-lg lg:mx-auto"
+        >
+          <button
+            type="button"
+            aria-label="Close"
             onClick={closeModal}
-          />
+            className="absolute right-5 cursor-pointer"
+          >
+            <Icon icon={"ic:sharp-close"} fontSize={20} />
+          </button>
           <div className="flex items-center justify-center">{icon}</div>
-          <h2 className="text-center text-xl font-bold">{title}</h2>
+          <h2 id={titleId} className="text-center text-xl font-bold">
+            {title}
+          </h2>
           <p className="text-center text-gray-600">{description}</p>
 
           <div className="flex w-full flex-col gap-1.5">

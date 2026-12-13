@@ -10,7 +10,7 @@ import { useEditBookingStatus, useGetBookingById } from "@/api/hooks/useBooking"
 import { getIconByWord } from "@/utils/get-icon-by-word";
 import { BookingByIdResponseBookings } from "@/api/hooks/types";
 import SkeletonLoader from "./skeleton-loader";
-import { getGuestFullName, snakeToSentence } from "@/utils/formatting";
+import { getReservationGuestNames, snakeToSentence } from "@/utils/formatting";
 import ConciergeOptions from "../../../../sections/active-reservations/concierge-options";
 import AlertBanner from "@/components/alert-banner/page";
 import { useInitializePayment } from "@/api/hooks/usePayment";
@@ -415,14 +415,9 @@ const ReservationDetailsPage = () => {
 
         {/* GUEST DETAILS AND AMENITIES SECTION  */}
         <div className="flex flex-col gap-2 py-4">
-          {bookings?.guests?.length > 0 && (
+          {(bookings?.userId || (bookings?.guests?.length ?? 0) > 0) && (
             <p>
-              <strong>Guest name(s):</strong> {getGuestFullName(bookings.guests) || "--"}
-              {bookings?.guests.slice(1).map((guest, index) => (
-                <span key={index}>
-                  , {`${guest.firstName || ""} ${guest.lastName || ""}`.trim()}
-                </span>
-              ))}{" "}
+              <strong>Guest name(s):</strong> {getReservationGuestNames(bookings, "--")}{" "}
               <span>/ for max. {bookings?.roomTypeId?.maxGuests} people</span>
             </p>
           )}

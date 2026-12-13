@@ -58,6 +58,46 @@ export const getAllGuestNames = (
 };
 
 /**
+ * Resolves all staying guest names for a reservation:
+ * For account-based bookings, the account holder (`userId.fullName`) is the primary guest
+ * followed by any deduplicated additional guests; for manual bookings without `userId`,
+ * uses `guests[]`.
+ */
+export const getReservationGuestNames = (
+  booking?: {
+    userId?: { fullName?: string | null } | null;
+    guests?: Array<{ firstName?: string | null; lastName?: string | null }> | null;
+  } | null,
+  fallback = "Guest",
+): string => {
+  const names: string[] = [];
+  const seen = new Set<string>();
+
+  const addName = (raw?: string | null) => {
+    const trimmed = typeof raw === "string" ? raw.trim() : "";
+    if (!trimmed) return;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    names.push(trimmed);
+  };
+
+  addName(booking?.userId?.fullName);
+
+  if (Array.isArray(booking?.guests)) {
+    for (const guest of booking.guests) {
+      const fullName = [guest?.firstName, guest?.lastName]
+        .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+        .map((part) => part.trim())
+        .join(" ");
+      addName(fullName);
+    }
+  }
+
+  return names.length > 0 ? names.join(", ") : fallback;
+};
+
+/**
  * Formats a readable meal plan summary from booking meal flags.
  */
 export const getMealPlanLabel = (booking?: {

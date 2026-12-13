@@ -1,10 +1,10 @@
 import { BookingByIdResponseBookings } from "@/api/hooks/types";
 import { parseCalendarDate } from "@/utils/format-date";
 import {
-  getAllGuestNames,
   getInvoiceBreakdown,
   getInvoiceHeading,
   getInvoiceSubtitle,
+  getReservationGuestNames,
 } from "@/utils/formatting";
 import { getStatusBadgeClass } from "../status-indicator";
 
@@ -22,10 +22,7 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
 
   const checkInDate = parseCalendarDate(booking.checkInDate);
   const checkOutDate = parseCalendarDate(booking.checkOutDate);
-  const guestDisplayName = getAllGuestNames(
-    booking?.guests,
-    booking.userId?.fullName || "Guest",
-  );
+  const guestDisplayName = getReservationGuestNames(booking, "Guest");
   const breakdown = getInvoiceBreakdown(booking);
 
   const formatCurrency = (v: number) =>
@@ -85,7 +82,7 @@ export const Invoice = ({ booking, onClose }: InvoiceProps) => {
             <h3 style={{ margin: "0 0 8px 0", color: "#916001" }}>INVOICE TO</h3>
             <div style={{ fontWeight: 600 }}>{guestDisplayName}</div>
             <div style={{ color: "#6b7280" }}>
-              {booking?.guests?.[0]?.email || booking.userId?.email || ""}
+              {booking?.userId?.email || booking?.guests?.[0]?.email || ""}
             </div>
             <div style={{ color: "#6b7280", marginTop: 6 }}>Booking ID: {booking._id}</div>
           </div>

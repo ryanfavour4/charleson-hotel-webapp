@@ -53,6 +53,8 @@ export default function Input({
             } ${type === "password" ? "pr-12" : "pr-3"} ${className}`}
             name={name}
             id={name}
+            aria-invalid={Boolean(state.error)}
+            aria-describedby={state.message && name ? `${name}-error` : undefined}
             {...rest}
             placeholder={placeholder}
             required={required}
@@ -74,7 +76,9 @@ export default function Input({
 
       {/* //* PASSWORD EYE */}
       {type === "password" ? (
-        <div
+        <button
+          type="button"
+          aria-label={seePassword ? "Hide password" : "Show password"}
           onClick={() => setSeePassword(!seePassword)}
           className={`absolute right-3 top-2 h-6 w-6 cursor-pointer rounded-2xl ${
             state.message ? "top-2.5" : "top-2.5"
@@ -85,7 +89,7 @@ export default function Input({
           ) : (
             <Icon icon={"mdi-light:eye-off"} className="h-6 w-6" />
           )}
-        </div>
+        </button>
       ) : (
         <div
           className={`pointer-events-none absolute right-3 top-2 flex h-6 w-6 items-center justify-center rounded-2xl bg-light ${
@@ -96,7 +100,9 @@ export default function Input({
         </div>
       )}
       {/* //* ERROR MESSAGE */}
-      <p className="text-sm text-red-600">{state.message}</p>
+      <p id={name ? `${name}-error` : undefined} className="text-sm text-red-600">
+        {state.message}
+      </p>
     </div>
   );
 }
@@ -122,6 +128,8 @@ function TextArea({
         } ${className}`}
         name={name}
         id={name}
+        aria-invalid={Boolean(state.error)}
+        aria-describedby={state.message && name ? `${name}-error` : undefined}
         placeholder={placeholder}
         required={required}
         rows={5}

@@ -1,6 +1,17 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Do not rewrite API paths into the React application
+  RewriteRule ^api(/|$) - [L]
+
+  # Return a genuine HTTP 404 for missing static assets instead of the SPA shell
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} ^/(image|icons|svg|assets|videos)/ [OR]
+  RewriteCond %{REQUEST_URI} \.(jpg|jpeg|png|webp|gif|svg|ico|css|js|woff2?|mp4|webm|json|webmanifest|txt|xml)$ [NC]
+  RewriteRule ^ - [R=404,L]
+
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

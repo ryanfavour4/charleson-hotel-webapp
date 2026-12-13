@@ -30,6 +30,11 @@ interface GuestState {
 }
 
 interface GuestInfoProps {
+  primaryGuest?: {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+  } | null;
   guests: GuestState[];
   setGuests: React.Dispatch<React.SetStateAction<GuestState[]>>;
   specialRequest: { value: string };
@@ -137,15 +142,8 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
     if (nextOut) setLocalCheckOut(nextOut);
   }, [checkInDate, checkOutDate]);
 
-  // Guests details array (for multiple guests)
-  const [guests, setGuests] = useState([
-    {
-      firstName: { value: "" },
-      lastName: { value: "" },
-      email: { value: "" },
-      phone: { value: "" },
-    },
-  ]);
+  // Additional guests details array (account holder is primary guest by default)
+  const [guests, setGuests] = useState<GuestState[]>([]);
 
   // Special request state
   const [specialRequest, setSpecialRequest] = useState({
@@ -186,42 +184,23 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
           : 0;
 
   const effectiveNights = Number(nights) || 0;
-  const effectiveGuestCount = Number(guestCount.value) || 1;
+  const isAuthenticatedBooking = Boolean(auth?.user?._id);
+  const effectiveGuestCount = isAuthenticatedBooking
+    ? 1 + guests.length
+    : Math.max(Number(guestCount.value) || 1, 1);
   const roomTotal = roomBasePrice * effectiveNights;
   const mealsTotal = selectedMealPrice * effectiveGuestCount * effectiveNights;
   const totalAmount = roomTotal + mealsTotal;
   // =============================
-  // 📌 VALIDATE GUEST INFORMATION
+  // 📌 VALIDATE ADDITIONAL GUEST INFORMATION
   // =============================
   const validateGuestInfo = (): boolean => {
-    // check if they have even started filling in the guest before even validation
-    if (
-      guests.length === 1 &&
-      !guests[0].firstName.value &&
-      !guests[0].lastName.value &&
-      !guests[0].email.value &&
-      !guests[0].phone.value
-    ) {
-      return false;
-    }
-
-    const expectedGuestCount = Number(guestCount.value) || 0;
-
-    const isGuestInfoEmpty = guests.every(
-      (g) => !g.firstName.value && !g.lastName.value && !g.email.value && !g.phone.value,
-    );
-
-    // If the user hasn't chosen guests yet, allow empty guest info.
-    if (expectedGuestCount === 0 && isGuestInfoEmpty) {
+    // Account holder is primary guest by default; additional guests are optional.
+    if (guests.length === 0) {
       return true;
     }
 
-    // If user has selected > 0 guests, require guest details to be filled.
-    if (expectedGuestCount > 0 && isGuestInfoEmpty) {
-      return false;
-    }
-
-    // Check if all guests have firstName and lastName
+    // Validate only additional guests that were explicitly added.
     for (let i = 0; i < guests.length; i++) {
       const guest = guests[i];
 
@@ -232,25 +211,14 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
       if (!guest.lastName.value.trim()) {
         return false;
       }
-
-      // Check email and phone for first guest only
-      if (i === 0) {
-        if (!guest.email.value.trim()) {
-          return false;
-        }
-
-        if (!guest.phone.value.trim()) {
-          return false;
-        }
-      }
     }
 
     return true;
   };
 
   const isFullyBooked = room?.bookingAvailability === "fully-booked";
-  const guestNum = Number(guestCount.value) || 0;
-  const isReserveDisabled = isPending || isFullyBooked || (guestNum > 0 && !validateGuestInfo());
+  const guestNum = effectiveGuestCount;
+  const isReserveDisabled = isPending || isFullyBooked || !validateGuestInfo();
 
   // =============================
   // 📌 CREATE BOOKING FUNCTION
@@ -277,10 +245,10 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
     //   return;
     // }
 
-    //  Convert guest count
-    const guestCountInt = parseInt(guestCount.value) || 0;
+    //  Convert guest count (1 + additionalGuests for account-based bookings)
+    const guestCountInt = effectiveGuestCount;
 
-    //  Format guests for backend
+    //  Format additional guests for backend
     const payloadGuests = guests.map((g) => ({
       firstName: g.firstName.value.trim(),
       lastName: g.lastName.value.trim(),
@@ -309,10 +277,8 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
       ...(mealPlan.allInclusive ? { allInclusive: true } : {}),
     };
 
-    //  Attach guests only if needed
-    if (guestCountInt) {
-      bookingParams.guests = payloadGuests;
-    }
+    //  Attach additional guests
+    bookingParams.guests = payloadGuests;
 
     // Call API
     mutate(
@@ -405,7 +371,7 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                   <div>
                     <h1 className="font-medium">Guests</h1>
 
-                    {isEditingGuest ? (
+                    {!isAuthenticatedBooking && isEditingGuest ? (
                       <Input
                         type="number"
                         name="guests"
@@ -415,32 +381,35 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
                       />
                     ) : (
                       <p className="text-sm text-gray-600">
-                        {guestCount.value} {Number(guestCount.value) === 1 ? "guest" : "guests"}
+                        {effectiveGuestCount}{" "}
+                        {effectiveGuestCount === 1 ? "guest" : "guests"}
                       </p>
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isEditingGuest) {
-                        const parsedGuests = Number(guestCount.value);
-                        if (!Number.isInteger(parsedGuests) || parsedGuests < 1) {
-                          toast.error("Please enter at least 1 guest.");
-                          return;
+                  {!isAuthenticatedBooking && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isEditingGuest) {
+                          const parsedGuests = Number(guestCount.value);
+                          if (!Number.isInteger(parsedGuests) || parsedGuests < 1) {
+                            toast.error("Please enter at least 1 guest.");
+                            return;
+                          }
+                          setBookingFilters({
+                            checkInDate: bookingFilters?.checkInDate ?? null,
+                            checkOutDate: bookingFilters?.checkOutDate ?? null,
+                            guests: String(parsedGuests),
+                          });
                         }
-                        setBookingFilters({
-                          checkInDate: bookingFilters?.checkInDate ?? null,
-                          checkOutDate: bookingFilters?.checkOutDate ?? null,
-                          guests: String(parsedGuests),
-                        });
-                      }
-                      setIsEditingGuest((prev) => !prev);
-                    }}
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    {isEditingGuest ? "Done" : "Edit"}
-                  </button>
+                        setIsEditingGuest((prev) => !prev);
+                      }}
+                      className="font-semibold text-primary hover:underline"
+                    >
+                      {isEditingGuest ? "Done" : "Edit"}
+                    </button>
+                  )}
                 </div>
               </div>
               {/* border */}
@@ -460,6 +429,7 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
               {/* guest info */}
               {guestNum > 0 && (
                 <GuestInfo
+                  primaryGuest={auth?.user}
                   guests={guests}
                   setGuests={setGuests}
                   specialRequest={specialRequest}
@@ -580,7 +550,9 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
               {/* Guests */}
               <div className="border-b pb-3">
                 <h2 className="font-semibold text-gray-700">Guests</h2>
-                <p className="text-sm text-gray-600">{guestCount.value} adults</p>
+                <p className="text-sm text-gray-600">
+                  {effectiveGuestCount} {effectiveGuestCount === 1 ? "guest" : "guests"}
+                </p>
               </div>
 
               {/* Details */}
@@ -660,6 +632,7 @@ export default function StepOne({ changeActiveStep }: StepOneProps) {
 }
 
 export function GuestInfo({
+  primaryGuest,
   guests,
   setGuests,
   specialRequest,
@@ -702,21 +675,45 @@ export function GuestInfo({
       <h2 className="text-base text-gray-600 md:text-base">
         Guest names must match the valid government ID presented at check-in
       </h2>
+
+      {primaryGuest && (
+        <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Primary Guest (Account Holder)
+              </p>
+              <p className="mt-1 font-semibold text-dark">
+                {primaryGuest.fullName || "Account Holder"}
+              </p>
+              <p className="text-sm text-gray-600">{primaryGuest.email || ""}</p>
+            </div>
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              Automatically Included
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="flex w-full items-center justify-end pt-4">
-        <button className="flex items-center gap-2 text-primary" onClick={addGuest}>
+        <button
+          type="button"
+          className="flex items-center gap-2 text-primary"
+          onClick={addGuest}
+        >
           <Icon icon="gg:add" fontSize={19} />
-          <p>Add New Guest (Optional) </p>
+          <p>Add Additional Guest (Optional)</p>
         </button>
       </div>
 
       {/* PROFILE FORM SECTION  */}
       <div className="">
-        {/* form 1 */}
+        {/* additional guests */}
         {guests.map((guest, index) => (
           <div key={index} className="mb-3">
             {/* Guest Number */}
             <div className="mb-2">
-              <h1 className="font-medium text-dark">Guest {index + 1}</h1>
+              <h1 className="font-medium text-dark">Additional Guest {index + 1}</h1>
             </div>
 
             <form className="flex flex-col rounded-2xl bg-light py-4">
@@ -763,56 +760,49 @@ export function GuestInfo({
                   />
                 </div>
 
-                {/* ONLY show Email & Phone for FIRST guest */}
-                {index === 0 && (
-                  <>
-                    {/* Email */}
-                    <div className="flex flex-col gap-1">
-                      <label className="font-semibold text-dark/70">Email</label>
-                      <Input
-                        type="email"
-                        name="email"
-                        state={guest.email}
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        setState={(val: any) =>
-                          updateGuestField(
-                            index,
-                            "email",
-                            typeof val === "function" ? val(guest.email).value : val.value,
-                          )
-                        }
-                        icon={<Icon icon="majesticons:mail-line" fontSize={22} />}
-                        placeholder="Enter email"
-                        required
-                      />
-                    </div>
+                {/* Optional Email & Phone for additional guest */}
+                <>
+                  <div className="flex flex-col gap-1">
+                    <label className="font-semibold text-dark/70">Email (optional)</label>
+                    <Input
+                      type="email"
+                      name="email"
+                      state={guest.email}
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      setState={(val: any) =>
+                        updateGuestField(
+                          index,
+                          "email",
+                          typeof val === "function" ? val(guest.email).value : val.value,
+                        )
+                      }
+                      icon={<Icon icon="majesticons:mail-line" fontSize={22} />}
+                      placeholder="Enter email"
+                    />
+                  </div>
 
-                    {/* Phone */}
-                    <div className="flex flex-col gap-1">
-                      <label className="font-semibold text-dark/70">Phone Number</label>
-                      <PhoneInput
-                        country="ng"
-                        value={guest.phone.value}
-                        onChange={(phone) => updateGuestField(index, "phone", phone)}
-                        inputClass="!w-full !bg-transparent !h-[2.65rem]"
-                        buttonClass="!bg-transparent !shadow-none !rounded-l-md !rounded-r-none"
-                        containerClass="!rounded-lg border-[1px] !bg-transparent"
-                      />
-                    </div>
-                  </>
-                )}
+                  <div className="flex flex-col gap-1">
+                    <label className="font-semibold text-dark/70">Phone Number (optional)</label>
+                    <PhoneInput
+                      country="ng"
+                      value={guest.phone.value}
+                      onChange={(phone) => updateGuestField(index, "phone", phone)}
+                      inputClass="!w-full !bg-transparent !h-[2.65rem]"
+                      buttonClass="!bg-transparent !shadow-none !rounded-l-md !rounded-r-none"
+                      containerClass="!rounded-lg border-[1px] !bg-transparent"
+                    />
+                  </div>
+                </>
 
-                {/* Remove Guest */}
-                {index > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => removeGuest(index)}
-                    className="mt-2 flex items-center gap-2 text-primary"
-                  >
-                    <Icon icon="gg:remove" fontSize={23} />
-                    Remove Guest
-                  </button>
-                )}
+                {/* Remove Additional Guest */}
+                <button
+                  type="button"
+                  onClick={() => removeGuest(index)}
+                  className="mt-2 flex items-center gap-2 text-primary"
+                >
+                  <Icon icon="gg:remove" fontSize={23} />
+                  Remove Guest
+                </button>
               </div>
 
               <div className="border-b border-text/25 py-4"></div>

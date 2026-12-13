@@ -94,7 +94,11 @@ const ReservationItem = ({ book }: { book: GetBookingsResponseBooking }) => {
 
   return (
     <div className="flex w-full flex-col items-start justify-normal gap-4 border-t-[1.5px] border-t-neutral-300 py-8 first-of-type:border-t-0 first-of-type:pt-0 md:flex-row md:items-center">
-      <img src={imageUrl} className="size-20 rounded-lg object-cover" />
+      <img
+        src={imageUrl}
+        alt={book?.roomTypeId?.name || "Reserved room"}
+        className="size-20 rounded-lg object-cover"
+      />
       <div className="min-w-screen flex w-full flex-col items-center justify-between gap-3 pt-5">
         <div className="flex w-full flex-col items-start justify-between gap-3 md:flex-row md:items-center md:gap-0">
           <div className="flex items-center gap-1">

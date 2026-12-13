@@ -9,23 +9,56 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      selfDestroying: true,
-      includeAssets: ["favicon.svg", "robots.txt", "apple-touch-icon.png"],
+      includeAssets: [
+        "favicon.svg",
+        "favicon.png",
+        "favicon.ico",
+        "robots.txt",
+        "offline.html",
+        "icons/icon-192x192.png",
+        "icons/icon-512x512.png",
+      ],
       workbox: {
-        navigateFallbackDenylist: [
-          /^\/image\//,
-          /^\/assets\//,
-          /^\/icons\//,
-          /^\/videos\//,
-          /^\/public\//,
-          /\.(?:png|jpg|jpeg|webp|svg|ico)$/,
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+        // Disable default precached index.html NavigationRoute so offline navigations fall back to /offline.html
+        navigateFallback: undefined,
+        // Precache only essential app-shell assets and app icons (exclude large hotel photos/videos)
+        globPatterns: ["**/*.{js,css,html,svg,ico}", "icons/icon-*.png"],
+        runtimeCaching: [
+          {
+            urlPattern: /^\/api\//,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /^https:\/\/res\.cloudinary\.com\//,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /\.(?:png|jpg|jpeg|webp|gif|svg|ico|mp4|webm)$/,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" &&
+              !url.pathname.startsWith("/api/") &&
+              !/^\/(?:image|assets|icons|svg|videos|public)\//.test(url.pathname) &&
+              !/\.(?:png|jpg|jpeg|webp|gif|svg|ico|css|js|woff2?|mp4|webm|json|webmanifest|txt|xml)$/.test(
+                url.pathname,
+              ),
+            handler: "NetworkOnly",
+            options: {
+              precacheFallback: {
+                fallbackURL: "/offline.html",
+              },
+            },
+          },
         ],
-        // Optional: Include images in SW precaching if you want offline support for them
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}"],
       },
       manifest: {
         name: "Charleson Luxury Hotel",
-        short_name: "Charleson Luxury Hotel",
+        short_name: "Charleson",
         description:
           "Charleson Luxury Hotel, Nigeria — where comfort meets elegance. Enjoy world-class suites, spa, fine dining, and unforgettable hospitality.",
         theme_color: "#CDA75C",
@@ -68,6 +101,7 @@ export default defineConfig({
             src: "icons/icon-192x192.png",
             sizes: "192x192",
             type: "image/png",
+            purpose: "any",
           },
           {
             src: "icons/icon-256x256.png",
@@ -83,6 +117,7 @@ export default defineConfig({
             src: "icons/icon-512x512.png",
             sizes: "512x512",
             type: "image/png",
+            purpose: "any maskable",
           },
         ],
       },

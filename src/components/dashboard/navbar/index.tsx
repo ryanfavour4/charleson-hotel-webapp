@@ -38,7 +38,11 @@ const NavBar = () => {
               <Icon icon={"streamline:customer-support-1-solid"} fontSize={25} />
             </Link>
             <Link to={"/dashboard/personal-data"}>
-              <img src={user?.avatar || avatar} className="size-12 rounded-full object-cover" />
+              <img
+                src={user?.avatar || avatar}
+                alt={user?.fullName ? `${user.fullName} profile photo` : "Guest profile photo"}
+                className="size-12 rounded-full object-cover"
+              />
             </Link>
           </div>
         </div>

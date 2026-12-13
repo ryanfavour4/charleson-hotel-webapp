@@ -117,10 +117,9 @@ export default function ServicesPage() {
                         alt={service.name}
                         onError={(e) => {
                           const target = e.currentTarget;
-                          const fallback = FALLBACK_IMAGES[service.slug] || suiteWithCityView;
-                          if (target.src !== fallback) {
-                            target.src = fallback;
-                          }
+                          if (target.dataset.fallbackApplied === "1") return;
+                          target.dataset.fallbackApplied = "1";
+                          target.src = FALLBACK_IMAGES[service.slug] || suiteWithCityView;
                         }}
                         className="h-full w-full rounded-md object-cover"
                       />
