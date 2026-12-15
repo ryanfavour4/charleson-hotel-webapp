@@ -19,7 +19,7 @@ const Dashboard = lazy(() => import("@/pages/dashboard"));
 const Profile = lazy(() => import("@/pages/dashboard/personal-data"));
 const Reservations = lazy(() => import("@/pages/dashboard/reservations"));
 const Settings = lazy(() => import("@/pages/dashboard/settings"));
-const Payments = lazy(() => import("@/pages/dashboard/payment-methods"));
+const PaymentHistory = lazy(() => import("@/pages/dashboard/payment-history"));
 const ReservationDetails = lazy(() => import("@/pages/dashboard/reservations/details"));
 const WishLists = lazy(() => import("@/pages/dashboard/wish-lists"));
 const Support = lazy(() => import("@/pages/dashboard/support"));
@@ -82,7 +82,11 @@ export default function Router() {
           <Route path="reservations" element={lazyLoad(Reservations)} />
           <Route path="settings" element={lazyLoad(Settings)} />
           <Route path="/dashboard/settings/kyc" element={lazyLoad(KYC)} />
-          <Route path="payment-methods" element={lazyLoad(Payments)} />
+          <Route path="payment-history" element={lazyLoad(PaymentHistory)} />
+          <Route
+            path="payment-methods"
+            element={<Navigate to="/dashboard/payment-history" replace />}
+          />
           <Route path="reservations/details/:id" element={lazyLoad(ReservationDetails)} />
           <Route
             path="reservations/details/:id/request-service"

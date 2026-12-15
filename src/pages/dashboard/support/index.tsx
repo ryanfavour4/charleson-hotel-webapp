@@ -3,25 +3,28 @@ import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/auth";
 import { useSubmitIssues } from "@/api/hooks/useContact";
+import Input from "@/components/input";
+import { IInputState } from "@/components/input/useInput";
 import toast from "react-hot-toast";
 
 const Support = () => {
   const { auth } = useAuthStore();
   const { mutate: submitIssue, isPending } = useSubmitIssues();
 
-  const [name, setName] = useState(auth?.user?.fullName || "");
-  const [email, setEmail] = useState(auth?.user?.email || "");
-  const [phone, setPhone] = useState(auth?.user?.phone || "");
-  const [subject, setSubject] = useState("");
-  const [bookingId, setBookingId] = useState("");
-  const [message, setMessage] = useState("");
+  const [name, setName] = useState<IInputState>({ value: auth?.user?.fullName || "" });
+  const [email, setEmail] = useState<IInputState>({ value: auth?.user?.email || "" });
+  const [phone, setPhone] = useState<IInputState>({ value: auth?.user?.phone || "" });
+  const [subject, setSubject] = useState<IInputState>({ value: "" });
+  const [bookingId, setBookingId] = useState<IInputState>({ value: "" });
+  const [message, setMessage] = useState<IInputState>({ value: "" });
 
   useEffect(() => {
     if (auth?.user) {
-      if (!name && auth.user.fullName) setName(auth.user.fullName);
-      if (!email && auth.user.email) setEmail(auth.user.email);
-      if (!phone && auth.user.phone) setPhone(auth.user.phone);
+      if (!name.value && auth.user.fullName) setName({ value: auth.user.fullName });
+      if (!email.value && auth.user.email) setEmail({ value: auth.user.email });
+      if (!phone.value && auth.user.phone) setPhone({ value: auth.user.phone });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth?.user]);
 
   const handleChatNow = () => {
@@ -35,30 +38,30 @@ const Support = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !message.trim()) {
+    if (!email.value.trim() || !message.value.trim()) {
       toast.error("Please provide both your email address and issue description.");
       return;
     }
 
     submitIssue(
       {
-        name: name.trim() || auth?.user?.fullName || "Guest",
-        email: email.trim(),
-        phone: phone.trim(),
-        subject: subject.trim() || "Customer Support Inquiry",
-        bookingId: bookingId.trim() || undefined,
-        message: message.trim(),
+        name: name.value.trim() || auth?.user?.fullName || "Guest",
+        email: email.value.trim(),
+        phone: phone.value.trim(),
+        subject: subject.value.trim() || "Customer Support Inquiry",
+        bookingId: bookingId.value.trim() || undefined,
+        message: message.value.trim(),
         userId: auth?.user?._id || auth?.user?.userId,
       },
       {
-        onSuccess: (res: any) => {
+        onSuccess: (res: { message?: string; data?: { message?: string } }) => {
           const msg = res?.message || res?.data?.message || "Issue reported successfully";
           toast.success(msg);
-          setSubject("");
-          setBookingId("");
-          setMessage("");
+          setSubject({ value: "" });
+          setBookingId({ value: "" });
+          setMessage({ value: "" });
         },
-      }
+      },
     );
   };
 
@@ -151,87 +154,91 @@ const Support = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-neutral-700">Your Name</label>
-              <input
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="flex w-full flex-col items-start justify-normal gap-1">
+              <label htmlFor="name" className="font-semibold text-dark">
+                Your Name
+              </label>
+              <Input
                 type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                name="name"
+                state={name}
+                setState={setName}
                 placeholder="Full Name"
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-neutral-700">
+            <div className="flex w-full flex-col items-start justify-normal gap-1">
+              <label htmlFor="email" className="font-semibold text-dark">
                 Email Address <span className="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                name="email"
+                required={true}
+                state={email}
+                setState={setEmail}
                 placeholder="name@example.com"
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-neutral-700">Phone Number</label>
-              <input
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="flex w-full flex-col items-start justify-normal gap-1">
+              <label htmlFor="phone" className="font-semibold text-dark">
+                Phone Number
+              </label>
+              <Input
                 type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                name="phone"
+                state={phone}
+                setState={setPhone}
                 placeholder="+234..."
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-neutral-700">Booking Reference / ID (Optional)</label>
-              <input
+            <div className="flex w-full flex-col items-start justify-normal gap-1">
+              <label htmlFor="bookingId" className="font-semibold text-dark">
+                Booking Reference / ID (Optional)
+              </label>
+              <Input
                 type="text"
-                value={bookingId}
-                onChange={(e) => setBookingId(e.target.value)}
+                name="bookingId"
+                state={bookingId}
+                setState={setBookingId}
                 placeholder="e.g. Booking ID or Room Number"
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-neutral-700">Subject / Category</label>
-            <input
+          <div className="flex w-full flex-col items-start justify-normal gap-1">
+            <label htmlFor="subject" className="font-semibold text-dark">
+              Subject / Category
+            </label>
+            <Input
               type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              name="subject"
+              state={subject}
+              setState={setSubject}
               placeholder="e.g. Room Maintenance, AC, Billing Inquiry, Keycard"
-              className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-neutral-700">
+          <div className="flex w-full flex-col items-start justify-normal gap-1">
+            <label htmlFor="message" className="font-semibold text-dark">
               Message / Issue Details <span className="text-red-500">*</span>
             </label>
-            <textarea
-              required
-              rows={4}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
+            <Input
+              type="text-area"
+              name="message"
+              required={true}
+              state={message}
+              setState={setMessage}
               placeholder="Please provide details about the issue or request so our staff can assist you promptly..."
-              className="w-full resize-none rounded-lg border border-neutral-200 p-3 text-sm text-dark placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
           <div className="flex justify-end pt-2">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            <button type="submit" disabled={isPending} className="btn-primary flex items-center gap-2">
               {isPending && <Icon icon="line-md:loading-twotone-loop" fontSize={18} />}
               <span>{isPending ? "Submitting..." : "Submit Support Ticket"}</span>
             </button>

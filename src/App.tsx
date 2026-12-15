@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "./context/theme";
 import { useEffect, useLayoutEffect, useState } from "react";
 import SupportChatBall from "./components/support-chat-ball";
+import PwaInstallPrompt from "./components/pwa-install-prompt";
 import ScrollToTop from "./components/scroll-to-top";
 import { FoodListContextProvider } from "./components/foolist-context/foodlist-context";
 
@@ -79,6 +80,7 @@ function Root() {
 
   return (
     <>
+      <PwaInstallPrompt />
       <SupportChatBall disabledPages={disabledPages} />
     </>
   );

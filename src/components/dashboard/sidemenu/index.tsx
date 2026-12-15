@@ -10,8 +10,8 @@ import { Link, useLocation } from "react-router";
 export const menuItems = [
   { name: "Personal Data", link: "/dashboard/personal-data", icon: "mynaui:user-circle" },
   {
-    name: "Payment Account",
-    link: "/dashboard/payment-methods",
+    name: "Payment History",
+    link: "/dashboard/payment-history",
     icon: "mynaui:credit-card",
   },
   {

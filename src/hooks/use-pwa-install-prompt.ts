@@ -1,55 +1,116 @@
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
+import { useCallback, useEffect, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+export type PwaInstallOutcome = "accepted" | "dismissed" | "ios" | "unavailable";
+
+function detectIos(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const isClassicIos = /iPhone|iPad|iPod/i.test(ua);
+  const isIpadOs = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+  return isClassicIos || isIpadOs;
+}
+
+function detectStandalone(): boolean {
+  if (typeof window === "undefined") return false;
+  const displayModeStandalone =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(display-mode: standalone)").matches;
+  const iosStandalone =
+    typeof navigator !== "undefined" &&
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return Boolean(displayModeStandalone || iosStandalone);
+}
+
 export function usePWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstallable, setIsInstallable] = useState(false);
+  const [isStandalone, setIsStandalone] = useState<boolean>(detectStandalone);
+  const [appInstalled, setAppInstalled] = useState<boolean>(false);
 
-  const isIos =
-    typeof navigator !== "undefined" &&
-    /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const isStandalone =
-    typeof window !== "undefined" &&
-    (window.matchMedia?.("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  const isIos = detectIos();
+  const isInstalled = isStandalone || appInstalled;
+  const canInstallNatively = !isInstalled && deferredPrompt !== null;
+  const isInstallable = !isInstalled && (canInstallNatively || isIos);
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setIsInstallable(true);
+    if (typeof window === "undefined") return;
+
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setDeferredPrompt(event as BeforeInstallPromptEvent);
     };
 
-    window.addEventListener("beforeinstallprompt", handler);
+    const handleAppInstalled = () => {
+      setAppInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+
+    const mediaQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(display-mode: standalone)")
+        : null;
+
+    const handleDisplayModeChange = (event: MediaQueryListEvent) => {
+      setIsStandalone(event.matches || detectStandalone());
+    };
+
+    if (mediaQuery) {
+      if (typeof mediaQuery.addEventListener === "function") {
+        mediaQuery.addEventListener("change", handleDisplayModeChange);
+      } else if (typeof mediaQuery.addListener === "function") {
+        mediaQuery.addListener(handleDisplayModeChange);
+      }
+    }
+
     return () => {
-      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+      if (mediaQuery) {
+        if (typeof mediaQuery.removeEventListener === "function") {
+          mediaQuery.removeEventListener("change", handleDisplayModeChange);
+        } else if (typeof mediaQuery.removeListener === "function") {
+          mediaQuery.removeListener(handleDisplayModeChange);
+        }
+      }
     };
   }, []);
 
-  const promptInstall = async () => {
-    if (isStandalone) {
-      return;
+  const promptInstall = useCallback(async (): Promise<PwaInstallOutcome> => {
+    if (isInstalled) {
+      return "unavailable";
     }
 
     if (deferredPrompt?.prompt) {
-      await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      setDeferredPrompt(null);
-      setIsInstallable(false);
-      return;
+      try {
+        await deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        setDeferredPrompt(null);
+        return choice.outcome;
+      } catch {
+        setDeferredPrompt(null);
+        return "unavailable";
+      }
     }
 
     if (isIos) {
-      toast(
-        "To install on iOS, open in Safari, tap the Share button, and select 'Add to Home Screen'.",
-      );
+      return "ios";
     }
-  };
 
-  return { isInstallable: isInstallable || (isIos && !isStandalone), promptInstall };
+    return "unavailable";
+  }, [deferredPrompt, isInstalled, isIos]);
+
+  return {
+    isInstallable,
+    isInstalled,
+    isIos,
+    canInstallNatively,
+    promptInstall,
+  };
 }
