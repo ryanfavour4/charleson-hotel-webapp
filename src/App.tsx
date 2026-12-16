@@ -66,16 +66,11 @@ function Root() {
   }, []);
 
   useEffect(() => {
-    if (
-      location.pathname.startsWith("/reservations/details/") &&
-      location.pathname.endsWith("/concierge")
-    ) {
-      setDisabledPages([
-        ...disabledPages,
-        `/reservations/details/${location.pathname.split("/")[3]}/concierge`,
-      ]);
+    if (location.pathname.endsWith("/concierge")) {
+      setDisabledPages((prev) =>
+        prev.includes(location.pathname) ? prev : [...prev, location.pathname],
+      );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
   return (

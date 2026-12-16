@@ -539,3 +539,65 @@ export interface GetMyPaymentsResponseData {
 }
 
 export type PaymentStatusEnums = "pending" | "successful" | "failed" | "cancelled" | "refunded";
+
+// !! ======================= CHAT CONVERSATION TYPES ==========================
+
+export interface ChatSender {
+  _id: string;
+  fullName?: string;
+  avatar?: string;
+  role?: string;
+}
+
+export interface ChatMessageItem {
+  _id: string;
+  conversationId: string;
+  senderId: ChatSender | string;
+  senderModel: "User" | "Admin";
+  text: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ChatConversationItem {
+  _id: string;
+  bookingId:
+    | string
+    | {
+        _id: string;
+        status?: string;
+        checkInDate?: string;
+        checkOutDate?: string;
+        roomId?: { roomNumber?: string; floor?: string };
+        roomTypeId?: { name?: string };
+      };
+  guestId: string | { _id: string; fullName?: string; email?: string; avatar?: string };
+  lastMessage: string;
+  lastMessageAt: string | null;
+  lastMessageSenderModel?: "User" | "Admin" | null;
+  guestLastReadAt?: string | null;
+  unreadCount?: number;
+  isClosed: boolean;
+  closedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ChatMessagesResponse {
+  message: string;
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  conversation: {
+    _id: string;
+    bookingId: string;
+    guestId: string;
+    isClosed: boolean;
+    closedAt: string | null;
+    guestLastReadAt: string | null;
+  };
+  messages: ChatMessageItem[];
+}

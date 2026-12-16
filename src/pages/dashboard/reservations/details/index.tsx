@@ -14,7 +14,57 @@ import { getReservationGuestNames, snakeToSentence } from "@/utils/formatting";
 import ConciergeOptions from "../../../../sections/active-reservations/concierge-options";
 import AlertBanner from "@/components/alert-banner/page";
 import { useInitializePayment } from "@/api/hooks/usePayment";
-import { getStatusBadgeClass } from "@/components/status-indicator";
+
+const FALLBACK_ROOM_IMAGE = "/image/room1.jpg";
+const DEFAULT_HOTEL_LOCATION = "Charleson Luxury Hotel area, Ozuaha";
+const HOTEL_MAPS_URL = "https://maps.google.com/?q=Charleson+Luxury+Hotel";
+
+const formatNgn = (value: number) =>
+  new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+  }).format(value);
+
+const formatDayMonthYear = (date: Date | null) => {
+  if (!date) return "--";
+  const day = date.getDate().toString().padStart(2, "0");
+  const month = date.toLocaleString("en-US", { month: "short" });
+  const year = date.getFullYear();
+  return `${day} ${month} ${year}`;
+};
+
+const formatDisplayTime = (date: Date | null) => {
+  if (!date) return "--";
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const getSoftStatusBadgeClass = (status?: string) => {
+  switch (status) {
+    case "confirmed":
+      return "border border-emerald-200/80 bg-emerald-50 text-emerald-700";
+    case "pending":
+      return "border border-amber-200/80 bg-amber-50 text-amber-700";
+    case "hold":
+      return "border border-[#EEDDB5] bg-[#FDF5E2] text-[#A87F2D]";
+    case "cancelled":
+      return "border border-red-200/80 bg-red-50 text-red-600";
+    case "checked-in":
+    case "checkedin":
+      return "border border-blue-200/80 bg-blue-50 text-blue-700";
+    case "checked-out":
+    case "checkedout":
+      return "border border-neutral-200 bg-neutral-100 text-neutral-600";
+    case "no-show":
+    case "noshow":
+      return "border border-orange-200/80 bg-orange-50 text-orange-700";
+    case "expired":
+    default:
+      return "border border-neutral-200 bg-neutral-100 text-neutral-500";
+  }
+};
 
 const ReservationDetailsPage = () => {
   const { id } = useParams();
@@ -43,7 +93,6 @@ const ReservationDetailsPage = () => {
   }, [bookings?.allInclusive, bookings?.breakfast, bookings?.dinner]);
 
   // 2. Meal Calculations
-
   const guestCount = Number(bookings?.numberOfGuests) || 1;
 
   // Total Meal Cost = (Price per guest * Number of guests) * Number of nights
@@ -69,8 +118,6 @@ const ReservationDetailsPage = () => {
     guestCount,
   ]);
 
-  // 3. Final Total
-  // const amount = roomTotal + mealsTotal;
   const handleDownload = (booking: BookingByIdResponseBookings) => {
     try {
       setIsDownloading(true);
@@ -92,22 +139,48 @@ const ReservationDetailsPage = () => {
       setIsDownloading(false);
     }
   };
+
   useEffect(() => {
     if (bookings?.status === "pending" || bookings?.status === "hold") {
       setVerifypaymentModal(true);
     }
   }, [bookings]);
 
-  if (!bookings) return <SkeletonLoader />;
+  if (isLoading || !bookings) return <SkeletonLoader />;
 
   const checkInDateObj = parseCalendarDate(bookings.checkInDate);
   const checkOutDateObj = parseCalendarDate(bookings.checkOutDate);
 
+  const compactDateRange = (() => {
+    if (checkInDateObj && checkOutDateObj) {
+      const inMonth = checkInDateObj.toLocaleString("en-US", { month: "short" });
+      const inDay = checkInDateObj.getDate();
+      const inYear = checkInDateObj.getFullYear();
+      const outMonth = checkOutDateObj.toLocaleString("en-US", { month: "short" });
+      const outDay = checkOutDateObj.getDate();
+      const outYear = checkOutDateObj.getFullYear();
+
+      if (inYear === outYear) {
+        return `${inMonth} ${inDay} - ${outMonth} ${outDay}, ${outYear}`;
+      }
+      return `${inMonth} ${inDay}, ${inYear} - ${outMonth} ${outDay}, ${outYear}`;
+    }
+    return formatDate(bookings.checkInDate).commaDateFormat || "--";
+  })();
+
+  const roomSubtotal = (bookings?.pricePerNight || 0) * (bookings?.totalNights || 0);
+  const subtotal = roomSubtotal + (mealsTotal || 0);
+  const roomImage = bookings?.roomTypeId?.images?.[0]?.url || FALLBACK_ROOM_IMAGE;
+  const roomTags = bookings?.roomTypeId?.tags ?? [];
+  const roomAmenities = bookings?.roomTypeId?.amenities ?? [];
+  const locationAddress = bookings?.hotelId?.address?.trim() || DEFAULT_HOTEL_LOCATION;
+  const hasGuestDetails = Boolean(bookings?.userId || (bookings?.guests?.length ?? 0) > 0);
+  const hasLeftActions = showCancelButton || showRoomServiceButton;
+
   return (
-    <div className="min-h-screen w-full lg:mr-4">
+    <div className="min-h-screen w-full space-y-4 lg:pl-5">
       {isPending && <LoadingPopUp />}
       {isInitializingPayment && <LoadingPopUp />}
-      {isLoading && <SkeletonLoader />}
       {openConciergeOptions && <ConciergeOptions onClose={() => setOpenConciergeOptions(false)} />}
       {openConfirmCancel && (
         <AlertBanner
@@ -155,326 +228,307 @@ const ReservationDetailsPage = () => {
           }
         />
       )}
-      <div className="flex w-full items-center justify-between pb-4 pl-4 font-semibold">
+
+      {/* BOOKING PAGE HEADER */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <Link
           to={"/dashboard/reservations"}
-          className="flex cursor-pointer items-center justify-normal gap-2 hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#B08A3E] transition-colors hover:text-primary"
         >
-          <Icon icon={"ic:baseline-arrow-back-ios"} />
-          <p>Back to trips</p>
+          <Icon icon="lucide:chevron-left" className="size-4" />
+          <span>Back to trips</span>
         </Link>
-        <p>ID: {bookings?._id || "----"}</p>
+
+        <span className="inline-flex max-w-full items-center break-all rounded-full border border-[#E6D6B8] bg-[#F5ECD9] px-3.5 py-1 text-xs font-medium text-[#5C4B28]">
+          ID: {bookings?._id || "----"}
+        </span>
       </div>
 
-      {/* SEARCH FIGURES AND RESERVATION STATUS */}
-      <div className="ml-4 hidden w-full items-center justify-between rounded-2xl rounded-tl-lg bg-light p-4 lg:flex">
-        <div className="flex flex-row items-start justify-normal gap-2">
-          <img
-            src={bookings?.roomTypeId?.images[0]?.url}
-            alt="pool pic"
-            className="size-24 rounded-lg object-cover"
-          />
-          <div className="flex flex-col gap-1">
-            <h4 className="pb-1 text-lg font-semibold">{bookings?.roomTypeId?.name}</h4>
-            <p className="text-sm">
-              <strong>Check in</strong>: {formatDate(bookings?.checkInDate).commaDateFormat}
-            </p>
-            <p className="text-sm">
-              <strong>Check out</strong>: {formatDate(bookings?.checkOutDate).commaDateFormat}
-            </p>
-            <p className="text-sm">
-              <strong>Guests</strong>:{" "}
-              {bookings?.numberOfGuests
-                ? `${bookings.numberOfGuests} Adult${bookings.numberOfGuests > 1 ? "s" : ""}`
-                : "No Guests"}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-nowrap items-start justify-end gap-3 align-top">
-          <div className="flex flex-col items-center justify-center gap-1">
-            <p>Check in</p>
-            <p className="text-4xl font-semibold">
-              {(checkInDateObj?.getDate() || 1).toString().padStart(2, "0")}
-            </p>
-            <p className="font-semibold">
-              {checkInDateObj?.toLocaleString("default", { month: "long" }) || "--"}
-            </p>
-            <div className="flex items-center justify-normal gap-1 text-xs">
-              <Icon icon={"ic:baseline-access-alarm"} />
-              <p>
-                {checkInDateObj?.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }) || "--"}
-              </p>
+      {/* BOOKING SUMMARY CARD */}
+      <section className="rounded-2xl border border-neutral-200/80 bg-light p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
+          {/* Left: Thumbnail, room name and compact stay pill */}
+          <div className="flex min-w-0 flex-1 items-center gap-4 lg:pr-6">
+            <img
+              src={roomImage}
+              alt={bookings?.roomTypeId?.name || "Booked room"}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(FALLBACK_ROOM_IMAGE)) {
+                  e.currentTarget.src = FALLBACK_ROOM_IMAGE;
+                }
+              }}
+              className="size-20 flex-shrink-0 rounded-xl bg-neutral-100 object-cover"
+            />
+            <div className="min-w-0">
+              <h2 className="font-manrope truncate text-lg font-bold text-text sm:text-xl">
+                {bookings?.roomTypeId?.name || "N/A"}
+              </h2>
+              <div className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-neutral-200/70 bg-neutral-100 px-3 py-1 text-xs font-medium text-accent">
+                <span>
+                  {bookings?.numberOfGuests
+                    ? `${bookings.numberOfGuests} Adult${bookings.numberOfGuests > 1 ? "s" : ""}`
+                    : "1 Adult"}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{compactDateRange}</span>
+              </div>
             </div>
           </div>
 
-          <div className="self-stretch border-l border-neutral-300" />
-
-          <div className="flex flex-col items-center justify-center gap-1">
-            <p>Check out</p>
-            <p className="text-4xl font-semibold">
-              {(checkOutDateObj?.getDate() || 1).toString().padStart(2, "0")}
-            </p>
-            <p className="font-semibold">
-              {checkOutDateObj?.toLocaleString("default", { month: "long" }) || "--"}
-            </p>
-            <div className="flex items-center justify-normal gap-1 text-xs">
-              <Icon icon={"ic:baseline-access-alarm"} />
-              <p>
-                {" "}
-                {checkOutDateObj?.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }) || "--"}
+          {/* Center: Check-in / Check-out */}
+          <div className="flex items-center justify-between gap-4 border-t border-neutral-200/70 pt-4 sm:justify-start sm:gap-8 lg:border-l lg:border-t-0 lg:px-8 lg:py-1">
+            <div>
+              <p className="text-xs font-medium text-grey">Check-in</p>
+              <p className="mt-1 whitespace-nowrap text-base font-bold text-text">
+                {formatDayMonthYear(checkInDateObj)}
               </p>
+              <div className="mt-1 flex items-center gap-1 text-xs text-grey">
+                <Icon icon="lucide:clock" className="size-3.5 flex-shrink-0" />
+                <span>{formatDisplayTime(checkInDateObj)}</span>
+              </div>
+            </div>
+
+            <Icon
+              icon="lucide:arrow-left-right"
+              className="size-4 flex-shrink-0 text-neutral-400"
+              aria-hidden="true"
+            />
+
+            <div>
+              <p className="text-xs font-medium text-grey">Check-out</p>
+              <p className="mt-1 whitespace-nowrap text-base font-bold text-text">
+                {formatDayMonthYear(checkOutDateObj)}
+              </p>
+              <div className="mt-1 flex items-center gap-1 text-xs text-grey">
+                <Icon icon="lucide:clock" className="size-3.5 flex-shrink-0" />
+                <span>{formatDisplayTime(checkOutDateObj)}</span>
+              </div>
             </div>
           </div>
 
-          <div className="self-stretch border-l border-neutral-300" />
-          <div className="order-1 flex flex-col items-center justify-center gap-1 align-top">
-            <p
-              className={`rounded-2xl border px-2 py-1 text-xs ${getStatusBadgeClass(bookings?.status)}`}
+          {/* Right: Status badge + Rooms / Nights */}
+          <div className="flex flex-row items-center justify-between gap-4 border-t border-neutral-200/70 pt-4 lg:min-w-[148px] lg:flex-col lg:justify-center lg:gap-2.5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${getSoftStatusBadgeClass(bookings?.status)}`}
             >
               {snakeToSentence(bookings?.status ?? "N/A").toUpperCase()}
-            </p>
-            <div className="flex items-end justify-center gap-1">
-              <div className="flex flex-col items-center justify-center gap-1">
-                <p>Rooms</p>
-                <p className="text-4xl font-semibold">{1}</p>
-              </div>
-              <p className="text-3xl text-neutral-400">/</p>
-              <div className="flex flex-col gap-1">
-                <p>Night</p>
-                <p className="text-4xl font-semibold">{bookings?.totalNights || 1}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </span>
 
-      {/* MOBILE SECTION WITH DIFFERNT LAYOUT  */}
-      <div className="flex w-full flex-col items-start justify-normal rounded-2xl rounded-tl-lg bg-light p-4 md:flex-row md:items-center md:justify-between lg:hidden">
-        <div className="flex w-full items-center justify-between md:w-auto md:justify-normal md:gap-5">
-          <img
-            src={bookings?.roomTypeId?.images[0]?.url}
-            alt="pool pic"
-            className="size-24 rounded-lg object-cover md:size-28"
-          />
-          <div className="flex flex-col gap-1">
-            <h4 className="pb-1 text-lg font-semibold">{bookings?.roomTypeId?.name || "N/A"}</h4>
-            <p className="text-sm">
-              <strong>Check in</strong>: {formatDate(bookings?.checkInDate).commaDateFormat}
-            </p>
-            <p className="text-sm">
-              <strong>Check out</strong>: {formatDate(bookings?.checkOutDate).commaDateFormat}
-            </p>
-            <p className="text-sm">
-              <strong>Guests</strong>:{" "}
-              {bookings?.numberOfGuests
-                ? `${bookings.numberOfGuests} Adult${bookings.numberOfGuests > 1 ? "s" : ""}`
-                : "No Guests"}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start justify-between gap-3 pt-6 md:pt-0">
-          <div className="flex flex-col items-center justify-center gap-1">
-            <p>Check in</p>
-            <p className="text-3xl font-semibold">
-              {(checkInDateObj?.getDate() || 1).toString().padStart(2, "0")}
-            </p>
-            <p className="font-semibold">
-              {checkInDateObj?.toLocaleString("default", { month: "long" }) || "--"}
-            </p>
-            <div className="flex items-center justify-normal gap-1 text-[10px]">
-              <Icon icon={"ic:baseline-access-alarm"} />
-              <p>
-                {" "}
-                {checkInDateObj?.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }) || "--"}
-              </p>
-            </div>
-          </div>
-          <div className="self-stretch border-l border-neutral-300" />
-          <div className="flex flex-col items-center justify-center gap-1">
-            <p>Check out</p>
-            <p className="text-3xl font-semibold">
-              {(checkOutDateObj?.getDate() || 1).toString().padStart(2, "0")}
-            </p>
-            <p className="font-semibold">
-              {checkOutDateObj?.toLocaleString("default", { month: "long" }) || "--"}
-            </p>
-            <div className="flex items-center justify-normal gap-1 text-[10px]">
-              <Icon icon={"ic:baseline-access-alarm"} />
-              <p>
-                {" "}
-                {checkOutDateObj?.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }) || "--"}
-              </p>
-            </div>
-          </div>
-          <div className="self-stretch border-l border-neutral-300" />
-          <div className="flex flex-col items-center justify-center gap-1 align-top">
-            <p
-              className={`rounded-2xl border px-2 py-1 text-xs ${getStatusBadgeClass(bookings?.status)}`}
-            >
-              {bookings?.status.toUpperCase()}
-            </p>
-            <div className="flex items-end justify-center gap-1">
-              <div className="flex flex-col items-center justify-center gap-1">
-                <p>Rooms</p>
-                <p className="text-3xl font-semibold">1</p>
+            <div className="flex items-end gap-3">
+              <div className="flex flex-col items-center">
+                <span className="text-xs text-grey">Rooms</span>
+                <span className="mt-0.5 text-xl font-bold leading-none text-text">1</span>
               </div>
-              <p className="text-3xl text-neutral-400">/</p>
-              <div className="flex flex-col gap-1">
-                <p>Night</p>
-                <p className="text-3xl font-semibold">{bookings?.totalNights || 1} </p>
+              <span className="pb-0.5 text-lg font-light text-neutral-300">/</span>
+              <div className="flex flex-col items-center">
+                <span className="text-xs text-grey">Nights</span>
+                <span className="mt-0.5 text-xl font-bold leading-none text-text">
+                  {bookings?.totalNights || 1}
+                </span>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      {/* END OF MOBILE SECTION  */}
+      </section>
 
-      {/* ABOUT PROERTY SECTION  */}
-      <div className="mt-4 flex w-full flex-col rounded-2xl rounded-tl-lg bg-light p-4 lg:ml-4">
-        <div className="flex w-full flex-col items-center justify-between gap-16 border-b-[1px] border-b-neutral-300 p-2 pb-4 md:flex-row">
-          <div className="flex flex-col gap-2">
-            <h3 className="text-2xl font-bold">About this property</h3>
+      {/* TWO-COLUMN INFORMATION SECTION */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Left Card: About this property */}
+        <section className="rounded-2xl border border-neutral-200/80 bg-light p-5 shadow-sm sm:p-6">
+          <div className="flex h-full flex-col justify-between gap-5 sm:flex-row sm:items-start">
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+              <div>
+                <h3 className="font-manrope text-base font-bold text-text sm:text-lg">
+                  About this property
+                </h3>
 
-            <div className="flex w-full flex-wrap items-center gap-1">
-              <p className="whitespace-nowrap">
-                {guestCount} Guest{guestCount > 1 ? "s" : ""}
-              </p>
-              {bookings?.roomTypeId?.tags.map((tag) => (
-                <div key={tag} className="flex items-center gap-1 whitespace-nowrap">
-                  <Icon icon={"lucide:dot"} />
-                  <p>{tag}</p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-text">
+                  {roomTags.map((tag) => (
+                    <span key={tag} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <span>{tag}</span>
+                      <span className="text-neutral-400" aria-hidden="true">
+                        ·
+                      </span>
+                    </span>
+                  ))}
                 </div>
-              ))}
+
+                {bookings?.roomTypeId?.description && (
+                  <p className="mt-2 text-sm leading-relaxed text-accent">
+                    {bookings.roomTypeId.description}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-start gap-2.5 pt-1">
+                <Icon
+                  icon="lucide:map-pin"
+                  className="mt-0.5 size-4 flex-shrink-0 text-text"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-xs font-semibold text-text">Location</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-accent">{locationAddress}</p>
+                </div>
+              </div>
             </div>
-            <p className="text-wrap text-neutral-400">{bookings?.roomTypeId?.description}</p>
-          </div>
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3094.9755131948696!2d6.975745873651546!3d4.969889895006313!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1069d1031d425d4d%3A0xed4e4519f0ef963c!2sCharleson%20Luxury%20Hotel!5e1!3m2!1sen!2sng!4v1765180779579!5m2!1sen!2sng"
-            // width="400"
-            // height="150"
-            className="h-[150] w-full rounded-2xl md:w-[400]"
-          ></iframe>
-        </div>
 
-        {/* PRICING  SECTION  */}
-        <div className="flex flex-col gap-1 border-b-[1px] border-b-neutral-300 py-4">
-          <h3 className="text-lg font-bold">Price</h3>
-          <div className="flex w-full items-center justify-between">
-            <p>1 unit</p>
-            <p>
-              {" "}
-              {new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-              }).format(bookings?.pricePerNight * bookings?.totalNights || 0)}
-            </p>
+            <div className="relative h-48 w-full flex-shrink-0 overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-100 sm:h-44 sm:w-48 xl:w-56">
+              <iframe
+                title="Charleson Luxury Hotel Location Map"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3094.9755131948696!2d6.975745873651546!3d4.969889895006313!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1069d1031d425d4d%3A0xed4e4519f0ef963c!2sCharleson%20Luxury%20Hotel!5e1!3m2!1sen!2sng!4v1765180779579!5m2!1sen!2sng"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-full w-full border-0"
+              />
+              <a
+                href={HOTEL_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-md bg-white/95 px-2.5 py-1 text-xs font-medium text-text shadow-sm backdrop-blur-sm transition hover:bg-white"
+              >
+                <span>Maps</span>
+                <Icon icon="lucide:external-link" className="size-3 text-accent" />
+              </a>
+            </div>
           </div>
-          <div className="flex w-full items-center justify-between">
-            <p>Meal Price ({MealPlan})</p>
-            <p>
-              {new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-              }).format(mealsTotal || 0)}
-            </p>
-          </div>
-          <div className="flex w-full items-center justify-between text-sm text-neutral-600">
-            <p>Subtotal</p>
-            <p>
-              {new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-              }).format((bookings?.pricePerNight * bookings?.totalNights || 0) + (mealsTotal || 0))}
-            </p>
+        </section>
+
+        {/* Right Card: Price Breakdown */}
+        <section className="flex flex-col justify-between rounded-2xl border border-neutral-200/80 bg-light p-5 shadow-sm sm:p-6">
+          <div>
+            <h3 className="font-manrope text-base font-bold text-text sm:text-lg">
+              Price Breakdown
+            </h3>
+
+            <div className="mt-4 space-y-2.5 text-sm">
+              <div className="flex items-start justify-between gap-4">
+                <span className="text-accent">1 unit</span>
+                <span className="whitespace-nowrap font-semibold tabular-nums text-text">
+                  {formatNgn(roomSubtotal)}
+                </span>
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <span className="text-accent">Meal Price ({MealPlan})</span>
+                <span className="whitespace-nowrap font-semibold tabular-nums text-text">
+                  {formatNgn(mealsTotal || 0)}
+                </span>
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <span className="text-accent">Subtotal</span>
+                <span className="whitespace-nowrap font-semibold tabular-nums text-text">
+                  {formatNgn(subtotal)}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex w-full items-center justify-between text-lg font-bold">
-            <p>Total Price</p>
-            <p>
-              {new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-              }).format(bookings?.amount || 0)}
-            </p>
+          <div className="mt-5 flex items-center justify-between gap-4 border-t border-neutral-200/80 pt-4">
+            <span className="text-base font-bold text-primary">Total Price</span>
+            <span className="whitespace-nowrap text-lg font-bold tabular-nums text-primary">
+              {formatNgn(bookings?.amount || 0)}
+            </span>
           </div>
-        </div>
+        </section>
+      </div>
 
-        {/* GUEST DETAILS AND AMENITIES SECTION  */}
-        <div className="flex flex-col gap-2 py-4">
-          {(bookings?.userId || (bookings?.guests?.length ?? 0) > 0) && (
+      {/* GUEST & BOOKING INFORMATION + ACTION BAR */}
+      <section className="rounded-2xl border border-neutral-200/80 bg-light p-5 shadow-sm sm:p-6">
+        <h3 className="font-manrope text-base font-bold text-text sm:text-lg">
+          Guest & Booking Information
+        </h3>
+
+        <div className="mt-3.5 space-y-2 text-sm text-accent">
+          {hasGuestDetails && (
             <p>
-              <strong>Guest name(s):</strong> {getReservationGuestNames(bookings, "--")}{" "}
-              <span>/ for max. {bookings?.roomTypeId?.maxGuests} people</span>
+              <span className="font-semibold text-text">Guest name(s):</span>{" "}
+              {getReservationGuestNames(bookings, "--")}
+              {bookings?.roomTypeId?.maxGuests ? (
+                <span> / for max. {bookings.roomTypeId.maxGuests} people</span>
+              ) : null}
             </p>
           )}
+
           <p>
-            <strong>Meal Plan:</strong> {MealPlan || "No meal plan selected"}
+            <span className="font-semibold text-text">Meal Plan:</span>{" "}
+            {MealPlan || "No meal plan selected"}
           </p>
-          {/* AMENITIES  */}
-          <div className="flex flex-wrap items-start justify-normal gap-5 pt-4 md:pl-5">
-            {bookings?.roomTypeId?.amenities?.map((amenity) => (
-              <div className="flex items-center justify-normal gap-1" key={amenity}>
-                <Icon icon={getIconByWord(amenity) || "mdi:check-circle"} />
-                <p className="capitalize">{amenity}</p>
-              </div>
-            ))}
-          </div>
+
+          {roomAmenities.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {roomAmenities.map((amenity) => (
+                <span
+                  key={amenity}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200/80 bg-neutral-50 px-3 py-1 text-xs font-medium capitalize text-accent"
+                >
+                  <Icon
+                    icon={getIconByWord(amenity) || "mdi:check-circle"}
+                    className="size-3.5 text-primary"
+                  />
+                  <span>{amenity}</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-        {/* CALL TO ACTIONS  */}
-        <div className="md:ap-0 flex flex-col items-start justify-between gap-5 pb-5 pt-10 md:flex-row md:items-center">
-          <div className="flex flex-col items-center gap-4 md:flex-row">
-            {showCancelButton && (
-              <button
-                className="btn w-auto rounded-xl border border-error px-3 py-1.5 text-sm text-error disabled:cursor-not-allowed"
-                onClick={() => setOpenConfirmCancel(true)}
-              >
-                Cancel Booking
-              </button>
-            )}
 
-            {showRoomServiceButton && (
-              <button
-                onClick={() => setOpenConciergeOptions(true)}
-                className="btn-primary flex w-auto items-center justify-center gap-1 rounded-xl bg-[#916001] px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Room Service
-              </button>
-            )}
-          </div>
+        {/* ACTION BAR */}
+        <div
+          className={`mt-6 flex flex-col gap-3 border-t border-neutral-100 pt-5 sm:flex-row sm:items-center ${
+            hasLeftActions ? "sm:justify-between" : "sm:justify-end"
+          }`}
+        >
+          {hasLeftActions && (
+            <div className="flex flex-wrap items-center gap-3">
+              {showCancelButton && (
+                <button
+                  type="button"
+                  className="inline-flex items-center justify-center rounded-lg border border-[#E8A59E] bg-white px-4 py-2 text-xs font-medium text-error transition hover:bg-red-50 disabled:cursor-not-allowed sm:text-sm"
+                  onClick={() => setOpenConfirmCancel(true)}
+                >
+                  Cancel Booking
+                </button>
+              )}
 
-          <div className="order-1 flex items-center justify-end gap-4">
+              {showRoomServiceButton && (
+                <button
+                  type="button"
+                  onClick={() => setOpenConciergeOptions(true)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#916001] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#7A5001] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                >
+                  <Icon icon="lucide:bell-concierge" className="size-4" />
+                  <span>My Stay</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
             {bookings.status === "pending" && (
-              <button className="btn-white w-auto rounded-xl border-grey px-5 py-1.5 text-grey">
+              <button
+                type="button"
+                className="inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-accent transition hover:bg-neutral-50 sm:text-sm"
+              >
                 Edit Booking
               </button>
             )}
             <button
+              type="button"
               onClick={() => handleDownload(bookings)}
               disabled={isDownloading}
-              className="btn-primary bg-[# ] flex w-auto items-center justify-center gap-1 rounded-xl px-3 py-1.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#B89247] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
-              <span>
-                <Icon icon={isDownloading ? "eos-icons:loading" : "lucide:download"} />
-              </span>
-              {isDownloading ? "Downloading..." : "Download invoice"}
+              <Icon
+                icon={isDownloading ? "eos-icons:loading" : "lucide:download"}
+                className="size-4"
+              />
+              <span>{isDownloading ? "Downloading..." : "Download Invoice"}</span>
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Hidden Invoice Component for PDF Generation */}
       {showInvoice && bookings && (

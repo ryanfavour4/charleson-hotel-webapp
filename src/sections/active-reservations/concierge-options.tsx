@@ -1,7 +1,8 @@
 import { Icon } from "@iconify/react";
-import avatar from "@/../public/image/chillingroom1.jpg";
+import hotelLogo from "/svg/logo.svg";
 import Modal from "@/components/modal";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import { useListMyConversations } from "@/api/hooks/useChat";
 
 type ConciergeOptionsProps = {
   onClose: () => void;
@@ -9,37 +10,69 @@ type ConciergeOptionsProps = {
 
 const ConciergeOptions = ({ onClose }: ConciergeOptionsProps) => {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const { data } = useListMyConversations();
+
+  const bookingConv = data?.conversations?.find((c) => {
+    const convBookingId = typeof c.bookingId === "string" ? c.bookingId : c.bookingId?._id;
+    return convBookingId === id;
+  });
+
+  const unreadCount = bookingConv?.unreadCount ?? 0;
+
   return (
     <Modal
       isModalClosed={false}
       closeModal={onClose}
       parentClassName="!py-6 md:!py-10 !items-center justify-center"
-      className="!h-[80vh] !w-11/12 md:!w-[28rem] lg:!w-[24rem]"
+      className="!h-auto !w-11/12 md:!w-[28rem] lg:!w-[24rem]"
     >
-      <div className="relative h-full rounded-3xl bg-white shadow-2xl">
-        <div className="px-1">
-          <h2 className="border-b-[1.5px] border-b-neutral-200 px-3 pb-2 pt-3 text-lg font-semibold text-[#454C58]">
-            Choose a Concierge
-          </h2>
+      <div className="relative rounded-3xl bg-white pb-5 shadow-2xl">
+        <div className="px-2">
+          <div className="flex items-center justify-between border-b-[1.5px] border-b-neutral-200 px-3 pb-3 pt-4">
+            <h2 className="text-lg font-semibold text-[#454C58]">Hotel Concierge</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="rounded-full p-1 text-grey hover:bg-neutral-100"
+            >
+              <Icon icon="lucide:x" className="size-5" />
+            </button>
+          </div>
           <div className="mt-3 flex flex-col gap-3 px-1">
-            {[...Array(2)].map((i) => (
-              <div
-                className="flex w-full cursor-pointer items-center justify-between rounded-lg p-3 hover:bg-grey/20"
-                key={i}
-                onClick={() => navigate("request-service")}
-              >
-                <div className="flex items-center justify-normal gap-3">
-                  <img src={avatar} alt="Concierge" className="size-12 rounded-full" />
-                  <div className="flex flex-col items-start justify-center">
-                    <h3 className="text-lg font-medium text-[#454C58]">David El</h3>
-                    <p className="text-xs font-medium capitalize text-neutral-400">
-                      Last seen: 18:00
-                    </p>
-                  </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate("my-stay");
+              }}
+              className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-neutral-100 p-3 text-left transition hover:bg-grey/10"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 p-2">
+                  <img src={hotelLogo} alt="Charleson Concierge" className="size-8 object-contain" />
                 </div>
-                <Icon icon={"ic:round-chevron-right"} className="mr-4 size-7 text-grey" />
+                <div className="flex flex-col items-start">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base font-semibold text-[#454C58]">
+                      Charleson Concierge Desk
+                    </h3>
+                    {unreadCount > 0 && (
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">
+                        {unreadCount} new
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-neutral-500">
+                    {bookingConv?.isClosed
+                      ? "Conversation closed (view history)"
+                      : "24/7 shared hotel staff desk for your stay"}
+                  </p>
+                </div>
               </div>
-            ))}
+              <Icon icon={"ic:round-chevron-right"} className="mr-1 size-6 text-grey" />
+            </button>
           </div>
         </div>
       </div>

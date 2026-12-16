@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/auth";
 import { useSubmitIssues } from "@/api/hooks/useContact";
@@ -9,14 +9,22 @@ import toast from "react-hot-toast";
 
 const Support = () => {
   const { auth } = useAuthStore();
+  const [searchParams] = useSearchParams();
+  const initialBookingId = searchParams.get("bookingId") || "";
   const { mutate: submitIssue, isPending } = useSubmitIssues();
 
   const [name, setName] = useState<IInputState>({ value: auth?.user?.fullName || "" });
   const [email, setEmail] = useState<IInputState>({ value: auth?.user?.email || "" });
   const [phone, setPhone] = useState<IInputState>({ value: auth?.user?.phone || "" });
   const [subject, setSubject] = useState<IInputState>({ value: "" });
-  const [bookingId, setBookingId] = useState<IInputState>({ value: "" });
+  const [bookingId, setBookingId] = useState<IInputState>({ value: initialBookingId });
   const [message, setMessage] = useState<IInputState>({ value: "" });
+
+  useEffect(() => {
+    if (initialBookingId) {
+      setBookingId({ value: initialBookingId });
+    }
+  }, [initialBookingId]);
 
   useEffect(() => {
     if (auth?.user) {
@@ -143,7 +151,10 @@ const Support = () => {
       </div>
 
       {/* Support Issue Form Section */}
-      <div className="mt-8 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+      <div
+        id="report-issue"
+        className="mt-8 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm"
+      >
         <div className="flex items-center gap-3 pb-4 border-b border-neutral-100">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Icon icon="fluent:person-support-24-regular" fontSize={22} />

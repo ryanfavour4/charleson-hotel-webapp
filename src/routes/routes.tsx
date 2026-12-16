@@ -1,5 +1,5 @@
 import { JSX, lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router";
+import { Routes, Route, Navigate, useParams } from "react-router";
 import ProtectedRoute from "./protected";
 
 const Home = lazy(() => import("@/pages/home"));
@@ -34,10 +34,20 @@ const About = lazy(() => import("@/pages/about/index"));
 const EventDetail = lazy(() => import("@/pages/event-detail"));
 const Events = lazy(() => import("@/pages/events"));
 const BookingConfirmation = lazy(() => import("@/pages/booking-confirmation/index"));
-const ActiveBookings = lazy(
+const MyStay = lazy(
   () => import("@/pages/dashboard/reservations/details/request-service/index"),
 );
 const MobileChat = lazy(() => import("@/pages/dashboard/reservations/mobile-chat"));
+
+const RedirectRequestServiceToMyStay = () => {
+  const { id } = useParams();
+  return (
+    <Navigate
+      to={id ? `/dashboard/reservations/details/${id}/my-stay` : "/dashboard/reservations"}
+      replace
+    />
+  );
+};
 
 import { LoadingPopUp } from "@/layout/loading";
 const NotFound = lazy(() => import("@/layout/not-found"));
@@ -88,10 +98,16 @@ export default function Router() {
             element={<Navigate to="/dashboard/payment-history" replace />}
           />
           <Route path="reservations/details/:id" element={lazyLoad(ReservationDetails)} />
+          <Route path="reservations/details/:id/my-stay" element={lazyLoad(MyStay)} />
+          <Route
+            path="reservations/details/:id/my-stay/concierge"
+            element={lazyLoad(MobileChat)}
+          />
           <Route
             path="reservations/details/:id/request-service"
-            element={lazyLoad(ActiveBookings)}
+            element={<RedirectRequestServiceToMyStay />}
           />
+          <Route path="reservations/details/:id/concierge" element={lazyLoad(MobileChat)} />
 
           <Route path="lists" element={lazyLoad(WishLists)} />
           <Route path="support" element={lazyLoad(Support)} />
@@ -102,7 +118,6 @@ export default function Router() {
       </Route>
 
       <Route path="*" element={lazyLoad(NotFound)} />
-      <Route path="reservations/details/:id/concierge" element={lazyLoad(MobileChat)} />
     </Routes>
   );
 }
