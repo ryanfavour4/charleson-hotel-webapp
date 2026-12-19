@@ -549,12 +549,27 @@ export interface ChatSender {
   role?: string;
 }
 
+export interface ChatAttachmentUpload {
+  _id: string;
+  url: string;
+  publicId?: string;
+  resourceType?: string;
+  type?: string;
+}
+
+export interface ChatAttachmentItem {
+  _id?: string;
+  type?: "image" | "audio" | "video" | "file";
+  uploadId?: ChatAttachmentUpload | string | null;
+}
+
 export interface ChatMessageItem {
   _id: string;
   conversationId: string;
   senderId: ChatSender | string;
   senderModel: "User" | "Admin";
   text: string;
+  attachments?: ChatAttachmentItem[];
   createdAt: string;
   updatedAt?: string;
 }

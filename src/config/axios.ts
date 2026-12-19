@@ -34,7 +34,11 @@ axiosInstance.interceptors.response.use(
     if (error.response) {
       // Server responded with a status code (4xx, 5xx)
       console.log("Error Status:", error.response.status);
-      toast.error(error.response?.data?.message || "Invalid request");
+      const isChatSendRateLimit =
+        error.response.status === 429 && error.config?.url?.includes("/chat/send");
+      if (!isChatSendRateLimit) {
+        toast.error(error.response?.data?.message || "Invalid request");
+      }
 
       // Example: handle 401
       if (error.response.status === 401) {

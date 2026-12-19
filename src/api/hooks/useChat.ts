@@ -5,10 +5,12 @@ import toast from "react-hot-toast";
 import { decryptData } from "@/utils/crypt";
 import {
   createOrGetConversationService,
+  deleteChatUploadService,
   getChatMessagesService,
   listMyConversationsService,
   markConversationReadService,
   sendChatMessageService,
+  uploadChatImagesService,
 } from "../services/chat.service";
 import { ChatConversationItem, ChatMessageItem, ChatMessagesResponse } from "./types";
 
@@ -76,11 +78,44 @@ export const useSendChatMessage = () => {
       queryClient.invalidateQueries({ queryKey: ["myChatConversations"] });
     },
     onError: (error: unknown) => {
-      const msg =
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        "Unable to send message";
+      const err = error as {
+        response?: {
+          status?: number;
+          headers?: Record<string, string | undefined>;
+          data?: { message?: string };
+        };
+      };
+      if (err?.response?.status === 429) {
+        const retryAfter = Number(err.response.headers?.["retry-after"]);
+        const waitMessage =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? `You're sending messages too quickly. Please wait ${retryAfter} second${retryAfter === 1 ? "" : "s"} and try again.`
+            : err.response.data?.message ||
+              "You're sending messages too quickly. Please wait a moment and try again.";
+        toast.error(waitMessage);
+        return;
+      }
+      const msg = err?.response?.data?.message || "Unable to send message";
       toast.error(msg);
     },
+  });
+};
+
+export const useUploadChatImages = () => {
+  return useMutation({
+    mutationFn: uploadChatImagesService,
+    onError: (error: unknown) => {
+      const msg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Unable to upload images";
+      toast.error(msg);
+    },
+  });
+};
+
+export const useDeleteChatUpload = () => {
+  return useMutation({
+    mutationFn: deleteChatUploadService,
   });
 };
 

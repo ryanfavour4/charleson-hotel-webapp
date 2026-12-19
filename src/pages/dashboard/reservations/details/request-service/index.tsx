@@ -130,7 +130,7 @@ const MyStayPage = () => {
           <div className="flex size-12 items-center justify-center rounded-full bg-[#FDF5E2] text-[#A87F2D]">
             <Icon icon="lucide:bed-double" className="size-6" />
           </div>
-          <h1 className="mt-4 font-lora text-xl font-bold text-text">Stay details unavailable</h1>
+          <h1 className="font-lora mt-4 text-xl font-bold text-text">Stay details unavailable</h1>
           <p className="mt-1.5 max-w-md text-sm text-accent">
             We couldn&apos;t load an active reservation for this stay. You can return to your
             reservations or retry below.
@@ -177,7 +177,8 @@ const MyStayPage = () => {
         </Link>
 
         <span className="inline-flex items-center rounded-full border border-[#E6D6B8] bg-[#F5ECD9] px-3.5 py-1 text-xs font-medium text-[#5C4B28]">
-          My Stay · {booking.roomId?.roomNumber ? `Room ${booking.roomId.roomNumber}` : "Reservation"}
+          My Stay ·{" "}
+          {booking.roomId?.roomNumber ? `Room ${booking.roomId.roomNumber}` : "Reservation"}
         </span>
       </div>
 
@@ -197,9 +198,9 @@ const MyStayPage = () => {
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-lora truncate text-xl font-bold text-text sm:text-2xl">
+                <h2 className="font-manrope truncate text-lg font-bold text-text sm:text-xl">
                   {booking.roomTypeId?.name || "Your Stay"}
-                </h1>
+                </h2>
                 <span
                   className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${getSoftStatusBadgeClass(booking.status)}`}
                 >
@@ -223,7 +224,9 @@ const MyStayPage = () => {
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-grey">Check-out</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-grey">
+                Check-out
+              </p>
               <p className="mt-0.5 whitespace-nowrap text-sm font-semibold text-text">
                 {formatStayDate(booking.checkOutDate)}
               </p>
@@ -334,7 +337,7 @@ const MyStayPage = () => {
               </div>
 
               {/* 3. General Support */}
-              <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col items-center justify-between gap-3 pt-4 md:flex-row">
                 <div className="flex items-start gap-3.5">
                   <div className="mt-0.5 flex size-10 flex-shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-text">
                     <Icon icon="lucide:headphones" className="size-5" />
@@ -349,7 +352,7 @@ const MyStayPage = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={handleOpenGeneralSupport}
@@ -425,7 +428,8 @@ const MyStayPage = () => {
                   </p>
                   <p className="text-xs leading-relaxed text-accent">
                     Wi-Fi credentials are not yet configured in your online portal. Please check
-                    your welcome card or message Concierge for the current network name and password.
+                    your welcome card or message Concierge for the current network name and
+                    password.
                   </p>
                 </div>
                 {isCheckedIn && (

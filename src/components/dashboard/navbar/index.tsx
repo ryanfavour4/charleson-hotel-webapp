@@ -25,23 +25,23 @@ const NavBar = () => {
               />
             </button>
             <Link to="/" className="px-4">
-              <Logo variant="default" className="w-7 lg:w-10" />
+              <Logo variant="default" className="w-5 lg:w-8" />
             </Link>
           </div>
 
           <div className="flex items-center justify-end gap-6">
             <div className="hidden items-center justify-normal gap-2 md:flex">
-              <Icon icon={"circle-flags:ng"} fontSize={25} />
+              <Icon icon={"circle-flags:ng"} fontSize={20} />
               <p className="font-semibold text-primary">NGN</p>
             </div>
             <Link className="text-primary" to={"support"}>
-              <Icon icon={"streamline:customer-support-1-solid"} fontSize={25} />
+              <Icon icon={"streamline:customer-support-1-solid"} fontSize={20} />
             </Link>
             <Link to={"/dashboard/personal-data"}>
               <img
                 src={user?.avatar || avatar}
                 alt={user?.fullName ? `${user.fullName} profile photo` : "Guest profile photo"}
-                className="size-12 rounded-full object-cover"
+                className="size-10 rounded-full object-cover"
               />
             </Link>
           </div>

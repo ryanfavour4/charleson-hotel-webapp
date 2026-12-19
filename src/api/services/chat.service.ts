@@ -20,11 +20,47 @@ export const getChatMessagesService = async (conversationId: string, page = 1, l
 export const sendChatMessageService = async ({
   conversationId,
   text,
+  attachments,
 }: {
   conversationId: string;
-  text: string;
+  text?: string;
+  attachments?: string[];
 }) => {
-  const response = await axiosInstance.post("/chat/send", { conversationId, text });
+  const response = await axiosInstance.post("/chat/send", {
+    conversationId,
+    text,
+    attachments,
+  });
+  return response.data;
+};
+
+export const uploadChatImagesService = async ({
+  conversationId,
+  files,
+  onUploadProgress,
+}: {
+  conversationId: string;
+  files: File[];
+  onUploadProgress?: (percent: number) => void;
+}) => {
+  const formData = new FormData();
+  formData.append("type", "chat-image");
+  formData.append("conversationId", conversationId);
+  files.forEach((file) => formData.append("files", file));
+
+  const response = await axiosInstance.post("/upload/files", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+    onUploadProgress: (progressEvent) => {
+      if (!onUploadProgress || !progressEvent.total) return;
+      const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+      onUploadProgress(Math.min(100, Math.max(0, percent)));
+    },
+  });
+  return response.data;
+};
+
+export const deleteChatUploadService = async (uploadId: string) => {
+  const response = await axiosInstance.delete(`/upload/files/delete/${uploadId}`);
   return response.data;
 };
 
