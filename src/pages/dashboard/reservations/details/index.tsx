@@ -14,6 +14,7 @@ import { getReservationGuestNames, snakeToSentence } from "@/utils/formatting";
 import ConciergeOptions from "../../../../sections/active-reservations/concierge-options";
 import AlertBanner from "@/components/alert-banner/page";
 import { useInitializePayment } from "@/api/hooks/usePayment";
+import EditBookingModal from "./edit-booking-modal";
 
 const FALLBACK_ROOM_IMAGE = "/image/room1.jpg";
 const DEFAULT_HOTEL_LOCATION = "Charleson Luxury Hotel area, Ozuaha";
@@ -78,11 +79,14 @@ const ReservationDetailsPage = () => {
 
   const [openConciergeOptions, setOpenConciergeOptions] = useState(false);
   const [openConfirmCancel, setOpenConfirmCancel] = useState(false);
+  const [openEditBooking, setOpenEditBooking] = useState(false);
 
   const [verifyPaymentModal, setVerifypaymentModal] = useState(false);
   // Determine what action buttons to show
   const showCancelButton = ["pending", "confirmed", "hold"].includes(bookings?.status ?? "");
   const showRoomServiceButton = ["checkedin", "checked-in"].includes(bookings?.status ?? "");
+  const canEditBooking =
+    ["pending", "hold"].includes(bookings?.status ?? "") && bookings?.paymentStatus !== "paid";
 
   const MealPlan = useMemo(() => {
     if (bookings?.allInclusive) return "All Inclusive (All meals included)";
@@ -182,6 +186,13 @@ const ReservationDetailsPage = () => {
       {isPending && <LoadingPopUp />}
       {isInitializingPayment && <LoadingPopUp />}
       {openConciergeOptions && <ConciergeOptions onClose={() => setOpenConciergeOptions(false)} />}
+      {canEditBooking && (
+        <EditBookingModal
+          booking={bookings}
+          isOpen={openEditBooking}
+          onClose={() => setOpenEditBooking(false)}
+        />
+      )}
       {openConfirmCancel && (
         <AlertBanner
           icon={<Icon icon={"typcn:warning-outline"} color="#f00" fontSize={40} />}
@@ -506,9 +517,10 @@ const ReservationDetailsPage = () => {
           )}
 
           <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-            {bookings.status === "pending" && (
+            {canEditBooking && (
               <button
                 type="button"
+                onClick={() => setOpenEditBooking(true)}
                 className="inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-accent transition hover:bg-neutral-50 sm:text-sm"
               >
                 Edit Booking

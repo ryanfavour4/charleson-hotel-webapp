@@ -335,6 +335,7 @@ export interface BookingByIdResponseBookings {
   numberOfGuests: number;
   bookingType: "manual" | "automatic";
   status: bookingStatusEnum;
+  paymentStatus?: "paid" | "not-paid" | "failed" | "refunded";
 
   notes?: string;
 

@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getAllUserBookings,
   getBookingById,
+  patchUpdateBooking,
   postCreateBooking,
   putBookingStatus,
 } from "../services/booking.service";
 import { BookingByIdResponse, GetBookingsResponse, T_ApiResponse } from "./types";
 import toast from "react-hot-toast";
-import { UpdateBookingStatusPayload } from "../services/types";
+import { UpdateBookingStatusPayload, UpdateUnpaidBookingPayload } from "../services/types";
 
 export const useCreateBooking = () => {
   return useMutation({
@@ -60,6 +61,24 @@ export const useEditBookingStatus = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (error: any) => {
       const errorMessage = error?.response?.data?.message || "Something went wrong";
+      toast.error(errorMessage);
+    },
+  });
+};
+
+export const useUpdateBooking = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<unknown, unknown, UpdateUnpaidBookingPayload>({
+    mutationFn: patchUpdateBooking,
+    onSuccess: (_res, variables) => {
+      toast.success("Booking updated successfully");
+      queryClient.invalidateQueries({ queryKey: ["getBookingById", variables.bookingId] });
+      queryClient.invalidateQueries({ queryKey: ["getAllUserBookings"] });
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (error: any) => {
+      const errorMessage = error?.response?.data?.message || "Unable to update booking";
       toast.error(errorMessage);
     },
   });

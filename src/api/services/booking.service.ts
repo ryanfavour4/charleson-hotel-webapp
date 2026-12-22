@@ -1,5 +1,9 @@
 import axiosInstance from "@/config/axios";
-import { CreateBookingPayload, UpdateBookingStatusPayload } from "./types";
+import {
+  CreateBookingPayload,
+  UpdateBookingStatusPayload,
+  UpdateUnpaidBookingPayload,
+} from "./types";
 
 export const postCreateBooking = async ({ params }: { params: CreateBookingPayload }) => {
   const response = await axiosInstance.post("/bookings/create", {
@@ -27,4 +31,12 @@ export const getBookingById = async (bookingId: string | undefined) => {
 export const putBookingStatus = async ({ bookingId, status }: UpdateBookingStatusPayload) => {
   const response = await axiosInstance.put(`/bookings/update/${bookingId}/status`, { status });
   return response;
+};
+
+export const patchUpdateBooking = async ({
+  bookingId,
+  ...payload
+}: UpdateUnpaidBookingPayload) => {
+  const response = await axiosInstance.patch(`/bookings/${bookingId}`, payload);
+  return response.data;
 };

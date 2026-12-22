@@ -25,6 +25,21 @@ export type UpdateBookingStatusPayload = {
   status: bookingStatusEnum
 };
 
+export type UpdateUnpaidBookingPayload = {
+  bookingId: string;
+  checkInDate: string;
+  checkOutDate: string;
+  guests: {
+    firstName: string;
+    lastName: string;
+    email?: string;
+    phoneNumber?: string;
+  }[];
+  breakfast: boolean;
+  dinner: boolean;
+  allInclusive: boolean;
+};
+
 export type CreateBookingPayload = {
   userId: string | undefined;
   adminId?: string;
