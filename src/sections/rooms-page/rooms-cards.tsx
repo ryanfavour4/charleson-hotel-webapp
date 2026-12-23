@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { IGetAllRoomsTypesResData } from "@/api/hooks/types";
 import { getIconByWord } from "@/utils/get-icon-by-word";
 import { getRatingPerformance } from "@/utils/rating";
+import WishlistButton from "@/components/wishlist-button";
 
 export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) {
   const avgRating = !isNaN(Number(room.rating.average)) ? Number(room.rating.average) : 0;
@@ -24,9 +25,11 @@ export default function RoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
             </span>
           )}
 
-          <button className="absolute right-4 top-4 rounded-full bg-white p-1.5 shadow-md">
-            <Icon icon="solar:heart-angle-broken" width="25" height="25" className="text-dark" />
-          </button>
+          <WishlistButton
+            roomTypeId={room._id}
+            className="absolute right-4 top-4 z-10 rounded-full bg-white p-1.5 shadow-md"
+            iconSize={25}
+          />
 
           <img
             src={room.images && room.images[0] && room?.images[0].url}

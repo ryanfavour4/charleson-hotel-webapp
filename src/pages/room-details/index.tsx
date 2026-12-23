@@ -21,6 +21,7 @@ import AlertBanner from "@/components/alert-banner/page";
 import { getCurrentFullPath, saveRedirectPath } from "@/utils/redirects";
 import SEO from "@/components/seo/seo";
 import { seo } from "@/components/seo/seo-variables";
+import WishlistButton from "@/components/wishlist-button";
 
 const sections = [
   { label: "Overview", id: "overview" },
@@ -163,14 +164,7 @@ export default function RoomsId() {
                 </div>
               )}
               <div className="flex gap-6">
-                <button>
-                  <Icon
-                    icon="solar:heart-angle-broken"
-                    width="27"
-                    height="27"
-                    className="text-dark"
-                  />
-                </button>
+                <WishlistButton roomTypeId={room?._id} iconSize={27} />
                 <button
                   onClick={async () => {
                     if (navigator.share) {

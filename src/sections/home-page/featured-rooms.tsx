@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useGetAllRoomsTypes } from "@/api/hooks/useRoomTypes";
 import { IGetAllRoomsTypesResData } from "@/api/hooks/types";
 import { getRatingPerformance } from "@/utils/rating";
+import WishlistButton from "@/components/wishlist-button";
 
 export default function FeaturedRooms() {
   const { data, isLoading } = useGetAllRoomsTypes();
@@ -73,9 +74,11 @@ export function FeaturedRoomsCard({ room }: { room: IGetAllRoomsTypesResData }) 
             )}
 
             {/* Heart Icon */}
-            <button className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-md">
-              <Icon icon="solar:heart-angle-broken" width="25" height="25" className="" />
-            </button>
+            <WishlistButton
+              roomTypeId={room._id}
+              className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 shadow-md"
+              iconSize={25}
+            />
           </div>
 
           <div className="px-4 pb-6 pt-6 sm:px-5 sm:pb-9 sm:pt-8">

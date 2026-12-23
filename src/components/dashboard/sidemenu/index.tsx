@@ -19,7 +19,7 @@ export const menuItems = [
     link: "/dashboard/reservations",
     icon: "fluent:luggage-20-regular",
   },
-  { name: "Wish Lists", link: "/dashboard/lists", icon: "mingcute:heart-line" },
+  { name: "Wish Lists", link: "/dashboard/wish-list", icon: "mingcute:heart-line" },
   { name: "Support", link: "/dashboard/support", icon: "streamline:customer-support-1" },
   { name: "Lost and Found", link: "/dashboard/lost-and-found", icon: "hugeicons:package-search" },
   { name: "Reviews", link: "/dashboard/reviews", icon: "hugeicons:message-01" },

@@ -109,7 +109,8 @@ export default function Router() {
           />
           <Route path="reservations/details/:id/concierge" element={lazyLoad(MobileChat)} />
 
-          <Route path="lists" element={lazyLoad(WishLists)} />
+          <Route path="wish-list" element={lazyLoad(WishLists)} />
+          <Route path="lists" element={<Navigate to="/dashboard/wish-list" replace />} />
           <Route path="support" element={lazyLoad(Support)} />
           <Route path="chat" element={<Navigate to="/dashboard/support" replace />} />
           <Route path="lost-and-found" element={lazyLoad(LostAndFound)} />
