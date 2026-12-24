@@ -1,4 +1,36 @@
 {
+  "redirects": [
+    {
+      "source": "/services/board-room",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/board-room/",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/eunice-restuarant",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/eunice-restuarant/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/superadmin",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/superadmin/",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|image/|icons/|svg/|assets/|videos/|.*\\.(?:jpg|jpeg|png|webp|gif|svg|ico|css|js|woff2?|mp4|webm|json|webmanifest|txt|xml)$).*)",

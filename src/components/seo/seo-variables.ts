@@ -43,7 +43,7 @@ export const seo = {
     description:
       "Book comfortable and elegant rooms at Charleson Luxury Hotel with premium hospitality in Port Harcourt.",
 
-    canonical: `${SITE}/rooms`,
+    canonical: `${SITE}/all-rooms`,
 
     ogImage: `${SITE}/images/og/rooms.jpg`,
 
@@ -56,7 +56,7 @@ export const seo = {
     description:
       "Celebrate your wedding and events at Charleson Luxury Hotel with elegant spaces and hospitality.",
 
-    canonical: `${SITE}/weddings`,
+    canonical: `${SITE}/events`,
 
     ogImage: `${SITE}/images/og/weddings.jpg`,
   },
@@ -64,7 +64,7 @@ export const seo = {
   auth: {
     title: "Auth Register - Login | Charleson Luxury Hotel",
     description: "Welcome to Charleson Luxury Hotel Register or Login Your Account",
-    canonical: `${SITE}/auth/register`,
+    canonical: `${SITE}/sign-up`,
     ogImage: `${SITE}/image/chillingroom3.jpg`,
   },
 };
